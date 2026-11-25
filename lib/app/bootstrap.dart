@@ -16,6 +16,7 @@ import '../data/repositories/recurring_rules_repository.dart';
 import '../data/repositories/transaction_repository.dart';
 import '../data/repositories/user_preferences_repository.dart';
 import '../data/seed/first_run_seed.dart';
+import '../data/services/database_file_service.dart';
 import '../data/services/locale_service.dart';
 import '../domain/use_cases/recurring_generation_use_case.dart';
 import 'app.dart';
@@ -79,7 +80,16 @@ Future<RecurringGenerationResult> _runRecurringGeneration(AppDatabase db) {
 
 @Dependencies([router, exchangeRateRepository])
 Future<void> bootstrap() => bootstrapFor(
-  openDatabase: () async => AppDatabase(driftDatabase(name: 'ledgerly')),
+  openDatabase: () async {
+    const files = DatabaseFileService();
+    await files.applyStagedRestore();
+    return AppDatabase(
+      driftDatabase(
+        name: 'ledgerly',
+        native: DriftNativeOptions(databasePath: files.databasePath),
+      ),
+    );
+  },
   localeService: const LocaleService(),
 );
 

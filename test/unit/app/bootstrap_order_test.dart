@@ -210,5 +210,19 @@ void main() {
       );
       expect(awaitLines.first, contains('bootstrap()'));
     });
+
+    test('bootstrap() applies a staged restore before AppDatabase', () {
+      // Static assertion, like G9: bootstrap() reaches path_provider and the
+      // real driftDatabase, so tests drive copies of its openDatabase closure.
+      final source = File('lib/app/bootstrap.dart').readAsStringSync();
+      expect(
+        source,
+        matches(
+          RegExp(
+            r'await files\.applyStagedRestore\(\);\s*return AppDatabase\(',
+          ),
+        ),
+      );
+    });
   });
 }
