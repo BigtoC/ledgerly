@@ -4,10 +4,13 @@
 // stream-c-preferences-seed-migration.md` §4). No test file may fork a
 // local in-memory DB helper (see Stream B plan §6.4).
 //
-// Besides `newTestAppDatabase()`, this file holds the raw-SQL fixtures that
+// Besides `newTestAppDatabase()` and its on-disk twin
+// `newFileTestAppDatabase(File)`, this file holds the raw-SQL fixtures that
 // several repository tests share, so they seed rows without depending on
 // other repositories' internals, a no-op `ExchangeRateRepository`, a
 // fixed-locale `LocaleService` and the `uuidV4` pattern.
+
+import 'dart:io' show File;
 
 import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
@@ -36,6 +39,11 @@ final uuidV4 = RegExp(
 /// `AppDatabase.migration.beforeOpen` — repository FK pre-check tests rely
 /// on this being active.
 AppDatabase newTestAppDatabase() => AppDatabase(NativeDatabase.memory());
+
+/// Returns an `AppDatabase` on [file], for tests that need the database on
+/// disk, such as a restore that swaps the file. The caller MUST close it.
+AppDatabase newFileTestAppDatabase(File file) =>
+    AppDatabase(NativeDatabase(file));
 
 /// Deterministic [LocaleService] stub — returns a fixed locale string so
 /// tests are not affected by the host machine's OS locale.

@@ -18,6 +18,7 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 
 import 'package:ledgerly/app/app.dart';
 import 'package:ledgerly/app/bootstrap.dart';
+import 'package:ledgerly/app/providers/app_restart_provider.dart';
 import 'package:ledgerly/app/providers/default_currency_provider.dart';
 import 'package:ledgerly/app/providers/locale_provider.dart';
 import 'package:ledgerly/app/providers/repository_providers.dart';
@@ -35,6 +36,7 @@ import '../repositories/_harness/test_app_database.dart'
   themeMode,
   userLocalePreference,
   exchangeRateRepository,
+  appRestart,
 ])
 void main() {
   setUpAll(() {
@@ -70,6 +72,24 @@ void main() {
       final retry = (launched! as ProviderScope).retry;
       expect(retry, isNotNull);
       expect(retry!(0, Exception('network down')), isNull);
+    });
+
+    test('root ProviderScope overrides appRestartProvider', () async {
+      Widget? launched;
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      await bootstrapFor(
+        openDatabase: () async => db,
+        localeService: const FixedLocaleService('en_US'),
+        runAppFn: (w) => launched = w,
+      );
+
+      final container = ProviderContainer(
+        overrides: (launched! as ProviderScope).overrides,
+      );
+      addTearDown(container.dispose);
+      expect(() => container.read(appRestartProvider), returnsNormally);
     });
 
     test(

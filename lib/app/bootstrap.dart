@@ -21,6 +21,7 @@ import '../data/services/locale_service.dart';
 import '../domain/use_cases/recurring_generation_use_case.dart';
 import 'app.dart';
 import 'providers/app_database_provider.dart';
+import 'providers/app_restart_provider.dart';
 import 'providers/default_currency_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/repository_providers.dart';
@@ -108,69 +109,85 @@ Future<void> bootstrapFor({
 }) async {
   // Step 1 — Framework binding.
   WidgetsFlutterBinding.ensureInitialized();
+  final launch = runAppFn ?? runApp;
 
-  // Step 2 — Open AppDatabase (runs migrations).
-  final db = await openDatabase();
+  // Steps 2–7, run again by the in-process restart that finishes a restore.
+  @Dependencies([router, exchangeRateRepository])
+  Future<void> start() async {
+    // Step 2 — Open AppDatabase (runs migrations).
+    final db = await openDatabase();
 
-  // Step 3 — LocaleService (synchronous; dedicated step for PRD ordering).
+    // Step 3 — LocaleService (synchronous; dedicated step for PRD ordering).
 
-  // Step 4 — intl locale data (must precede first DateFormat call).
-  await initializeDateFormattingFn('en_US');
-  await initializeDateFormattingFn('zh_TW');
-  await initializeDateFormattingFn('zh_CN');
+    // Step 4 — intl locale data (must precede first DateFormat call).
+    await initializeDateFormattingFn('en_US');
+    await initializeDateFormattingFn('zh_TW');
+    await initializeDateFormattingFn('zh_CN');
 
-  // Step 5 — Eager preference read. Pre-seeds the first frame so the router,
-  // splash UI, theme, and locale all see persisted values immediately.
-  final preferencesRepo = DriftUserPreferencesRepository(db);
-  final initialThemeMode = await preferencesRepo.getThemeMode();
-  final initialLocale = await preferencesRepo.getLocale();
-  final splashEnabled = await getSplashEnabledFn(preferencesRepo);
-  final splashStartDate = await getSplashStartDateFn(preferencesRepo);
+    // Step 5 — Eager preference read. Pre-seeds the first frame so the
+    // router, splash UI, theme, and locale all see persisted values
+    // immediately.
+    final preferencesRepo = DriftUserPreferencesRepository(db);
+    final initialThemeMode = await preferencesRepo.getThemeMode();
+    final initialLocale = await preferencesRepo.getLocale();
+    final splashEnabled = await getSplashEnabledFn(preferencesRepo);
+    final splashStartDate = await getSplashStartDateFn(preferencesRepo);
 
-  // Step 6 — First-run seed (idempotent; short-circuits if already run).
-  final currenciesRepo = DriftCurrencyRepository(db);
-  await runFirstRunSeedFn(
-    db: db,
-    currencies: currenciesRepo,
-    categories: DriftCategoryRepository(db),
-    accountTypes: DriftAccountTypeRepository(db, currenciesRepo),
-    accounts: DriftAccountRepository(db, currenciesRepo),
-    preferences: preferencesRepo,
-    localeService: localeService,
-  );
-  final initialDefaultCurrency = await preferencesRepo.getDefaultCurrency();
+    // Step 6 — First-run seed (idempotent; short-circuits if already run).
+    final currenciesRepo = DriftCurrencyRepository(db);
+    await runFirstRunSeedFn(
+      db: db,
+      currencies: currenciesRepo,
+      categories: DriftCategoryRepository(db),
+      accountTypes: DriftAccountTypeRepository(db, currenciesRepo),
+      accounts: DriftAccountRepository(db, currenciesRepo),
+      preferences: preferencesRepo,
+      localeService: localeService,
+    );
+    final initialDefaultCurrency = await preferencesRepo.getDefaultCurrency();
 
-  // Step 7 — ProviderScope with DB override + pre-seeded splash gate.
-  // Recurring generation is scheduled from the App's first-frame callback
-  // so startup is not blocked by due-rule processing.
-  (runAppFn ?? runApp)(
-    ProviderScope(
-      retry: noProviderRetry,
-      overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-        initialThemeModeProvider.overrideWithValue(initialThemeMode),
-        initialPreferredLocaleProvider.overrideWithValue(initialLocale),
-        initialDefaultCurrencyProvider.overrideWithValue(
-          initialDefaultCurrency,
+    // Step 7 — ProviderScope with DB override + pre-seeded splash gate.
+    // Recurring generation is scheduled from the App's first-frame callback
+    // so startup is not blocked by due-rule processing.
+    launch(
+      ProviderScope(
+        retry: noProviderRetry,
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          initialThemeModeProvider.overrideWithValue(initialThemeMode),
+          initialPreferredLocaleProvider.overrideWithValue(initialLocale),
+          initialDefaultCurrencyProvider.overrideWithValue(
+            initialDefaultCurrency,
+          ),
+          splashGateSnapshotProvider.overrideWith(
+            (ref) => SplashGateSnapshot.withInitial(
+              enabled: splashEnabled,
+              startDate: splashStartDate,
+            ).bindTo(ref, preferencesRepo),
+          ),
+          // One interim frame unmounts the old scope, which disposes its
+          // container, before this database closes; see bootstrap.md.
+          appRestartProvider.overrideWithValue(() async {
+            launch(const SizedBox.shrink());
+            await WidgetsBinding.instance.endOfFrame;
+            await db.close();
+            await start();
+          }),
+        ],
+        child: App(
+          onFirstFrame: () {
+            unawaited(() async {
+              try {
+                await runRecurringGenerationFn(db);
+              } on Object {
+                // Generation failures must not crash or block startup.
+              }
+            }());
+          },
         ),
-        splashGateSnapshotProvider.overrideWith(
-          (ref) => SplashGateSnapshot.withInitial(
-            enabled: splashEnabled,
-            startDate: splashStartDate,
-          ).bindTo(ref, preferencesRepo),
-        ),
-      ],
-      child: App(
-        onFirstFrame: () {
-          unawaited(() async {
-            try {
-              await runRecurringGenerationFn(db);
-            } on Object {
-              // Generation failures must not crash or block startup.
-            }
-          }());
-        },
       ),
-    ),
-  );
+    );
+  }
+
+  await start();
 }

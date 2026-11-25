@@ -24,7 +24,7 @@ test/
 
 ## Canonical harness
 
-`test/support/test_app.dart` is the canonical app-shell harness: `newTestAppDatabase()`, `runTestSeed(db)`, `makeTestContainer(...)`, `buildTestApp(...)`, `buildBootstrappedTestApp(...)` and `pumpUntilFound(...)` cover the standard in-memory DB + ProviderScope setup patterns.
+`test/support/test_app.dart` is the canonical app-shell harness: `newTestAppDatabase()`, `runTestSeed(db)`, `makeTestContainer(...)`, `buildTestApp(...)`, `buildBootstrappedTestApp(...)` and `pumpUntilFound(...)` cover the standard in-memory DB + ProviderScope setup patterns. For tests that need the database on disk (restore and backup), `newFileTestAppDatabase(File)` in `test/unit/repositories/_harness/test_app_database.dart` opens it on a file.
 
 ## Where slice coverage lives
 
