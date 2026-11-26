@@ -42,8 +42,10 @@ Each backup:
   and cannot read it.
 - is not encrypted. It is protected by your Google account, and anyone who can
   sign in to that account can restore it.
-- is a snapshot, not sync. Each device keeps one backup in Drive and replaces
-  it each time it backs up. Restoring a backup replaces all data on the
+- is a snapshot, not sync. Each device normally keeps one backup in Drive
+  and replaces it each time it backs up. After you restore another device's
+  backup, this device's earlier backup stays in Drive, listed as another
+  device's, until you delete it. Restoring a backup replaces all data on the
   device.
 - carries only the backup time, the app and database versions, the platform
   and a random device ID as its file details, never financial data.
@@ -78,6 +80,10 @@ Google's handling of your Google account and Drive is covered by
 - **Update check:** on Android, Ledgerly asks GitHub for the latest release
   when it starts. The request carries no user data. A new version is
   downloaded only when you tap it.
+- **About page:** tapping the version number at the bottom of Settings opens
+  Ledgerly's GitHub page inside the app. The request carries none of your
+  Ledgerly data; GitHub's own privacy statement covers that page and its
+  cookies.
 
 ## Questions
 
