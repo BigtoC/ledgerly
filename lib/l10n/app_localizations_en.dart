@@ -1196,6 +1196,152 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no transactions in this date range.';
 
   @override
+  String get settingsBackupTile => 'Google Drive backup';
+
+  @override
+  String get backupTitle => 'Google Drive backup';
+
+  @override
+  String get backupIntro =>
+      'Back up all your Ledgerly data to your own Google Drive, then restore it on this or another device.';
+
+  @override
+  String get backupScopeNote =>
+      'Ledgerly can only open its own backup files. It cannot see your other Drive files.';
+
+  @override
+  String get backupPrivacyNote =>
+      'The backup is not encrypted. It is stored in your Google account, and anyone who can sign in to that account can restore it.';
+
+  @override
+  String get backupSectionAccount => 'Google account';
+
+  @override
+  String get backupConnect => 'Connect Google account';
+
+  @override
+  String get backupReconnectNeeded =>
+      'Ledgerly can no longer reach your Google Drive. Reconnect to keep backing up.';
+
+  @override
+  String get backupReconnect => 'Reconnect';
+
+  @override
+  String get backupDisconnect => 'Disconnect';
+
+  @override
+  String get backupDisconnectConfirmTitle => 'Disconnect Google account?';
+
+  @override
+  String get backupDisconnectConfirmBody =>
+      'Backups stop on this device only. Other devices and the backups in your Google Drive are not affected. To remove Ledgerly\'s access on every device, remove it on your Google Account\'s linked apps page.';
+
+  @override
+  String get backupSectionAutomatic => 'Automatic backup';
+
+  @override
+  String get backupFrequencyOff => 'Off';
+
+  @override
+  String get backupFrequencyDaily => 'Daily';
+
+  @override
+  String get backupFrequencyWeekly => 'Weekly';
+
+  @override
+  String get backupAutomaticNote =>
+      'Automatic backups run while Ledgerly is open.';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupBackingUp => 'Backing up…';
+
+  @override
+  String backupLastBackup(String date, String sizeMb) {
+    return 'Last backup: $date · $sizeMb MB';
+  }
+
+  @override
+  String get backupNoBackupYet => 'This device has no backup yet.';
+
+  @override
+  String backupTileOverdue(int days) {
+    return 'Last backup $days days ago';
+  }
+
+  @override
+  String get backupSectionList => 'Backups in Google Drive';
+
+  @override
+  String get backupListEmpty =>
+      'There are no backups in this Google account yet.';
+
+  @override
+  String get backupLoadFailed => 'Couldn\'t reach Google Drive.';
+
+  @override
+  String get backupRetry => 'Retry';
+
+  @override
+  String get backupThisDevice => 'This device';
+
+  @override
+  String backupEntryDetails(String platform, String version, String sizeMb) {
+    return '$platform · Ledgerly $version · $sizeMb MB';
+  }
+
+  @override
+  String get backupEntryNeedsUpdate => 'Update Ledgerly to restore this backup';
+
+  @override
+  String get backupRestore => 'Restore';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore this backup?';
+
+  @override
+  String backupRestoreConfirmBody(String date) {
+    return 'All data on this device will be replaced by the backup from $date. This cannot be undone. Ledgerly restarts when it finishes.';
+  }
+
+  @override
+  String get backupRestoreOfferTitle => 'Restore from Google Drive?';
+
+  @override
+  String backupRestoreOfferBody(String date, String platform, String version) {
+    return 'This Google account has a backup from $date ($platform · Ledgerly $version). Restore it? All data on this device will be replaced, and Ledgerly restarts when it finishes.';
+  }
+
+  @override
+  String get backupRestoring => 'Restoring…';
+
+  @override
+  String get backupDeleteConfirmTitle => 'Delete this backup?';
+
+  @override
+  String backupDeleteConfirmBody(String date) {
+    return 'The backup from $date will be deleted from your Google Drive. This cannot be undone.';
+  }
+
+  @override
+  String get backupFailedNoNetwork =>
+      'No internet connection. Try again when you\'re online.';
+
+  @override
+  String get backupFailedStorageFull =>
+      'Your Google storage is full. Free up space, then try again.';
+
+  @override
+  String get backupFailedNewerSchema =>
+      'This backup was made by a newer version of Ledgerly. Update Ledgerly, then try again.';
+
+  @override
+  String get backupFailedCorrupt =>
+      'The backup file is damaged. Nothing was changed.';
+
+  @override
   String get chartsNetToday => 'Net today';
 
   @override

@@ -1196,6 +1196,152 @@ class AppLocalizationsZh extends AppLocalizations {
       'There are no transactions in this date range.';
 
   @override
+  String get settingsBackupTile => 'Google Drive backup';
+
+  @override
+  String get backupTitle => 'Google Drive backup';
+
+  @override
+  String get backupIntro =>
+      'Back up all your Ledgerly data to your own Google Drive, then restore it on this or another device.';
+
+  @override
+  String get backupScopeNote =>
+      'Ledgerly can only open its own backup files. It cannot see your other Drive files.';
+
+  @override
+  String get backupPrivacyNote =>
+      'The backup is not encrypted. It is stored in your Google account, and anyone who can sign in to that account can restore it.';
+
+  @override
+  String get backupSectionAccount => 'Google account';
+
+  @override
+  String get backupConnect => 'Connect Google account';
+
+  @override
+  String get backupReconnectNeeded =>
+      'Ledgerly can no longer reach your Google Drive. Reconnect to keep backing up.';
+
+  @override
+  String get backupReconnect => 'Reconnect';
+
+  @override
+  String get backupDisconnect => 'Disconnect';
+
+  @override
+  String get backupDisconnectConfirmTitle => 'Disconnect Google account?';
+
+  @override
+  String get backupDisconnectConfirmBody =>
+      'Backups stop on this device only. Other devices and the backups in your Google Drive are not affected. To remove Ledgerly\'s access on every device, remove it on your Google Account\'s linked apps page.';
+
+  @override
+  String get backupSectionAutomatic => 'Automatic backup';
+
+  @override
+  String get backupFrequencyOff => 'Off';
+
+  @override
+  String get backupFrequencyDaily => 'Daily';
+
+  @override
+  String get backupFrequencyWeekly => 'Weekly';
+
+  @override
+  String get backupAutomaticNote =>
+      'Automatic backups run while Ledgerly is open.';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupBackingUp => 'Backing up…';
+
+  @override
+  String backupLastBackup(String date, String sizeMb) {
+    return 'Last backup: $date · $sizeMb MB';
+  }
+
+  @override
+  String get backupNoBackupYet => 'This device has no backup yet.';
+
+  @override
+  String backupTileOverdue(int days) {
+    return 'Last backup $days days ago';
+  }
+
+  @override
+  String get backupSectionList => 'Backups in Google Drive';
+
+  @override
+  String get backupListEmpty =>
+      'There are no backups in this Google account yet.';
+
+  @override
+  String get backupLoadFailed => 'Couldn\'t reach Google Drive.';
+
+  @override
+  String get backupRetry => 'Retry';
+
+  @override
+  String get backupThisDevice => 'This device';
+
+  @override
+  String backupEntryDetails(String platform, String version, String sizeMb) {
+    return '$platform · Ledgerly $version · $sizeMb MB';
+  }
+
+  @override
+  String get backupEntryNeedsUpdate => 'Update Ledgerly to restore this backup';
+
+  @override
+  String get backupRestore => 'Restore';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore this backup?';
+
+  @override
+  String backupRestoreConfirmBody(String date) {
+    return 'All data on this device will be replaced by the backup from $date. This cannot be undone. Ledgerly restarts when it finishes.';
+  }
+
+  @override
+  String get backupRestoreOfferTitle => 'Restore from Google Drive?';
+
+  @override
+  String backupRestoreOfferBody(String date, String platform, String version) {
+    return 'This Google account has a backup from $date ($platform · Ledgerly $version). Restore it? All data on this device will be replaced, and Ledgerly restarts when it finishes.';
+  }
+
+  @override
+  String get backupRestoring => 'Restoring…';
+
+  @override
+  String get backupDeleteConfirmTitle => 'Delete this backup?';
+
+  @override
+  String backupDeleteConfirmBody(String date) {
+    return 'The backup from $date will be deleted from your Google Drive. This cannot be undone.';
+  }
+
+  @override
+  String get backupFailedNoNetwork =>
+      'No internet connection. Try again when you\'re online.';
+
+  @override
+  String get backupFailedStorageFull =>
+      'Your Google storage is full. Free up space, then try again.';
+
+  @override
+  String get backupFailedNewerSchema =>
+      'This backup was made by a newer version of Ledgerly. Update Ledgerly, then try again.';
+
+  @override
+  String get backupFailedCorrupt =>
+      'The backup file is damaged. Nothing was changed.';
+
+  @override
   String get chartsNetToday => 'Net today';
 
   @override
@@ -2585,6 +2731,145 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get csvExportNoneInRange => '此日期范围内没有交易。';
 
   @override
+  String get settingsBackupTile => 'Google 云端硬盘备份';
+
+  @override
+  String get backupTitle => 'Google 云端硬盘备份';
+
+  @override
+  String get backupIntro =>
+      '将所有 Ledgerly 数据备份到你自己的 Google 云端硬盘，之后可在此设备或其他设备上恢复。';
+
+  @override
+  String get backupScopeNote => 'Ledgerly 只能打开自己的备份文件，看不到你在云端硬盘中的其他文件。';
+
+  @override
+  String get backupPrivacyNote => '备份未加密，会保存在你的 Google 账号中，任何能登录该账号的人都能恢复它。';
+
+  @override
+  String get backupSectionAccount => 'Google 账号';
+
+  @override
+  String get backupConnect => '关联 Google 账号';
+
+  @override
+  String get backupReconnectNeeded =>
+      'Ledgerly 已无法访问你的 Google 云端硬盘，请重新关联以继续备份。';
+
+  @override
+  String get backupReconnect => '重新关联';
+
+  @override
+  String get backupDisconnect => '断开关联';
+
+  @override
+  String get backupDisconnectConfirmTitle => '要断开关联 Google 账号吗？';
+
+  @override
+  String get backupDisconnectConfirmBody =>
+      '只有此设备会停止备份，其他设备和 Google 云端硬盘中的备份都不受影响。若要取消 Ledgerly 在所有设备上的访问权限，请在 Google 账号的“关联的应用”页面中移除 Ledgerly。';
+
+  @override
+  String get backupSectionAutomatic => '自动备份';
+
+  @override
+  String get backupFrequencyOff => '关闭';
+
+  @override
+  String get backupFrequencyDaily => '每日';
+
+  @override
+  String get backupFrequencyWeekly => '每周';
+
+  @override
+  String get backupAutomaticNote => '自动备份只会在 Ledgerly 打开时运行。';
+
+  @override
+  String get backupNow => '立即备份';
+
+  @override
+  String get backupBackingUp => '正在备份…';
+
+  @override
+  String backupLastBackup(String date, String sizeMb) {
+    return '上次备份：$date · $sizeMb MB';
+  }
+
+  @override
+  String get backupNoBackupYet => '此设备尚未备份。';
+
+  @override
+  String backupTileOverdue(int days) {
+    return '上次备份：$days 天前';
+  }
+
+  @override
+  String get backupSectionList => 'Google 云端硬盘中的备份';
+
+  @override
+  String get backupListEmpty => '此 Google 账号中还没有备份。';
+
+  @override
+  String get backupLoadFailed => '无法连接到 Google 云端硬盘。';
+
+  @override
+  String get backupRetry => '重试';
+
+  @override
+  String get backupThisDevice => '此设备';
+
+  @override
+  String backupEntryDetails(String platform, String version, String sizeMb) {
+    return '$platform · Ledgerly $version · $sizeMb MB';
+  }
+
+  @override
+  String get backupEntryNeedsUpdate => '更新 Ledgerly 后才能恢复此备份';
+
+  @override
+  String get backupRestore => '恢复';
+
+  @override
+  String get backupRestoreConfirmTitle => '要恢复此备份吗？';
+
+  @override
+  String backupRestoreConfirmBody(String date) {
+    return '此设备上的所有数据都将被 $date 的备份替换，此操作无法撤销。完成后 Ledgerly 会重新启动。';
+  }
+
+  @override
+  String get backupRestoreOfferTitle => '要从 Google 云端硬盘恢复吗？';
+
+  @override
+  String backupRestoreOfferBody(String date, String platform, String version) {
+    return '此 Google 账号中有一份 $date 的备份（$platform · Ledgerly $version），要恢复吗？此设备上的所有数据都将被替换，完成后 Ledgerly 会重新启动。';
+  }
+
+  @override
+  String get backupRestoring => '正在恢复…';
+
+  @override
+  String get backupDeleteConfirmTitle => '要删除此备份吗？';
+
+  @override
+  String backupDeleteConfirmBody(String date) {
+    return '$date 的备份将从你的 Google 云端硬盘中删除，此操作无法撤销。';
+  }
+
+  @override
+  String get backupFailedNoNetwork => '没有网络连接，请联网后重试。';
+
+  @override
+  String get backupFailedStorageFull => '你的 Google 存储空间已满，请释放空间后重试。';
+
+  @override
+  String get backupFailedNewerSchema =>
+      '此备份由较新版本的 Ledgerly 创建，请更新 Ledgerly 后重试。';
+
+  @override
+  String get backupFailedCorrupt => '备份文件已损坏，未做任何更改。';
+
+  @override
   String get chartsNetToday => '今日净额';
 
   @override
@@ -3969,6 +4254,145 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get csvExportNoneInRange => '此日期範圍內沒有交易。';
+
+  @override
+  String get settingsBackupTile => 'Google 雲端硬碟備份';
+
+  @override
+  String get backupTitle => 'Google 雲端硬碟備份';
+
+  @override
+  String get backupIntro =>
+      '將所有 Ledgerly 資料備份到你自己的 Google 雲端硬碟，之後可在此裝置或其他裝置上還原。';
+
+  @override
+  String get backupScopeNote => 'Ledgerly 只能開啟自己的備份檔案，看不到你在雲端硬碟中的其他檔案。';
+
+  @override
+  String get backupPrivacyNote => '備份未加密，會儲存在你的 Google 帳戶中，任何能登入該帳戶的人都能還原它。';
+
+  @override
+  String get backupSectionAccount => 'Google 帳戶';
+
+  @override
+  String get backupConnect => '連結 Google 帳戶';
+
+  @override
+  String get backupReconnectNeeded =>
+      'Ledgerly 已無法存取你的 Google 雲端硬碟，請重新連結以繼續備份。';
+
+  @override
+  String get backupReconnect => '重新連結';
+
+  @override
+  String get backupDisconnect => '中斷連結';
+
+  @override
+  String get backupDisconnectConfirmTitle => '要中斷連結 Google 帳戶嗎？';
+
+  @override
+  String get backupDisconnectConfirmBody =>
+      '只有此裝置會停止備份，其他裝置和 Google 雲端硬碟中的備份都不受影響。若要取消 Ledgerly 在所有裝置上的存取權，請在 Google 帳戶的「連結的應用程式」頁面中移除 Ledgerly。';
+
+  @override
+  String get backupSectionAutomatic => '自動備份';
+
+  @override
+  String get backupFrequencyOff => '關閉';
+
+  @override
+  String get backupFrequencyDaily => '每日';
+
+  @override
+  String get backupFrequencyWeekly => '每週';
+
+  @override
+  String get backupAutomaticNote => '自動備份只會在 Ledgerly 開啟時執行。';
+
+  @override
+  String get backupNow => '立即備份';
+
+  @override
+  String get backupBackingUp => '正在備份…';
+
+  @override
+  String backupLastBackup(String date, String sizeMb) {
+    return '上次備份：$date · $sizeMb MB';
+  }
+
+  @override
+  String get backupNoBackupYet => '此裝置尚未備份。';
+
+  @override
+  String backupTileOverdue(int days) {
+    return '上次備份：$days 天前';
+  }
+
+  @override
+  String get backupSectionList => 'Google 雲端硬碟中的備份';
+
+  @override
+  String get backupListEmpty => '此 Google 帳戶中還沒有備份。';
+
+  @override
+  String get backupLoadFailed => '無法連線到 Google 雲端硬碟。';
+
+  @override
+  String get backupRetry => '重試';
+
+  @override
+  String get backupThisDevice => '此裝置';
+
+  @override
+  String backupEntryDetails(String platform, String version, String sizeMb) {
+    return '$platform · Ledgerly $version · $sizeMb MB';
+  }
+
+  @override
+  String get backupEntryNeedsUpdate => '更新 Ledgerly 後才能還原此備份';
+
+  @override
+  String get backupRestore => '還原';
+
+  @override
+  String get backupRestoreConfirmTitle => '要還原此備份嗎？';
+
+  @override
+  String backupRestoreConfirmBody(String date) {
+    return '此裝置上的所有資料都會被 $date 的備份取代，此操作無法復原。完成後 Ledgerly 會重新啟動。';
+  }
+
+  @override
+  String get backupRestoreOfferTitle => '要從 Google 雲端硬碟還原嗎？';
+
+  @override
+  String backupRestoreOfferBody(String date, String platform, String version) {
+    return '此 Google 帳戶中有一份 $date 的備份（$platform · Ledgerly $version），要還原嗎？此裝置上的所有資料都會被取代，完成後 Ledgerly 會重新啟動。';
+  }
+
+  @override
+  String get backupRestoring => '正在還原…';
+
+  @override
+  String get backupDeleteConfirmTitle => '要刪除此備份嗎？';
+
+  @override
+  String backupDeleteConfirmBody(String date) {
+    return '$date 的備份將從你的 Google 雲端硬碟中刪除，此操作無法復原。';
+  }
+
+  @override
+  String get backupFailedNoNetwork => '沒有網路連線，請連線後再試一次。';
+
+  @override
+  String get backupFailedStorageFull => '你的 Google 儲存空間已滿，請釋出空間後再試一次。';
+
+  @override
+  String get backupFailedNewerSchema =>
+      '此備份由較新版本的 Ledgerly 建立，請更新 Ledgerly 後再試一次。';
+
+  @override
+  String get backupFailedCorrupt => '備份檔案已損毀，未做任何變更。';
 
   @override
   String get chartsNetToday => '今日淨額';

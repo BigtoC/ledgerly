@@ -2146,6 +2146,252 @@ abstract class AppLocalizations {
   /// **'There are no transactions in this date range.'**
   String get csvExportNoneInRange;
 
+  /// Settings Data Management tile that opens the Google Drive backup screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive backup'**
+  String get settingsBackupTile;
+
+  /// Google Drive backup screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive backup'**
+  String get backupTitle;
+
+  /// Backup screen introduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up all your Ledgerly data to your own Google Drive, then restore it on this or another device.'**
+  String get backupIntro;
+
+  /// Backup screen note, shown before connecting, that the app only asks for its own hidden Drive app data folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledgerly can only open its own backup files. It cannot see your other Drive files.'**
+  String get backupScopeNote;
+
+  /// Backup screen privacy warning: backups are not encrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is not encrypted. It is stored in your Google account, and anyone who can sign in to that account can restore it.'**
+  String get backupPrivacyNote;
+
+  /// Backup screen section header above the connected Google account.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account'**
+  String get backupSectionAccount;
+
+  /// Backup screen button that signs in to Google and grants Drive access.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google account'**
+  String get backupConnect;
+
+  /// Backup screen message when this device is connected but its Google access is missing or belongs to another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledgerly can no longer reach your Google Drive. Reconnect to keep backing up.'**
+  String get backupReconnectNeeded;
+
+  /// Backup screen button that connects the Google account again.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get backupReconnect;
+
+  /// Backup screen button, and its confirm action, that disconnects this device from the Google account.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get backupDisconnect;
+
+  /// Title of the dialog that confirms Disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Google account?'**
+  String get backupDisconnectConfirmTitle;
+
+  /// Body of the Disconnect confirm. Names the Google Account's linked apps page as Google's help center does.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups stop on this device only. Other devices and the backups in your Google Drive are not affected. To remove Ledgerly\'s access on every device, remove it on your Google Account\'s linked apps page.'**
+  String get backupDisconnectConfirmBody;
+
+  /// Backup screen section header above the automatic backup frequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get backupSectionAutomatic;
+
+  /// Automatic backup frequency option: no automatic backups.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get backupFrequencyOff;
+
+  /// Automatic backup frequency option: once a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get backupFrequencyDaily;
+
+  /// Automatic backup frequency option: once a week.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get backupFrequencyWeekly;
+
+  /// Caption under the automatic backup frequency options.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups run while Ledgerly is open.'**
+  String get backupAutomaticNote;
+
+  /// Backup screen button that starts a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backupNow;
+
+  /// Backup screen message while a backup runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up…'**
+  String get backupBackingUp;
+
+  /// This device's last backup in Google Drive. {date} is its local date and time; {sizeMb} is its size in megabytes with one decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date} · {sizeMb} MB'**
+  String backupLastBackup(String date, String sizeMb);
+
+  /// Shown on the Backup screen, and as the Settings tile subtitle while automatic backup is on, when this device has no backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no backup yet.'**
+  String get backupNoBackupYet;
+
+  /// Settings tile subtitle when automatic backup is on and this device's last backup is at least twice the period old. {days} is always 2 or more.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {days} days ago'**
+  String backupTileOverdue(int days);
+
+  /// Backup screen section header above the list of backups in the connected account.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups in Google Drive'**
+  String get backupSectionList;
+
+  /// Backup screen message when the connected account has no backups.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no backups in this Google account yet.'**
+  String get backupListEmpty;
+
+  /// Backup screen message when the connected account's backups could not be listed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach Google Drive.'**
+  String get backupLoadFailed;
+
+  /// Backup screen button that lists the backups again after a failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get backupRetry;
+
+  /// Backup list label on a backup made by this device.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get backupThisDevice;
+
+  /// Backup list row details. {platform} is Android or iOS; {version} is the app version that made the backup; {sizeMb} is its size in megabytes with one decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform} · Ledgerly {version} · {sizeMb} MB'**
+  String backupEntryDetails(String platform, String version, String sizeMb);
+
+  /// Backup list row line when a newer Ledgerly made the backup, so this version cannot restore it.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Ledgerly to restore this backup'**
+  String get backupEntryNeedsUpdate;
+
+  /// Backup list action, and confirm action, that restores a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestore;
+
+  /// Title of the dialog that confirms a restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get backupRestoreConfirmTitle;
+
+  /// Body of the restore confirm. {date} is the backup's local date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'All data on this device will be replaced by the backup from {date}. This cannot be undone. Ledgerly restarts when it finishes.'**
+  String backupRestoreConfirmBody(String date);
+
+  /// Title of the dialog, shown after Connect or Reconnect, that offers to restore the account's newest backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Google Drive?'**
+  String get backupRestoreOfferTitle;
+
+  /// Body of the restore offer after Connect. {date} is the backup's local date and time; {platform} is Android or iOS; {version} is the app version that made it.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account has a backup from {date} ({platform} · Ledgerly {version}). Restore it? All data on this device will be replaced, and Ledgerly restarts when it finishes.'**
+  String backupRestoreOfferBody(String date, String platform, String version);
+
+  /// Backup screen message while a restore downloads and checks the backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get backupRestoring;
+
+  /// Title of the dialog that confirms deleting a backup from Google Drive.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this backup?'**
+  String get backupDeleteConfirmTitle;
+
+  /// Body of the delete confirm. {date} is the backup's local date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup from {date} will be deleted from your Google Drive. This cannot be undone.'**
+  String backupDeleteConfirmBody(String date);
+
+  /// Backup screen message when a backup command failed for lack of a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Try again when you\'re online.'**
+  String get backupFailedNoNetwork;
+
+  /// Backup screen message when the Google account has no storage left for the backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google storage is full. Free up space, then try again.'**
+  String get backupFailedStorageFull;
+
+  /// Backup screen message when a restore found a backup from a newer database version.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of Ledgerly. Update Ledgerly, then try again.'**
+  String get backupFailedNewerSchema;
+
+  /// Backup screen message when a backup or restore file failed its integrity checks.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file is damaged. Nothing was changed.'**
+  String get backupFailedCorrupt;
+
   /// Summary card net line label for the Day period.
   ///
   /// In en, this message translates to:
