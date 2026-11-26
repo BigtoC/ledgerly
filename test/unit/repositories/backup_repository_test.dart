@@ -34,6 +34,11 @@ DioException _offline([
   DioExceptionType type = DioExceptionType.connectionError,
 ]) => DioException(requestOptions: RequestOptions(), type: type);
 
+/// A connection lost after the request started: dio wraps the raw socket
+/// or HTTP error with type `unknown`.
+DioException _cutOff(Object error) =>
+    DioException(requestOptions: RequestOptions(), error: error);
+
 DioException _http(int status, [Object? body]) => DioException.badResponse(
   statusCode: status,
   requestOptions: RequestOptions(),
@@ -559,6 +564,22 @@ void main() {
       });
     }
 
+    for (final error in [
+      const SocketException('Software caused connection abort'),
+      const HttpException('Connection closed while receiving data'),
+    ]) {
+      test('an upload cut off mid-transfer by ${error.runtimeType} is '
+          'noNetwork, deleting nothing and keeping last_backup_at', () async {
+        when(() => drive.upload(_token, any(), any()))
+            .thenThrow(_cutOff(error));
+
+        await expectLater(repo.backUp(), _failsWith(BackupFailure.noNetwork));
+        verifyNever(() => drive.delete(any(), any()));
+        expect(await prefs.getLastBackupAt(), previous);
+        expect(snapshot().existsSync(), isFalse);
+      });
+    }
+
     test('403 storageQuotaExceeded is storageFull', () async {
       when(() => drive.upload(_token, any(), any()))
           .thenThrow(_http(403, _driveError('storageQuotaExceeded')));
@@ -841,6 +862,19 @@ void main() {
         expectNothingStaged();
       },
     );
+
+    test('a download cut off mid-transfer is noNetwork, with nothing '
+        'staged', () async {
+      when(() => drive.download(_token, any(), any())).thenThrow(
+        _cutOff(const HttpException('Connection closed while receiving data')),
+      );
+
+      await expectLater(
+        repo.stageRestore(_backup('b', deviceId: 'theirs')),
+        _failsWith(BackupFailure.noNetwork),
+      );
+      expectNothingStaged();
+    });
   });
 
   group('connect', () {

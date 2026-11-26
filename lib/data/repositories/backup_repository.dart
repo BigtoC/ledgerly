@@ -250,6 +250,9 @@ class BackupRepository(
               DioExceptionType.receiveTimeout ||
               DioExceptionType.connectionError,
         ):
+        // A connection lost mid-transfer reaches dio as a raw socket or
+        // HTTP error, which it wraps with type unknown.
+        case DioException(error: SocketException() || HttpException()):
           throw const BackupException(BackupFailure.noNetwork);
         case DioException(response: Response(statusCode: 401)):
           await _auth.clearToken(token);
