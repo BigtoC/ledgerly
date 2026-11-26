@@ -2,9 +2,9 @@
 // each command's idle → working(job) → idle / failed(failure) path and the
 // account re-read, the working guard, the restore offer from connect, the
 // automatic backUpIfDue (due check, the wait for the startup refresh and
-// its 30 s cap, no timer when nothing is due, nothing once the container
-// is disposed), restore's restart, and setFrequency's guard. Also the
-// slice's read-only providers.
+// its 30 s cap, the due check again after it, no timer when nothing is
+// due, nothing once the container is disposed), restore's restart, and
+// setFrequency's guard. Also the slice's read-only providers.
 
 import 'dart:async';
 
@@ -288,8 +288,24 @@ void main() {
       upload.complete();
       await Future.wait([firstFrame, onShow]);
 
-      // Both passed the first working check; _run's re-check stopped one.
-      verify(() => repo.isDue()).called(2);
+      // Both passed both due checks; _run's working re-check stopped one.
+      verify(() => repo.isDue()).called(4);
+      verify(() => repo.backUp()).called(1);
+    });
+
+    test('a backup that finishes while it waits (a tap) runs no second '
+        'one', () async {
+      var due = true;
+      when(() => repo.isDue()).thenAnswer((_) async => due);
+      stubJob(BackupJob.backup, () async => due = false);
+      final after = Completer<void>();
+
+      final automatic = controller().backUpIfDue(after: after.future);
+      await pumpEventQueue();
+      await controller().backUpNow();
+      after.complete();
+      await automatic;
+
       verify(() => repo.backUp()).called(1);
     });
 

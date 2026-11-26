@@ -24,6 +24,7 @@ import 'package:ledgerly/ui/features/home/view_models/home_controller.dart';
 import 'package:ledgerly/ui/features/home/views/home_screen.dart';
 import 'package:ledgerly/ui/features/home/view_models/pending_controller.dart';
 import 'package:ledgerly/ui/features/home/views/summary_strip.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 import 'package:ledgerly/ui/features/shopping_list/view_models/shopping_list_providers.dart';
 
 import '../support/test_app.dart';
@@ -39,6 +40,7 @@ import '../support/test_app.dart';
   themeMode,
   userLocalePreference,
   exchangeRateRepository,
+  BackupController,
 ])
 void main() {
   group('multi-currency seeded-state rendering (Unit 5)', () {

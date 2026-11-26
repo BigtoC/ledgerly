@@ -73,21 +73,25 @@ class BackupController extends _$BackupController {
 
   /// The automatic backup: runs one when it is due, after [after] (the
   /// startup FX refresh) or 30 s. When not connected, off or not due it
-  /// returns before waiting, so it starts no timer. Never throws, because
-  /// the callers do not await it.
+  /// returns before waiting, so it starts no timer. It checks again after
+  /// the wait, because a tap, another trigger's backup, Disconnect or Off
+  /// may have finished during it. Never throws, because the callers do not
+  /// await it.
   Future<void> backUpIfDue({required Future<void> after}) async {
-    if (state is BackupWorking) return;
-    final bool due;
+    if (state is BackupWorking || !await _isDue()) return;
+    await after.timeout(const Duration(seconds: 30), onTimeout: () {});
+    if (await _isDue()) await backUpNow();
+  }
+
+  /// False when the container is disposed or the check throws.
+  Future<bool> _isDue() async {
+    if (!ref.mounted) return false;
     try {
-      due = await ref.read(backupRepositoryProvider).isDue();
+      return await ref.read(backupRepositoryProvider).isDue() && ref.mounted;
     } on Object catch (e) {
       debugPrint('[BackupController] isDue failed: ${e.runtimeType}');
-      return;
+      return false;
     }
-    if (!ref.mounted || !due) return;
-    await after.timeout(const Duration(seconds: 30), onTimeout: () {});
-    if (!ref.mounted) return;
-    await backUpNow();
   }
 
   /// Ignores a command while one is working. Maps BackupException to its

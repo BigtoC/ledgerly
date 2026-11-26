@@ -17,10 +17,17 @@ import 'package:ledgerly/data/database/app_database.dart';
 import 'package:ledgerly/domain/models/account.dart';
 import 'package:ledgerly/data/repositories/pending_transaction_repository.dart';
 import 'package:ledgerly/data/repositories/transaction_repository.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../support/test_app.dart';
 
-@Dependencies([router, themeMode, userLocalePreference, exchangeRateRepository])
+@Dependencies([
+  router,
+  themeMode,
+  userLocalePreference,
+  exchangeRateRepository,
+  BackupController,
+])
 void main() {
   group('Pending approval flow', () {
     late AppDatabase db;

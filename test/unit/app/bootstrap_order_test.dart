@@ -26,6 +26,7 @@ import 'package:ledgerly/app/providers/theme_provider.dart';
 import 'package:ledgerly/app/router.dart';
 import 'package:ledgerly/data/database/app_database.dart';
 import 'package:ledgerly/domain/use_cases/recurring_generation_use_case.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../repositories/_harness/test_app_database.dart'
     show FixedLocaleService;
@@ -37,6 +38,7 @@ import '../repositories/_harness/test_app_database.dart'
   userLocalePreference,
   exchangeRateRepository,
   appRestart,
+  BackupController,
 ])
 void main() {
   setUpAll(() {

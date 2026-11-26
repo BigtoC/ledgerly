@@ -60,7 +60,7 @@ final class BackupControllerProvider
   }
 }
 
-String _$backupControllerHash() => r'8472a482c52f22aa03d823779b6a576ff3f137ac';
+String _$backupControllerHash() => r'c88a49097bc2129f4e2cad250b9697958fef5870';
 
 abstract class _$BackupController extends $Notifier<BackupState> {
   BackupState build();

@@ -27,6 +27,7 @@ import 'package:ledgerly/data/repositories/pending_transaction_repository.dart';
 import 'package:ledgerly/data/repositories/recurring_rules_repository.dart';
 import 'package:ledgerly/data/repositories/transaction_repository.dart';
 import 'package:ledgerly/domain/use_cases/recurring_generation_use_case.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../support/test_app.dart';
 
@@ -45,7 +46,13 @@ Future<({int accountId, int categoryId, Currency currency})> _seedBasics(
   return (accountId: cash.id, categoryId: categoryId, currency: usd!);
 }
 
-@Dependencies([router, themeMode, userLocalePreference, exchangeRateRepository])
+@Dependencies([
+  router,
+  themeMode,
+  userLocalePreference,
+  exchangeRateRepository,
+  BackupController,
+])
 void main() {
   group('Recurring transactions integration', () {
     test('create rule → execute use case → pending row inserted, '

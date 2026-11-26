@@ -28,6 +28,7 @@ import 'package:ledgerly/data/services/csv_file_service.dart';
 import 'package:ledgerly/data/services/exchange_rate_service.dart';
 import 'package:ledgerly/ui/features/accounts/view_models/accounts_controller.dart';
 import 'package:ledgerly/ui/features/home/view_models/pending_controller.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 import 'package:ledgerly/ui/features/settings/backup/view_models/backup_providers.dart';
 import 'package:ledgerly/ui/features/settings/csv_import/view_models/csv_import_controller.dart';
 import 'package:ledgerly/ui/features/settings/csv_import/views/csv_import_screen.dart';
@@ -62,6 +63,7 @@ class _NoopExchangeRateService extends Mock implements ExchangeRateService {}
   PendingController,
   backupFrequency,
   backupLastBackupAt,
+  BackupController,
 ])
 void main() {
   testWidgets('Settings → Import from CSV imports the sample file', (

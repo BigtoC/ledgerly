@@ -7,13 +7,20 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import '../core/l10n/app_localizations_delegates.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/core/theme/app_theme.dart';
+import '../ui/features/settings/backup/view_models/backup_controller.dart';
 import 'providers/app_update_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/repository_providers.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
 
-@Dependencies([router, themeMode, userLocalePreference, exchangeRateRepository])
+@Dependencies([
+  router,
+  themeMode,
+  userLocalePreference,
+  exchangeRateRepository,
+  BackupController,
+])
 class const App({super.key, final VoidCallback? onFirstFrame})
     extends ConsumerStatefulWidget {
   @override
@@ -21,12 +28,23 @@ class const App({super.key, final VoidCallback? onFirstFrame})
 }
 
 class _AppState extends ConsumerState<App> {
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    // onShow: back from the background. Not onResume, which also fires for
+    // the notification shade and the Connect account picker (D-17).
+    _lifecycle = AppLifecycleListener(onShow: _backUpIfDue);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _runFirstFrameCallback(),
     );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   void _runFirstFrameCallback() {
@@ -39,7 +57,18 @@ class _AppState extends ConsumerState<App> {
           .read(availableAppUpdateProvider.notifier)
           .checkAfter(ref.read(exchangeRateRepositoryProvider).startupRefresh),
     );
+    _backUpIfDue();
   }
+
+  /// The automatic backup, when one is due, after the startup FX refresh.
+  /// The controller's working guard keeps it to one at a time.
+  void _backUpIfDue() => unawaited(
+    ref
+        .read(backupControllerProvider.notifier)
+        .backUpIfDue(
+          after: ref.read(exchangeRateRepositoryProvider).startupRefresh,
+        ),
+  );
 
   @override
   Widget build(BuildContext context) {

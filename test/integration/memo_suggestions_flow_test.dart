@@ -10,12 +10,19 @@ import 'package:ledgerly/app/providers/repository_providers.dart';
 import 'package:ledgerly/app/providers/splash_redirect_provider.dart';
 import 'package:ledgerly/app/providers/theme_provider.dart';
 import 'package:ledgerly/app/router.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 import 'package:ledgerly/ui/features/transactions/views/category_chip.dart';
 import 'package:ledgerly/ui/features/transactions/views/memo_field.dart';
 
 import '../support/test_app.dart';
 
-@Dependencies([router, themeMode, userLocalePreference, exchangeRateRepository])
+@Dependencies([
+  router,
+  themeMode,
+  userLocalePreference,
+  exchangeRateRepository,
+  BackupController,
+])
 void main() {
   testWidgets(
     'picking a category shows its recent memos; tapping one is saved',
