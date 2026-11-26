@@ -228,6 +228,7 @@ import 'e.dart' if (dart.library.io) 'f.dart';
         'package:file_selector/file_selector.dart',
         'package:path_provider/path_provider.dart',
         'package:url_launcher/url_launcher.dart',
+        'package:google_sign_in/google_sign_in.dart',
       ];
       for (final path in featureFiles) {
         for (final plugin in plugins) {
@@ -379,6 +380,7 @@ import 'e.dart' if (dart.library.io) 'f.dart';
           'package:path_provider/path_provider.dart',
           'package:package_info_plus/package_info_plus.dart',
           'package:url_launcher/url_launcher.dart',
+          'package:google_sign_in/google_sign_in.dart',
         ]) {
           expect(forbidden(path, uri), isTrue, reason: '$path -> $uri');
         }
@@ -425,6 +427,7 @@ import 'e.dart' if (dart.library.io) 'f.dart';
         'package:path_provider/path_provider.dart',
         'package:file_picker/file_picker.dart',
         'package:file_selector/file_selector.dart',
+        'package:google_sign_in/google_sign_in.dart',
       ];
       for (final appFile in appFiles) {
         for (final plugin in plugins) {

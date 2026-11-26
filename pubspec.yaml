@@ -7,8 +7,9 @@ environment:
   sdk: ^3.14.0
   flutter: ">=3.50.0"
 
-# Dependency list mirrors PRD.md -> Dependencies (Core + shipped Phase 2).
-# Deferred Phase 2/3 packages (flutter_secure_storage, ...) are NOT
+# Dependency list mirrors PRD.md -> Dependencies (Core + shipped Phase 2
+# and Phase 3).
+# Deferred packages (flutter_secure_storage, ...) are NOT
 # added here; they land with their corresponding milestone.
 dependencies:
   flutter:
@@ -68,6 +69,10 @@ dependencies:
   file_selector: ^1.1.0
   csv: ^8.0.0
   file_picker: ^13.3.3
+
+  # Google account grant for the drive.appdata scope (Settings -> Google
+  # Drive backup).
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

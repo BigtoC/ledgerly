@@ -89,11 +89,11 @@ Ledgerly uses a strict 3-layer architecture: a **Data** layer (SSOT), a **Domain
 | Database (`data/database/*.dart`)                                                         | Drift, its own tables and DAOs                                                     | Services, repositories, `domain/`, UI, `app/`                                                                                     | `database_forbid_upstream`              |
 | Core (`core/*`)                                                                           | Flutter SDK and pure packages (`intl`, …), domain models (`domain/models/`)        | `data/`, use cases, any `ui/` file including the theme, `app/`                                                                    | `core_stays_pure`                       |
 | Theme (`ui/core/theme/`)                                                                  | Flutter SDK, `core/`, domain models, the rest of the theme                         | `data/`, use cases, the rest of `ui/`, `app/`                                                                                     | `theme_stays_pure`                      |
-| App (`app/*`, except `app/providers/service_providers.dart`)                              | Any layer, to wire it up                                                           | `package_info_plus`, `path_provider`, `file_picker`, `file_selector`                                                              | `app_forbids_platform_plugins`          |
+| App (`app/*`, except `app/providers/service_providers.dart`)                              | Any layer, to wire it up                                                           | `package_info_plus`, `path_provider`, `file_picker`, `file_selector`, `google_sign_in`                                            | `app_forbids_platform_plugins`          |
 
 These rules are enforced by `test/unit/architecture/layer_boundaries_test.dart` (rules and the pre-existing-violation baseline live in `import_analysis_options.yaml`; run as `flutter test test/unit/architecture/`) and by the `riverpod_lint` analysis-server plugin configured under `plugins:` in `analysis_options.yaml`. The test also fails when a `lib/` file matches no rule (only `main.dart`, `app/providers/service_providers.dart` and the generated `l10n/` are exempt), a `lib/ui/` file matches more than one, or a rule matches no file.
 
-"Repositories" and "services" include the providers that build them. Under `ui/`, only controllers and `*_providers.dart` in `view_models/` may import `app/providers/repository_providers.dart`, and no file may import `app/providers/service_providers.dart` or `app/providers/app_database_provider.dart`. External SDKs belong in services, so no `ui/` file may import a platform or I/O plugin such as `package_info_plus`, `dio`, `file_picker`, `file_selector`, `path_provider` or `url_launcher` (which `core/utils/system_browser.dart` wraps). No `ui/` file may export `app/providers/repository_providers.dart`, `app/providers/service_providers.dart` or anything under `data/repositories/`, `data/services/` or `data/database/`, so a controller cannot pass them on to widgets. In `app/`, only `app/providers/service_providers.dart` may import `package_info_plus`, `path_provider`, `file_picker` or `file_selector`.
+"Repositories" and "services" include the providers that build them. Under `ui/`, only controllers and `*_providers.dart` in `view_models/` may import `app/providers/repository_providers.dart`, and no file may import `app/providers/service_providers.dart` or `app/providers/app_database_provider.dart`. External SDKs belong in services, so no `ui/` file may import a platform or I/O plugin such as `package_info_plus`, `dio`, `file_picker`, `file_selector`, `path_provider`, `url_launcher` (which `core/utils/system_browser.dart` wraps) or `google_sign_in`. No `ui/` file may export `app/providers/repository_providers.dart`, `app/providers/service_providers.dart` or anything under `data/repositories/`, `data/services/` or `data/database/`, so a controller cannot pass them on to widgets. In `app/`, only `app/providers/service_providers.dart` may import `package_info_plus`, `path_provider`, `file_picker`, `file_selector` or `google_sign_in`.
 
 ### SSOT Rule
 
@@ -1551,12 +1551,17 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 | `file_picker`   | `^13.3.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods     |
 | `csv`           | `^8.0.0`  | RFC 4180 decoding and encoding (CSV import and export)                          |
 
+### Phase 3 Additions (shipped)
+
+| Package          | Version  | Purpose                                                           |
+|------------------|----------|-------------------------------------------------------------------|
+| `google_sign_in` | `^7.2.0` | Google account grant for the `drive.appdata` scope (cloud backup) |
+
 ### Deferred (Not yet shipped)
 
 | Package                  | Phase   | Purpose                              |
 |--------------------------|---------|--------------------------------------|
 | `flutter_secure_storage` | Phase 2 | Secure API key storage (wallet sync) |
-| `google_sign_in`         | Phase 3 | Google Drive access (cloud backup)   |
 | `local_auth`             | Future  | App lock                             |
 
 ### Dev Dependencies
@@ -1600,7 +1605,7 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 | Item                | Value                  | Set in                                                                 |
 |---------------------|------------------------|------------------------------------------------------------------------|
 | Deployment target   | iOS `15.0`             | `IPHONEOS_DEPLOYMENT_TARGET` in `ios/Runner.xcodeproj/project.pbxproj` |
-| Xcode               | 15+ (16 recommended)   | Flutter 3.50.0 minimum                                                 |
+| Xcode               | 16+                    | GoogleSignIn-iOS 10.x `Package.swift` (`swift-tools-version: 6.0`)     |
 | Plugin dependencies | Swift Package Manager  | Flutter-generated `FlutterGeneratedPluginSwiftPackage`                 |
 | CocoaPods           | Not used               | No `ios/Podfile`                                                       |
 
