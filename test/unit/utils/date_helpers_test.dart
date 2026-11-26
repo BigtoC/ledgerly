@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:ledgerly/core/utils/date_helpers.dart';
 
 void main() {
@@ -80,6 +81,18 @@ void main() {
     test('D13: zh_CN → "2026年4月21日"', () {
       expect(DateHelpers.formatDisplayDate(d, 'zh_CN'), '2026年4月21日');
     });
+  });
+
+  group('DateHelpers.formatDisplayDateTime — backup times', () {
+    final d = DateTime(2026, 11, 23, 14, 5);
+    for (final (id, locale) in [('D16', 'en_US'), ('D17', 'zh_TW')]) {
+      test('$id: $locale → yMMMd + jm', () {
+        expect(
+          DateHelpers.formatDisplayDateTime(d, locale),
+          DateFormat.yMMMd(locale).add_jm().format(d),
+        );
+      });
+    }
   });
 
   group('DateHelpers.formatDayHeader — Home list (PRD 881-882)', () {

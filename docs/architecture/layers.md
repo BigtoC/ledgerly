@@ -12,7 +12,7 @@ Import-level layer boundaries are enforced by `test/unit/architecture/layer_boun
 lib/
 ├── main.dart
 ├── app/            # bootstrap.dart, router.dart, app.dart, providers/
-├── core/           # non-widget helpers: formatters, icon/colour registries, CSV codecs, constants, date helpers, system_browser.dart
+├── core/           # non-widget helpers: formatters, icon/colour registries, CSV codecs, constants, date helpers (cached formatDisplayDate, formatDisplayDateTime), system_browser.dart
 ├── data/
 │   ├── database/   # Drift tables, DAOs, AppDatabase
 │   ├── repositories/

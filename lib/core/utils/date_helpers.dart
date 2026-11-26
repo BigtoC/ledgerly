@@ -82,6 +82,17 @@ class DateHelpers {
           .putIfAbsent(locale, () => DateFormat.yMMMd(locale))
           .format(date);
 
+  static final Map<String, DateFormat> _displayDateTimeCache = {};
+
+  /// `Nov 23, 2026 2:05 PM` (en_US) / `2026年11月23日 下午2:05` (zh_TW) /
+  /// `2026年11月23日 14:05` (zh_CN). en_US has a narrow no-break space
+  /// (U+202F) before AM/PM, so tests compare with this helper, not a
+  /// typed literal.
+  static String formatDisplayDateTime(DateTime date, String locale) =>
+      _displayDateTimeCache
+          .putIfAbsent(locale, () => DateFormat.yMMMd(locale).add_jm())
+          .format(date);
+
   /// Locale-aware "day header" date for the Home day-grouped list
   /// (e.g. `Tue, Apr 21` in en_US; `4月21日 週二` in zh_TW). No year —
   /// Home already implies "recent".

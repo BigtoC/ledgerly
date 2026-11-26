@@ -148,7 +148,7 @@ lib/
       money_formatter.dart
       icon_registry.dart
       color_palette.dart
-      date_helpers.dart
+      date_helpers.dart              # Day math; locale date formats (cached formatDisplayDate, formatDisplayDateTime)
       decimal_rounding.dart          # Decimal string ↔ minor units (CSV import/export)
       csv_import_parser.dart         # Pure CSV import parser (Fortune City and Ledgerly exports)
       transactions_csv.dart          # Pure transactions CSV encoder (export)
