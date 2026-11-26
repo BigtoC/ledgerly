@@ -112,7 +112,12 @@ class GoogleDriveService(final Dio _dio) {
     final created = await _dio.put<Object?>(
       session.headers.value('location')!,
       data: file.openRead(),
-      options: _auth(token, {'Content-Length': length}),
+      // The shared client bounds no send, so a stalled network would hold
+      // the backup for the kernel's retransmission timeout. This allows
+      // any uplink faster than 16 KiB/s.
+      options: _auth(token, {
+        'Content-Length': length,
+      }).copyWith(sendTimeout: Duration(seconds: 60 + length ~/ 16384)),
     );
     switch (created.data) {
       case {'id': final String id, 'size': final String size}:

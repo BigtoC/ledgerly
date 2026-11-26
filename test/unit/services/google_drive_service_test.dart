@@ -233,6 +233,22 @@ void main() {
       );
     });
 
+    test('bounds the PUT\'s send time: 60 s plus 1 s per 16 KiB', () async {
+      file.writeAsBytesSync(List.filled(4 * 16384, 0));
+      stubPut({'id': 'new', 'size': '${4 * 16384}'});
+
+      await service.upload(_token, file, {'device_id': 'd1'});
+
+      final options = verify(
+        () => dio.put<Object?>(
+          any(),
+          data: any(named: 'data'),
+          options: captureAny(named: 'options'),
+        ),
+      ).captured.single;
+      expect((options as Options).sendTimeout, const Duration(seconds: 64));
+    });
+
     test(
       'reads the size with files.get when the PUT response has none',
       () async {
