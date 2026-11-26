@@ -55,7 +55,7 @@ Inline `# Phase 2` annotations throughout the rest of the document mark code pat
 - **[Pending]** Wallet transaction sync** — EVM wallet addresses linked to accounts, Ankr API integration, pending transaction review/approve/reject flow
 - **[Pending]** Budget management (weekly/monthly/yearly)
 - **[Shipped 2026-10-30]** Data export (CSV) — Settings → Data Management → Export data writes the transactions of a chosen date range (every transaction by default) to a UTF-8 CSV (`id, date, type, amount, currency, category, account, memo, created_at, updated_at`; `id` holds the transaction's `uuid`; decimal amounts, category and account names, local ISO 8601 times with offset; no `amount_formula`) and saves it through the system save dialog (Android opens in Downloads; iOS uses the Files picker).
-- **[Pending]** Cloud backup ([#157](https://github.com/BigtoC/ledgerly/issues/157)) — opt-in backup and restore of the whole database to the user's own Google Drive, modelled on WhatsApp's chat backup. No sync. See [Cloud Backup](#cloud-backup-phase-3--not-yet-implemented).
+- **[Shipped 2026-11-25]** Cloud backup ([#157](https://github.com/BigtoC/ledgerly/issues/157)) — opt-in backup and restore of the whole database to the user's own Google Drive, modelled on WhatsApp's chat backup. No sync. See [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25).
 
 ### Future (Good to Have)
 - App lock / password protection
@@ -132,7 +132,7 @@ lib/
     providers/
       app_database_provider.dart
       repository_providers.dart     # repositories + use cases; in ui/, controllers and *_providers.dart only
-      service_providers.dart        # services (Dio, CSV files, package info); app/providers/ only
+      service_providers.dart        # services (Dio, CSV files, package info, Google auth); app/providers/ only
       exchange_rates_provider.dart
       app_version_provider.dart
       theme_provider.dart
@@ -140,6 +140,7 @@ lib/
       default_currency_provider.dart
       splash_redirect_provider.dart
       app_update_provider.dart
+      app_restart_provider.dart     # in-process restart that finishes a restore
   core/
     constants.dart
     l10n/
@@ -188,6 +189,9 @@ lib/
       apk_installer_service.dart    # Platform channel to Android's PackageInstaller
       csv_file_service.dart         # file_selector picker + file_picker save dialog; deletes platform temp copies
       package_info_service.dart     # package_info_plus: installed version + build number
+      database_file_service.dart    # path_provider: database path, backup snapshot, staged restore
+      google_auth_service.dart      # google_sign_in: drive.appdata grant and access tokens
+      google_drive_service.dart     # Dio: Drive v3 REST on the appDataFolder
     repositories/
       transaction_repository.dart
       category_repository.dart
@@ -200,6 +204,7 @@ lib/
       pending_transaction_repository.dart
       exchange_rate_repository.dart
       app_update_repository.dart
+      backup_repository.dart
       repository_exceptions.dart
     seed/                                  # First-run seed orchestration
       first_run_seed.dart
@@ -220,6 +225,7 @@ lib/
       time_bucket_slice.dart
       app_update.dart
       csv_import.dart                      # CSV import rows, errors, plan and result
+      drive_backup.dart                    # Backup frequency, failures and Drive backup records
     use_cases/                             # Work that coordinates several repositories
       recurring_generation_use_case.dart   # Cold-start recurring rule engine
       csv_import_use_case.dart             # CSV load, dedup and atomic commit (Fortune City or Ledgerly)
@@ -402,6 +408,13 @@ lib/
             csv_import_screen.dart
             csv_import_preview_sections.dart
             csv_account_resolution_sheet.dart
+        backup/
+          view_models/
+            backup_controller.dart
+            backup_state.dart
+            backup_providers.dart
+          views/
+            backup_screen.dart
 test/
   unit/
     services/
@@ -434,15 +447,13 @@ l10n/
 `app/bootstrap.dart` defines the ordered async init before `runApp`:
 
 1. `WidgetsFlutterBinding.ensureInitialized()`
-2. Open `AppDatabase` (async) — runs migrations if `schemaVersion` changed
+2. Open `AppDatabase` (async) — first, if a cloud backup restore staged `ledgerly.sqlite.restore`, it replaces the database file (see [Cloud Backup → Restore](#restore)); then runs migrations if `schemaVersion` changed
 3. Initialize `LocaleService`, resolve device locale for default-currency fallback
 4. Initialize locale data for the active locale and the three MVP locales (`en_US`, `zh_TW`, `zh_CN`) so `intl` date formatting is ready before first render
 5. Read `user_preferences` table
 6. First-run seed (if empty DB): seed `currencies`, default categories, default account types (Cash, Investment), one `Cash` account (of type `accountType.cash`), `default_currency` from device locale
 7. Configure `ProviderScope` with overrides injecting the opened `AppDatabase` into `appDatabaseProvider`
 8. `runApp(ProviderScope(overrides: [...], child: App()))`
-
-Phase 3 cloud backup (planned) adds one step before step 2: if a staged restore file exists, it replaces the database file. See [Cloud Backup → Restore](#restore).
 
 ### Technology Stack
 
@@ -715,7 +726,7 @@ Stores theme preference (light/dark), default account, default currency, locale,
 - `splash_display_text` — string, default uses l10n template
 - `splash_button_label` — string, default uses l10n "Enter"
 
-**Cloud backup keys (Phase 3, planned; see [Cloud Backup](#cloud-backup-phase-3--not-yet-implemented)):**
+**Cloud backup keys (Phase 3; see [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25)):**
 - `backup_frequency` — `off` | `daily` | `weekly`, default `off`
 - `last_backup_at` — ISO 8601 UTC time of this device's last successful backup or restore, nullable
 - `device_id` — random id that tags this device's backup in Drive; kept through a restore of this device's own backup (a restore of another device's backup, and a device without one, gets a new one), and replaced before a backup that finds a newer Drive file with the same id
@@ -945,9 +956,9 @@ App open (or manual refresh tap) → WalletsController.sync() → WalletSyncUseC
 
 ---
 
-## Cloud Backup (Phase 3 — not yet implemented)
+## Cloud Backup (Phase 3 — shipped 2026-11-25)
 
-> **Status:** Designed 2026-11-19 for [#157](https://github.com/BigtoC/ledgerly/issues/157). None of the code paths here (`google_auth_service.dart`, `google_drive_service.dart`, `backup_repository.dart`, `ui/features/settings/backup/`, `/settings/backup`) exist yet. Run the two checks under [Open checks](#open-checks) at the points the design spec's commit plan names.
+> **Status:** Shipped 2026-11-25 for [#157](https://github.com/BigtoC/ledgerly/issues/157), designed 2026-11-19 ([design spec](docs/superpowers/specs/2026-11-23-cloud-backup-design.md)). Before the first release that ships it, three manual steps remain: run the two checks under [Open checks](#open-checks) and the spec's S3 `google_sign_in` checks on Android and iOS devices; register the OAuth clients under [Google Cloud Setup](#google-cloud-setup-one-time) and replace the placeholder client IDs (`GoogleAuthService._webClientId`, and `GIDClientID` with its URL scheme in `ios/Runner/Info.plist`); and set the consent screen to In production once the privacy page is live.
 
 ### Overview
 
@@ -960,7 +971,7 @@ WhatsApp's own Google backup runs on a private Google endpoint bound to WhatsApp
 | Decision        | Choice                                                                                                                                                                                                                                                                 |
 |-----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Provider        | Google Drive `appDataFolder` on Android and iOS, both under one Google Cloud project. Not iCloud and not Firebase/Supabase.                                                                                                                                             |
-| Authentication  | The user's own Google account through `google_sign_in`, used only to grant the `drive.appdata` scope from Backup settings. It is not an app login. Disconnect signs out on this device only: it clears the stored email and sets `backup_frequency` to `off`. The grant stays, so other devices keep backing up. Removing Ledgerly's access everywhere is done on the Google Account's third-party connections page; the app has no full revoke. |
+| Authentication  | The user's own Google account through `google_sign_in`, used only to grant the `drive.appdata` scope from Backup settings. It is not an app login. Disconnect signs out on this device only: it clears the stored email and sets `backup_frequency` to `off`. The grant stays, so other devices keep backing up. Removing Ledgerly's access everywhere is done on the Google Account's linked apps page; the app has no full revoke. |
 | Encryption      | None. The file is a plain SQLite snapshot, protected by the user's Google account and Drive's server-side encryption. The Backup screen says the file is unencrypted, as CSV export does.                                                                              |
 | Token storage   | The app stores no OAuth token. It stores only the connected account's email, in `user_preferences`. The Google SDKs hold the grant, and each run asks them for a fresh access token. No `flutter_secure_storage`. |
 | Scope           | A one-way snapshot of the whole database: every table, including `user_preferences` and the `exchange_rates` cache. No merge and no multi-device sync, because only `transactions` has a `uuid` and deletes are hard deletes.                                          |
@@ -1057,7 +1068,7 @@ In every case the device's previous backup is kept.
 
 - One Google Cloud project with the Drive API enabled.
 - OAuth consent screen: External, published as In production; in Testing, a user's grant expires after 7 days. The only scope is `drive.appdata`, which is non-sensitive, so the app needs no OAuth verification and has no 100-user cap.
-- Homepage `https://ledgerlylab.com` and a privacy-policy page on that site, both required for an external app in production. The privacy page doesn't exist yet. It must say the backup goes to the user's own Drive, the developer cannot read it, and removing Ledgerly's access or uninstalling it does not delete the backups (with how to delete them). Verifying the domain in Google Search Console allows optional brand verification, so the consent screen shows Ledgerly's name and logo.
+- Homepage `https://ledgerlylab.com` and a privacy-policy page on that site, both required for an external app in production. The privacy page is `https://ledgerlylab.com/privacy/` (`site/src/content/docs/privacy.md`). It must say the backup goes to the user's own Drive, the developer cannot read it, and removing Ledgerly's access or uninstalling it does not delete the backups (with how to delete them). Verifying the domain in Google Search Console allows optional brand verification, so the consent screen shows Ledgerly's name and logo.
 - OAuth clients, each registered once. Releases need no new registration while the package name and the release keystore stay the same.
   - Android release: `com.example.ledgerly` plus the SHA-1 of the release keystore.
   - Web: its client ID is passed as `serverClientId`, which Android's Credential Manager requires.
@@ -1442,7 +1453,7 @@ Material Design 3 with `ColorScheme.fromSeed()` for both light and dark variants
 - The app-update check sends a fixed GitHub `releases/latest` GET (Android only, once per launch, and once more after an in-process restore restart) and downloads the release APK only on a user tap; neither request includes any user or transaction data
 - App lock remains future work. MVP baseline relies on OS device security plus sandbox/file-protection settings rather than an in-app passcode
 - Future CSV import/export must be explicit user actions with schema validation, malformed-row handling, formula escaping, and clear warnings that exported CSV files are portable unencrypted data. CSV import has no size or row cap (decided 2026-10-30): it parses off the UI isolate and inserts in chunks inside one all-or-nothing transaction. CSV export (2026-10-30) runs only on a button tap, saves through the system save dialog, prefixes category, account and memo text that starts with `= + - @`, tab or CR with `'`, warns on screen that the file is unencrypted, and deletes the iOS picker's temp copy
-- Cloud backup (Phase 3, decided 2026-11-19; see [Cloud Backup](#cloud-backup-phase-3--not-yet-implemented)) is opt-in. The user's own Google account grants only the `drive.appdata` scope, and the whole database goes unencrypted to that account's Drive `appDataFolder`. It is the first request the app itself starts that carries financial data, so the Backup screen says the file is unencrypted. The app stores no OAuth token (only the connected account's email, which is therefore also in the Drive backups and in OS backups), backup metadata carries no financial data, and restore is an explicit action in Settings. Android Auto Backup and iOS device backup, which also hold the unencrypted database, stay on
+- Cloud backup (Phase 3, decided 2026-11-19; see [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25)) is opt-in. The user's own Google account grants only the `drive.appdata` scope, and the whole database goes unencrypted to that account's Drive `appDataFolder`. It is the first request the app itself starts that carries financial data, so the Backup screen says the file is unencrypted. The app stores no OAuth token (only the connected account's email, which is therefore also in the Drive backups and in OS backups), backup metadata carries no financial data, and restore is an explicit action in Settings. Android Auto Backup and iOS device backup, which also hold the unencrypted database, stay on
 
 ---
 

@@ -18,7 +18,8 @@ export default defineConfig({
             { slug: 'ledgerly-guide/daily-usage' },
             { slug: 'ledgerly-guide/mvp-limitations' }
           ]
-        }
+        },
+        { slug: 'privacy' }
       ],
       social: [
         {

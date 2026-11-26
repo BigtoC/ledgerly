@@ -113,6 +113,9 @@ Use `Settings` to personalize the app.
 - Manage categories and accounts (with archive-instead-of-delete for
   history-backed records).
 - Manage recurring transaction rules.
+- Back up all your data to your own Google Drive, on a tap or automatically
+  (daily or weekly, while the app is open), and restore it on this or
+  another device.
 - Enable or disable the splash screen.
 - Configure the splash day counter start date, the multi-line display
   text template (using `{date}` and `{days}` placeholders), and the
