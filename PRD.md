@@ -1014,7 +1014,7 @@ Settings → Backup → Restore on a listed backup
 ### Automatic backup
 
 - Checked after the first frame, from the same hook as the app-update check, and when the app comes back from the background.
-- Runs when this device is connected (`backup_account_email` is set), `backup_frequency` is not `off`, `last_backup_at` is older than the period (20 hours for Daily, 6 days 20 hours for Weekly), and the silent authorization call returns a token for the connected account (checked with Drive `about.get`). On a device that is not connected the check stops at once, without calling Google. With no token, or another account's token, the backup is skipped and the Backup screen offers Reconnect.
+- Runs when this device is connected (`backup_account_email` is set), `backup_frequency` is not `off`, and `last_backup_at` is missing, in the future, or older than the period (20 hours for Daily, 6 days 20 hours for Weekly), and the silent authorization call returns a token for the connected account (checked with Drive `about.get`). On a device that is not connected the check stops at once, without calling Google. With no token, or another account's token, the backup is skipped and the Backup screen offers Reconnect.
 - The triggers are imperative calls from the first-frame hook and `AppLifecycleListener.onShow`; the controller's working guard is the single owner of what has already been requested, so writing `last_backup_at` starts no backup. The Settings tile watches it only for its subtitle.
 - No `workmanager`. A background Flutter engine cannot share the Drift connection (`drift_flutter`'s `shareAcrossIsolates` does not work across engines), and iOS may stop a background task after about 30 s.
 
@@ -1520,25 +1520,25 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 
 ### Core (MVP)
 
-| Package                  | Version     | Purpose                                                                  |
-|--------------------------|-------------|--------------------------------------------------------------------------|
-| `flutter_riverpod`       | `^3.5.0`    | State management                                                         |
-| `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                            |
-| `drift`                  | `^2.35.3`   | Database ORM                                                             |
-| `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                               |
-| `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory                     |
-| `go_router`              | `^18.1.4`   | Navigation/routing (`StatefulShellRoute`)                                |
-| `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                         |
-| `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                           |
+| Package                  | Version     | Purpose                                                                    |
+|--------------------------|-------------|----------------------------------------------------------------------------|
+| `flutter_riverpod`       | `^3.5.0`    | State management                                                           |
+| `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                              |
+| `drift`                  | `^2.35.3`   | Database ORM                                                               |
+| `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                                 |
+| `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory; Google Drive backup  |
+| `go_router`              | `^18.1.4`   | Navigation/routing (`StatefulShellRoute`)                                  |
+| `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                           |
+| `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                             |
 | `material_ui`            | `^1.11.0`   | Material widgets (replaces the deprecated `package:flutter/material.dart`) |
-| `cupertino_ui`           | `^1.1.6`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)    |
-| `flutter_localizations`  | sdk         | i18n framework (gen-l10n output; `material_ui`'s delegates build on it)  |
-| `intl`                   | `^0.20.2`   | Localization utilities + `NumberFormat`                                  |
-| `flutter_slidable`       | `^5.2.0`    | Swipe actions on list items                                              |
-| `package_info_plus`      | `^10.2.2`   | App version info (About screen, app-update check)                        |
-| `webview_flutter`        | `^4.14.1`   | In-app browser (About screen links)                                      |
-| `url_launcher`           | `^6.3.3`    | System browser launcher                                                  |
-| `flutter_native_splash`  | `^2.4.8`    | Native pre-Flutter splash screen (dev-only import; see Dev Dependencies) |
+| `cupertino_ui`           | `^1.1.6`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)      |
+| `flutter_localizations`  | sdk         | i18n framework (gen-l10n output; `material_ui`'s delegates build on it)    |
+| `intl`                   | `^0.20.2`   | Localization utilities + `NumberFormat`                                    |
+| `flutter_slidable`       | `^5.2.0`    | Swipe actions on list items                                                |
+| `package_info_plus`      | `^10.2.2`   | App version info (About screen, app-update check)                          |
+| `webview_flutter`        | `^4.14.1`   | In-app browser (About screen links)                                        |
+| `url_launcher`           | `^6.3.3`    | System browser launcher                                                    |
+| `flutter_native_splash`  | `^2.4.8`    | Native pre-Flutter splash screen (dev-only import; see Dev Dependencies)   |
 
 ### Phase 2 Additions (shipped)
 

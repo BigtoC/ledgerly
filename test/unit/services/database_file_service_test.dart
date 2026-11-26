@@ -5,14 +5,22 @@ import 'package:ledgerly/data/services/database_file_service.dart';
 
 void main() {
   late Directory documents;
+  late Directory cache;
   late DatabaseFileService service;
 
   setUp(() {
     documents = Directory.systemTemp.createTempSync('database_file_service');
-    service = DatabaseFileService(documentsDirectory: () async => documents);
+    cache = Directory.systemTemp.createTempSync('database_file_service_cache');
+    service = DatabaseFileService(
+      documentsDirectory: () async => documents,
+      temporaryDirectory: () async => cache,
+    );
   });
 
-  tearDown(() => documents.deleteSync(recursive: true));
+  tearDown(() {
+    documents.deleteSync(recursive: true);
+    cache.deleteSync(recursive: true);
+  });
 
   File file(String name) => File('${documents.path}/$name');
 
@@ -68,5 +76,43 @@ void main() {
       expect(file('ledgerly.sqlite-journal').existsSync(), isFalse);
       expect(file('ledgerly.sqlite.restore').existsSync(), isTrue);
     });
+  });
+
+  test('snapshotFile is <cache>/ledgerly-backup.sqlite, '
+      'with a leftover deleted', () async {
+    final leftover = File('${cache.path}/ledgerly-backup.sqlite')
+      ..writeAsBytesSync([1]);
+
+    final snapshot = await service.snapshotFile();
+
+    expect(snapshot.path, leftover.path);
+    expect(snapshot.existsSync(), isFalse);
+  });
+
+  test('restoreDownloadFile is <documents>/ledgerly.sqlite.restore.part, '
+      'with a leftover part and its journal deleted', () async {
+    file('ledgerly.sqlite.restore.part').writeAsBytesSync([1]);
+    file('ledgerly.sqlite.restore.part-journal').writeAsBytesSync([2]);
+
+    final part = await service.restoreDownloadFile();
+
+    expect(part.path, file('ledgerly.sqlite.restore.part').path);
+    expect(part.existsSync(), isFalse);
+    expect(file('ledgerly.sqlite.restore.part-journal').existsSync(), isFalse);
+  });
+
+  test('restoreDownloadFile without leftovers', () async {
+    final part = await service.restoreDownloadFile();
+
+    expect(part.path, file('ledgerly.sqlite.restore.part').path);
+  });
+
+  test('stageRestore renames the part to ledgerly.sqlite.restore', () async {
+    file('ledgerly.sqlite.restore.part').writeAsBytesSync([2, 2]);
+
+    await service.stageRestore();
+
+    expect(file('ledgerly.sqlite.restore').readAsBytesSync(), [2, 2]);
+    expect(file('ledgerly.sqlite.restore.part').existsSync(), isFalse);
   });
 }
