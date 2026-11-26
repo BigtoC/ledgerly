@@ -2050,7 +2050,7 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get csvImportDone;
 
-  /// Settings section header for CSV import and export and the pending transactions list.
+  /// Settings section header for CSV import and export, Google Drive backup and the pending transactions list.
   ///
   /// In en, this message translates to:
   /// **'Data Management'**

@@ -1174,7 +1174,7 @@
   "csvImportDone": "Done",
   "@csvImportDone": {"description": "CSV import result button that returns to Settings."},
   "settingsSectionDataManagement": "Data Management",
-  "@settingsSectionDataManagement": {"description": "Settings section header for CSV import and export and the pending transactions list."},
+  "@settingsSectionDataManagement": {"description": "Settings section header for CSV import and export, Google Drive backup and the pending transactions list."},
   "settingsExportDataTile": "Export data",
   "@settingsExportDataTile": {"description": "Settings Data Management-section tile that opens the CSV export screen."},
   "csvExportTitle": "Export data",

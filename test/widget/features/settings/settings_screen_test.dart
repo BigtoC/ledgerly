@@ -13,6 +13,11 @@
 //   - "Import from CSV" and "Export data" tiles sit in the Data
 //     Management section and navigate to `/settings/import` and
 //     `/settings/export`.
+//   - "Google Drive backup" tile sits in Data Management between Export
+//     data and Pending transactions, navigates to `/settings/backup`, and
+//     shows an overdue subtitle only while automatic backup is on and
+//     this device's last backup is at least twice the period old, or
+//     missing (D-26).
 //   - "Pending transactions" tile sits in Data Management, navigates to
 //     `/settings/pending`, and shows and announces its red dot only while
 //     a pending row is visible (not for the row inside the skip-undo
@@ -27,6 +32,8 @@
 //   - A failed theme, language or default-currency write shows
 //     `errorSnackbarGeneric` instead of escaping as an uncaught error.
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +41,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 
+import 'package:ledgerly/app/bootstrap.dart';
 import 'package:ledgerly/app/providers/app_update_provider.dart';
 import 'package:ledgerly/app/providers/app_version_provider.dart';
 import 'package:ledgerly/app/providers/default_currency_provider.dart';
@@ -42,6 +50,7 @@ import 'package:ledgerly/app/providers/repository_providers.dart';
 import 'package:ledgerly/domain/models/account.dart';
 import 'package:ledgerly/domain/models/app_update.dart';
 import 'package:ledgerly/domain/models/currency.dart';
+import 'package:ledgerly/domain/models/drive_backup.dart';
 import 'package:ledgerly/domain/models/pending_transaction.dart';
 import 'package:ledgerly/data/repositories/account_repository.dart';
 import 'package:ledgerly/data/repositories/currency_repository.dart';
@@ -50,6 +59,7 @@ import 'package:ledgerly/ui/features/accounts/view_models/accounts_controller.da
 import 'package:ledgerly/ui/features/accounts/view_models/accounts_state.dart';
 import 'package:ledgerly/ui/features/home/view_models/pending_controller.dart';
 import 'package:ledgerly/ui/features/home/view_models/pending_state.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_providers.dart';
 import 'package:ledgerly/ui/features/settings/view_models/settings_controller.dart';
 import 'package:ledgerly/ui/features/settings/views/settings_screen.dart';
 import 'package:ledgerly/ui/features/settings/views/new_version_badge.dart';
@@ -122,6 +132,10 @@ class _StubRouter {
           builder: (_, _) => const Scaffold(body: Text('CSV_EXPORT')),
         ),
         GoRoute(
+          path: '/settings/backup',
+          builder: (_, _) => const Scaffold(body: Text('BACKUP')),
+        ),
+        GoRoute(
           path: '/settings/pending',
           builder: (_, _) => const Scaffold(body: Text('PENDING_TRANSACTIONS')),
         ),
@@ -137,6 +151,8 @@ class _StubRouter {
   initialDefaultCurrency,
   defaultCurrency,
   PendingController,
+  backupFrequency,
+  backupLastBackupAt,
 ])
 Widget _wrap({
   required ProviderContainer container,
@@ -164,6 +180,8 @@ ProviderContainer _makeContainer({
   AppUpdate? update,
   ({String version, String buildNumber})? appVersion,
   PendingState pending = const PendingState.empty(),
+  Stream<BackupFrequency>? backupFrequency,
+  Stream<DateTime?>? lastBackupAt,
 }) {
   final defaultAccountsState =
       accountsFixed ??
@@ -172,7 +190,13 @@ ProviderContainer _makeContainer({
         archived: [],
         defaultAccountId: null,
       );
+  // The backup tile's overdue subtitle watches both.
+  when(() => prefs.watchBackupFrequency())
+      .thenAnswer((_) => backupFrequency ?? Stream.value(BackupFrequency.off));
+  when(() => prefs.watchLastBackupAt())
+      .thenAnswer((_) => lastBackupAt ?? Stream.value(null));
   return ProviderContainer(
+    retry: noProviderRetry,
     overrides: [
       userPreferencesRepositoryProvider.overrideWithValue(prefs),
       accountRepositoryProvider.overrideWithValue(accountRepo),
@@ -218,6 +242,8 @@ SettingsData _data() => const SettingsData(
   initialDefaultCurrency,
   defaultCurrency,
   PendingController,
+  backupFrequency,
+  backupLastBackupAt,
 ])
 void main() {
   setUpAll(() {
@@ -547,6 +573,189 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('CSV_EXPORT'), findsOneWidget);
+  });
+
+  testWidgets('SS05f: Google Drive backup tile navigates to /settings/backup', (
+    tester,
+  ) async {
+    final container = _makeContainer(
+      prefs: _MockUserPreferencesRepository(),
+      accountRepo: _MockAccountRepository(),
+      currencyRepo: _MockCurrencyRepository(),
+      fixed: _data(),
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(_wrap(container: container));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(_backupTile),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.byKey(_backupTile));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(_backupTile),
+        matching: find.text('Google Drive backup'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _dataManagementSection(),
+        matching: find.byKey(_backupTile),
+      ),
+      findsOneWidget,
+    );
+    final y = tester.getTopLeft(find.byKey(_backupTile)).dy;
+    expect(
+      tester
+          .getTopLeft(find.byKey(const ValueKey('settingsExportDataTile')))
+          .dy,
+      lessThan(y),
+    );
+    expect(tester.getTopLeft(find.byKey(_pendingTile)).dy, greaterThan(y));
+    // Off by default: no overdue subtitle.
+    expect(_backupSubtitle(tester), isNull);
+    await tester.tap(find.byKey(_backupTile));
+    await tester.pumpAndSettle();
+
+    expect(find.text('BACKUP'), findsOneWidget);
+  });
+
+  for (final (label, frequency, ago, subtitle) in [
+    (
+      'Daily, 3 days ago',
+      BackupFrequency.daily,
+      const Duration(days: 3),
+      'Last backup 3 days ago',
+    ),
+    (
+      'Daily, never backed up',
+      BackupFrequency.daily,
+      null,
+      'This device has no backup yet.',
+    ),
+    (
+      'Daily, 30 hours ago',
+      BackupFrequency.daily,
+      const Duration(hours: 30),
+      null,
+    ),
+    ('Off, 30 days ago', BackupFrequency.off, const Duration(days: 30), null),
+    ('Off, never backed up', BackupFrequency.off, null, null),
+    (
+      'Daily, 47 h 59 m ago',
+      BackupFrequency.daily,
+      const Duration(hours: 47, minutes: 59),
+      null,
+    ),
+    (
+      'Daily, 48 h ago',
+      BackupFrequency.daily,
+      const Duration(hours: 48),
+      'Last backup 2 days ago',
+    ),
+    (
+      'Weekly, 13 d 23 h ago',
+      BackupFrequency.weekly,
+      const Duration(days: 13, hours: 23),
+      null,
+    ),
+    (
+      'Weekly, 14 d ago',
+      BackupFrequency.weekly,
+      const Duration(days: 14),
+      'Last backup 14 days ago',
+    ),
+    // More than two periods ahead, so a check on the absolute difference
+    // would show a subtitle.
+    (
+      'Daily, 3 days in the future',
+      BackupFrequency.daily,
+      const Duration(days: -3),
+      null,
+    ),
+  ]) {
+    // The 48 h and 14 d cases cannot tell >= from >: build reads
+    // DateTime.now() a little after the test does.
+    testWidgets('SS05g: backup tile subtitle with $label', (tester) async {
+      final container = _makeContainer(
+        prefs: _MockUserPreferencesRepository(),
+        accountRepo: _MockAccountRepository(),
+        currencyRepo: _MockCurrencyRepository(),
+        fixed: _data(),
+        backupFrequency: Stream.value(frequency),
+        lastBackupAt: Stream.value(
+          ago == null ? null : DateTime.now().subtract(ago),
+        ),
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_wrap(container: container));
+      await tester.pumpAndSettle();
+
+      expect(_backupSubtitle(tester), subtitle);
+    });
+  }
+
+  for (final (label, lastBackupAt) in [
+    ('still loading', Stream.fromFuture(Completer<DateTime?>().future)),
+    ('failing', Stream<DateTime?>.error(Exception('corrupt row'))),
+  ]) {
+    testWidgets('SS05g: no backup tile subtitle while last_backup_at is '
+        '$label', (tester) async {
+      final container = _makeContainer(
+        prefs: _MockUserPreferencesRepository(),
+        accountRepo: _MockAccountRepository(),
+        currencyRepo: _MockCurrencyRepository(),
+        fixed: _data(),
+        backupFrequency: Stream.value(BackupFrequency.daily),
+        lastBackupAt: lastBackupAt,
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_wrap(container: container));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(_backupSubtitle(tester), isNull);
+    });
+  }
+
+  testWidgets('SS05g: the backup tile subtitle fits at 2x text scale', (
+    tester,
+  ) async {
+    final container = _makeContainer(
+      prefs: _MockUserPreferencesRepository(),
+      accountRepo: _MockAccountRepository(),
+      currencyRepo: _MockCurrencyRepository(),
+      fixed: _data(),
+      backupFrequency: Stream.value(BackupFrequency.daily),
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(_wrap(container: container, textScale: 2.0));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(_backupTile),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final tile = tester.getRect(find.byKey(_backupTile));
+    final subtitle = tester.getRect(
+      find.descendant(
+        of: find.byKey(_backupTile),
+        matching: find.text('This device has no backup yet.'),
+      ),
+    );
+    expect(tile.expandToInclude(subtitle), tile);
   });
 
   testWidgets(
@@ -915,6 +1124,15 @@ void main() {
 }
 
 const _pendingTile = ValueKey('settingsPendingTransactionsTile');
+const _backupTile = ValueKey('settingsBackupTile');
+
+/// The backup tile's subtitle text, or null without one.
+String? _backupSubtitle(WidgetTester tester) =>
+    (tester
+                .widget<ListTile>(find.byKey(_backupTile, skipOffstage: false))
+                .subtitle
+            as Text?)
+        ?.data;
 
 Finder _dataManagementSection() => find.byWidgetPredicate(
   (w) => w is SettingsSection && w.title == 'Data Management',

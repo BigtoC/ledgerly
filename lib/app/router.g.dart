@@ -56,6 +56,10 @@ final class RouterProvider
           recurringRuleFormControllerProvider,
           csvImportControllerProvider,
           csvExportControllerProvider,
+          backupControllerProvider,
+          backupAccountProvider,
+          backupFrequencyProvider,
+          backupLastBackupAtProvider,
           categoriesByTypeProvider,
           transactionFormControllerProvider,
           chartsDateBoundsProvider,
@@ -119,6 +123,12 @@ final class RouterProvider
           RouterProvider.$allTransitiveDependencies55,
           RouterProvider.$allTransitiveDependencies56,
           RouterProvider.$allTransitiveDependencies57,
+          RouterProvider.$allTransitiveDependencies58,
+          RouterProvider.$allTransitiveDependencies59,
+          RouterProvider.$allTransitiveDependencies60,
+          RouterProvider.$allTransitiveDependencies61,
+          RouterProvider.$allTransitiveDependencies62,
+          RouterProvider.$allTransitiveDependencies63,
         },
       );
 
@@ -210,8 +220,17 @@ final class RouterProvider
   static final $allTransitiveDependencies54 = csvExportControllerProvider;
   static final $allTransitiveDependencies55 =
       CsvExportControllerProvider.$allTransitiveDependencies0;
-  static final $allTransitiveDependencies56 = categoriesByTypeProvider;
-  static final $allTransitiveDependencies57 = transactionFormControllerProvider;
+  static final $allTransitiveDependencies56 = backupControllerProvider;
+  static final $allTransitiveDependencies57 =
+      BackupControllerProvider.$allTransitiveDependencies0;
+  static final $allTransitiveDependencies58 =
+      BackupControllerProvider.$allTransitiveDependencies3;
+  static final $allTransitiveDependencies59 =
+      BackupControllerProvider.$allTransitiveDependencies4;
+  static final $allTransitiveDependencies60 = backupFrequencyProvider;
+  static final $allTransitiveDependencies61 = backupLastBackupAtProvider;
+  static final $allTransitiveDependencies62 = categoriesByTypeProvider;
+  static final $allTransitiveDependencies63 = transactionFormControllerProvider;
 
   @override
   String debugGetCreateSourceHash() => _$routerHash();
@@ -235,4 +254,4 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'5b0e080e07475a9d5a15e8b868035fb68d4bb2c7';
+String _$routerHash() => r'859e36097ff56fb9c0f1a427d93e834436f021c5';

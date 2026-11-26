@@ -29,7 +29,7 @@ lib/
 
 - **`view_models/`** holds `*_controller.dart`, `*_state.dart`, `*_providers.dart` and pure helpers (for example `amount_formula.dart`, `keypad_state.dart`, `selected_slice.dart`, `csv_import_matcher.dart`).
 - **`views/`** is flat, with no `widgets/` subfolder: routed `*_screen.dart` files and every other widget or label helper of the slice (for example `charts_section.dart`, `shopping_list_item_labels.dart`).
-- **Sub-slices** stay under their parent with their own folders: `ui/features/analysis/charts/`, `ui/features/analysis/search/`, `ui/features/settings/csv_import/` and `ui/features/settings/csv_export/`, each with `view_models/` and `views/`. `ui/features/analysis/` itself has only `views/analysis_screen.dart`.
+- **Sub-slices** stay under their parent with their own folders: `ui/features/analysis/charts/`, `ui/features/analysis/search/`, `ui/features/settings/csv_import/`, `ui/features/settings/csv_export/` and `ui/features/settings/backup/`, each with `view_models/` and `views/`. `ui/features/analysis/` itself has only `views/analysis_screen.dart`.
 - **Display helpers stay with their slice.** `category_display.dart` lives in `ui/features/categories/views/`, and `account_type_display.dart` and `currency_display.dart` in `ui/features/accounts/views/`. They are l10n string functions, not shared widgets, so they do not belong in `ui/core/`.
 - **`lib/core/` holds no widgets.** Only the theme and the adaptive shell live in `ui/core/`.
 
