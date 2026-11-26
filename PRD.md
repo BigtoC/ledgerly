@@ -446,19 +446,19 @@ Phase 3 cloud backup (planned) adds one step before step 2: if a staged restore 
 
 ### Technology Stack
 
-| Concern           | Technology                                  |
-|-------------------|---------------------------------------------|
-| App shell / state | Riverpod + `riverpod_generator`             |
-| Local database    | Drift + drift_flutter (per-entity DAOs)     |
-| Navigation        | go_router (`StatefulShellRoute`)            |
-| Domain models     | Freezed + json_annotation                   |
-| i18n              | flutter_localizations + intl                |
-| Code generation   | build_runner, drift_dev, riverpod_generator |
-| UI components     | flutter_slidable                            |
-| Charts            | fl_chart                                    |
-| HTTP client       | Dio (exchange-rate fetching, app updates)   |
-| Native splash     | flutter_native_splash                       |
-| Testing           | mocktail, Drift in-memory DB                |
+| Concern           | Technology                                                     |
+|-------------------|----------------------------------------------------------------|
+| App shell / state | Riverpod + `riverpod_generator`                                |
+| Local database    | Drift + drift_flutter (per-entity DAOs)                        |
+| Navigation        | go_router (`StatefulShellRoute`)                               |
+| Domain models     | Freezed + json_annotation                                      |
+| i18n              | flutter_localizations + intl                                   |
+| Code generation   | build_runner, drift_dev, riverpod_generator                    |
+| UI components     | flutter_slidable                                               |
+| Charts            | fl_chart                                                       |
+| HTTP client       | Dio (exchange-rate fetching, app updates, Google Drive backup) |
+| Native splash     | flutter_native_splash                                          |
+| Testing           | mocktail, Drift in-memory DB                                   |
 
 ---
 
@@ -1037,7 +1037,7 @@ When automatic backup is on and this device's last backup is at least twice the 
 ### Architecture
 
 - `data/services/google_auth_service.dart` wraps `google_sign_in` 7.x: `initialize` once with the Web client ID as `serverClientId`, interactive `authenticate` and `authorizeScopes` only from a user tap, silent `authorizationForScopes` for automatic runs.
-- `data/services/google_drive_service.dart` calls Drive v3 REST over the shared `Dio`: `about.get` with `fields=user(emailAddress)` for the account check, `files.list` with `spaces=appDataFolder`, resumable upload with `parents: ['appDataFolder']`, `files.get?alt=media` and `files.delete`. It returns records and throws `DioException`, like `ExchangeRateService`.
+- `data/services/google_drive_service.dart` calls Drive v3 REST over the shared `Dio`: `about.get` with `fields=user(emailAddress)` for the account check, `files.list` with `spaces=appDataFolder`, resumable upload with `parents: ['appDataFolder']`, `files.get?alt=media` and `files.delete`. It returns records and throws `DioException`, like `ExchangeRateService`, plus `FormatException` when `about.get` has no `emailAddress` or an upload returns no id and size; both reach the controller as `unknown`.
 - `data/repositories/backup_repository.dart` owns the snapshot, checks, upload, pruning, download and staging. It needs no use case, because only one repository is involved.
 - Settings live in `user_preferences` (see [Cloud backup keys](#user_preferences)), so there is no schema change.
 - `ui/features/settings/backup/view_models/backup_controller.dart` is `keepAlive` and not a family, so an upload survives leaving the screen. `backup_state.dart` holds `idle | working(job) | failed(BackupFailure)`. `BackupFailure` is `noNetwork | storageFull | notAuthorized | newerSchema | corrupt | unknown` and lives in `domain/models/drive_backup.dart`, beside the `BackupException` that `BackupRepository` throws to carry it.
@@ -1542,14 +1542,14 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 
 ### Phase 2 Additions (shipped)
 
-| Package         | Version   | Purpose                                                                         |
-|-----------------|-----------|---------------------------------------------------------------------------------|
-| `dio`           | `^5.11.1` | HTTP client (exchange-rate fetching, app-update release check and APK download) |
-| `fl_chart`      | `^1.3.0`  | Pie + daily bar charts (Analysis tab)                                           |
-| `crypto`        | `^3.0.8`  | SHA-256 check of downloaded app-update APKs                                     |
-| `file_selector` | `^1.1.0`  | System file picker (Fortune City CSV import)                                    |
-| `file_picker`   | `^13.3.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods     |
-| `csv`           | `^8.0.0`  | RFC 4180 decoding and encoding (CSV import and export)                          |
+| Package         | Version   | Purpose                                                                                              |
+|-----------------|-----------|------------------------------------------------------------------------------------------------------|
+| `dio`           | `^5.11.1` | HTTP client (exchange-rate fetching, app-update release check and APK download, Google Drive backup) |
+| `fl_chart`      | `^1.3.0`  | Pie + daily bar charts (Analysis tab)                                                                |
+| `crypto`        | `^3.0.8`  | SHA-256 check of downloaded app-update APKs                                                          |
+| `file_selector` | `^1.1.0`  | System file picker (Fortune City CSV import)                                                         |
+| `file_picker`   | `^13.3.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods                          |
+| `csv`           | `^8.0.0`  | RFC 4180 decoding and encoding (CSV import and export)                                               |
 
 ### Phase 3 Additions (shipped)
 
