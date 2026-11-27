@@ -675,8 +675,8 @@ void main() {
       );
     });
 
-    test('another device\'s backup gives this device a new id, so its next '
-        'backup prunes nothing', () async {
+    test('another device\'s backup gives this device a new id once it is '
+        'swapped in, so its next backup prunes nothing', () async {
       final previous = _t0.subtract(const Duration(days: 1));
       await prefs.setDeviceId('theirs');
       await putBackup('theirs');
@@ -685,9 +685,23 @@ void main() {
 
       await repo.stageRestore(_backup('theirs', deviceId: 'theirs'));
 
-      final deviceId = await prefs.getDeviceId();
-      expect(deviceId, allOf(matches(uuidV4), isNot('mine')));
-      expect(await readStaged((staged) => staged.getDeviceId()), deviceId);
+      expect(await prefs.getDeviceId(), 'mine');
+      expect(
+        await readStaged((staged) => staged.getDeviceId()),
+        allOf(matches(uuidV4), isNot('mine')),
+      );
+      await db.close();
+      await files.applyStagedRestore();
+      db = newFileTestAppDatabase(documentsFile('ledgerly.sqlite'));
+      repo = BackupRepository(
+        db,
+        DriftUserPreferencesRepository(db),
+        auth,
+        drive,
+        files,
+        appVersion: () async => '0.10.4',
+        clock: () => now,
+      );
       driveFiles = [
         _file('theirs', deviceId: 'theirs'),
         _file('my-old', deviceId: 'mine', createdAt: previous),
@@ -696,18 +710,17 @@ void main() {
       verifyNever(() => drive.delete(any(), any()));
     });
 
-    test(
-      'a device without an id gets one, locally and in the staged file',
-      () async {
-        await putBackup('b');
+    test('a device without an id gets one in the staged file only', () async {
+      await putBackup('b');
 
-        await repo.stageRestore(_backup('b', deviceId: 'theirs'));
+      await repo.stageRestore(_backup('b', deviceId: 'theirs'));
 
-        final deviceId = await prefs.getDeviceId();
-        expect(deviceId, matches(uuidV4));
-        expect(await readStaged((staged) => staged.getDeviceId()), deviceId);
-      },
-    );
+      expect(await prefs.getDeviceId(), isNull);
+      expect(
+        await readStaged((staged) => staged.getDeviceId()),
+        matches(uuidV4),
+      );
+    });
 
     test('a device that never set a frequency keeps the backup\'s', () async {
       await prefs.setBackupFrequency(BackupFrequency.daily);
@@ -746,8 +759,9 @@ void main() {
     });
 
     test('a newer schema is newerSchema, staging nothing and keeping local '
-        'data', () async {
+        'data and this device\'s id', () async {
       await seedRepositoryFixtures(db);
+      await prefs.setDeviceId('mine');
       await putBackup('newer', userVersion: db.schemaVersion + 1);
       final before = await _dump(db);
 
@@ -757,6 +771,7 @@ void main() {
       );
       expectNothingStaged();
       expect(await _dump(db), before);
+      expect(await prefs.getDeviceId(), 'mine');
     });
 
     test('junk bytes are corrupt', () async {
@@ -864,7 +879,8 @@ void main() {
     );
 
     test('a download cut off mid-transfer is noNetwork, with nothing '
-        'staged', () async {
+        'staged and this device\'s id kept', () async {
+      await prefs.setDeviceId('mine');
       when(() => drive.download(_token, any(), any())).thenThrow(
         _cutOff(const HttpException('Connection closed while receiving data')),
       );
@@ -874,6 +890,7 @@ void main() {
         _failsWith(BackupFailure.noNetwork),
       );
       expectNothingStaged();
+      expect(await prefs.getDeviceId(), 'mine');
     });
   });
 

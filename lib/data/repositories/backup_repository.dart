@@ -123,14 +123,16 @@ class BackupRepository(
 
   /// Downloads [b], checks it, gives it this device's identity (D-15),
   /// migrates it if older, and stages it for the next start. Nothing in
-  /// Drive changes. The open database changes only its `device_id`, when
-  /// [b] came from another device or this device had none.
+  /// Drive or in the open database changes.
   Future<void> stageRestore(DriveBackup b) async {
     final token = await _token();
     // A backup from another device, or a device without an id, takes a
     // new id, so this device's next backup can never prune that device's
-    // file.
-    if (await _prefs.getDeviceId() != b.deviceId) await _newDeviceId();
+    // file. Only the staged file gets it, so a failed restore keeps the
+    // device's id.
+    final deviceId = await _prefs.getDeviceId() == b.deviceId
+        ? b.deviceId
+        : const Uuid().v4();
     final part = await _files.restoreDownloadFile();
     try {
       await _mapDio(token, () => _drive.download(token, b.id, part.path));
@@ -145,23 +147,25 @@ class BackupRepository(
         // a device that never set a frequency keeps the backup's. The
         // restore time stands in for the last backup, so no automatic
         // backup runs for one period. The INSERT … SELECT copies raw JSON
-        // rows; the bound value is encoded as setLastBackupAt writes it.
+        // rows; the bound values are encoded as setDeviceId and
+        // setLastBackupAt write them.
         await _db.customStatement('''
           DELETE FROM staged.user_preferences
             WHERE key IN ('device_id', 'backup_account_email', 'last_backup_at')
                OR (key = 'backup_frequency'
                    AND EXISTS (SELECT 1 FROM main.user_preferences
                                WHERE key = 'backup_frequency'))''');
-        await _db.customStatement(
-          '''
+        await _db.customStatement('''
           INSERT INTO staged.user_preferences
             SELECT key, value FROM main.user_preferences
-            WHERE key IN ('device_id', 'backup_account_email', 'backup_frequency')''',
-        );
+            WHERE key IN ('backup_account_email', 'backup_frequency')''');
         await _db.customStatement(
           'INSERT INTO staged.user_preferences (key, value) '
-          "VALUES ('last_backup_at', ?)",
-          [jsonEncode(_clock().toUtc().toIso8601String())],
+          "VALUES ('device_id', ?), ('last_backup_at', ?)",
+          [
+            jsonEncode(deviceId),
+            jsonEncode(_clock().toUtc().toIso8601String()),
+          ],
         );
         return version;
       });
