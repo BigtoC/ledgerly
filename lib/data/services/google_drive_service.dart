@@ -114,10 +114,13 @@ class GoogleDriveService(final Dio _dio) {
       data: file.openRead(),
       // The shared client bounds no send, so a stalled network would hold
       // the backup for the kernel's retransmission timeout. This allows
-      // any uplink faster than 16 KiB/s.
-      options: _auth(token, {
-        'Content-Length': length,
-      }).copyWith(sendTimeout: Duration(seconds: 60 + length ~/ 16384)),
+      // any uplink faster than 16 KiB/s. Its 10 s receive bound also times
+      // the wait for Drive's response after the last byte; a timeout there
+      // can drop a file Drive has stored, which later reads as a clone.
+      options: _auth(token, {'Content-Length': length}).copyWith(
+        sendTimeout: Duration(seconds: 60 + length ~/ 16384),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
     );
     switch (created.data) {
       case {'id': final String id, 'size': final String size}:

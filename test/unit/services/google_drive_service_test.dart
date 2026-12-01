@@ -249,6 +249,22 @@ void main() {
       expect((options as Options).sendTimeout, const Duration(seconds: 64));
     });
 
+    test('waits up to 60 s for the PUT\'s response once the bytes are sent, '
+        'not the shared client\'s 10 s', () async {
+      stubPut({'id': 'new', 'size': '3'});
+
+      await service.upload(_token, file, {'device_id': 'd1'});
+
+      final options = verify(
+        () => dio.put<Object?>(
+          any(),
+          data: any(named: 'data'),
+          options: captureAny(named: 'options'),
+        ),
+      ).captured.single;
+      expect((options as Options).receiveTimeout, const Duration(seconds: 60));
+    });
+
     test(
       'reads the size with files.get when the PUT response has none',
       () async {
