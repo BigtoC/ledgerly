@@ -143,6 +143,12 @@ abstract class UserPreferencesRepository {
   Future<DateTime?> getLastBackupAt();
   Future<void> setLastBackupAt(DateTime at);
 
+  /// UTC: the `created_at` of an upload whose outcome is not yet known,
+  /// so the clone check can tell it from another install's file when its
+  /// response was lost. Null once a backup succeeds.
+  Future<DateTime?> getPendingBackupAt();
+  Future<void> setPendingBackupAt(DateTime? at);
+
   /// Null until the first backup or restore writes one.
   Future<String?> getDeviceId();
   Future<void> setDeviceId(String id);
@@ -177,6 +183,7 @@ final class DriftUserPreferencesRepository
   static const String _kSplashButtonLabel = 'splash_button_label';
   static const String _kBackupFrequency = 'backup_frequency';
   static const String _kLastBackupAt = 'last_backup_at';
+  static const String _kPendingBackupAt = 'pending_backup_at';
   static const String _kDeviceId = 'device_id';
   static const String _kBackupAccountEmail = 'backup_account_email';
 
@@ -425,6 +432,17 @@ final class DriftUserPreferencesRepository
   @override
   Future<void> setLastBackupAt(DateTime at) =>
       _writeJson(_kLastBackupAt, at.toUtc().toIso8601String());
+
+  @override
+  Future<DateTime?> getPendingBackupAt() => _readJson<DateTime?>(
+    _kPendingBackupAt,
+    defaultValue: null,
+    decode: _decodeNullableDate('pending_backup_at'),
+  );
+
+  @override
+  Future<void> setPendingBackupAt(DateTime? at) =>
+      _writeJson(_kPendingBackupAt, at?.toUtc().toIso8601String());
 
   @override
   Future<String?> getDeviceId() => _readJson<String?>(

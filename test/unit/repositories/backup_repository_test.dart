@@ -70,8 +70,8 @@ DriveBackup _backup(String id, {required String deviceId}) => (
   restorable: true,
 );
 
-/// Every row of every table, except the four backup preference rows,
-/// which a restore takes from the device rather than the backup.
+/// Every row of every table, except the backup preference rows, which a
+/// restore takes from the device rather than the backup, or drops.
 Future<Map<String, List<Map<String, Object?>>>> _dump(AppDatabase db) async {
   final dump = {
     for (final table in db.allTables)
@@ -89,6 +89,7 @@ Future<Map<String, List<Map<String, Object?>>>> _dump(AppDatabase db) async {
       'last_backup_at',
       'device_id',
       'backup_account_email',
+      'pending_backup_at',
     }.contains(row['key']),
   );
   return dump;
@@ -232,6 +233,29 @@ void main() {
   }
 
   File snapshot() => File('${cache.path}/ledgerly-backup.sqlite');
+
+  /// Drive stores each upload as `<remote>/up-N` and lists it, but the
+  /// responses to the first [lost] uploads never arrive.
+  void loseResponses(int lost) {
+    var uploads = 0;
+    when(() => drive.upload(_token, any(), any()))
+        .thenAnswer((invocation) async {
+          final id = 'up-${uploads++}';
+          final snapshot = invocation.positionalArguments[1] as File;
+          final size = snapshot.copySync('${remote.path}/$id').lengthSync();
+          driveFiles = [
+            ...driveFiles,
+            (
+              id: id,
+              size: size,
+              appProperties:
+                  invocation.positionalArguments[2] as Map<String, String>,
+            ),
+          ];
+          if (uploads <= lost) throw _offline(DioExceptionType.receiveTimeout);
+          return (id: id, size: size);
+        });
+  }
 
   Map<String, String> uploadedProperties() =>
       verify(() => drive.upload(_token, any(), captureAny())).captured.single
@@ -514,6 +538,90 @@ void main() {
       expect(uploadedProperties()['device_id'], deviceId);
       verifyNever(() => drive.delete(any(), any()));
     });
+
+    test('a same-id file at another time than pending_backup_at still gives '
+        'a new id and prunes nothing', () async {
+      await prefs.setDeviceId('copied');
+      await prefs.setLastBackupAt(_t0.subtract(const Duration(days: 2)));
+      // An upload that never reached Drive, after the clone's backup.
+      await prefs.setPendingBackupAt(_t0.subtract(const Duration(hours: 12)));
+      driveFiles = [
+        _file(
+          'clone',
+          deviceId: 'copied',
+          createdAt: _t0.subtract(const Duration(days: 1)),
+        ),
+      ];
+
+      await repo.backUp();
+
+      final deviceId = await prefs.getDeviceId();
+      expect(deviceId, allOf(matches(uuidV4), isNot('copied')));
+      expect(uploadedProperties()['device_id'], deviceId);
+      verifyNever(() => drive.delete(any(), any()));
+    });
+
+    group('an upload whose response was lost', () {
+      final previous = _t0.subtract(const Duration(days: 1));
+
+      setUp(() async {
+        await prefs.setDeviceId('mine');
+        await prefs.setLastBackupAt(previous);
+        driveFiles = [_file('my-old', deviceId: 'mine', createdAt: previous)];
+      });
+
+      test('is this device\'s own: the next backup keeps the id and prunes '
+          'it, then clears pending_backup_at', () async {
+        loseResponses(1);
+        await expectLater(repo.backUp(), _failsWith(BackupFailure.noNetwork));
+        expect(await prefs.getPendingBackupAt(), _t0);
+        now = _t0.add(const Duration(hours: 1));
+
+        await repo.backUp();
+
+        expect(await prefs.getDeviceId(), 'mine');
+        expect(driveFiles.last.appProperties['device_id'], 'mine');
+        verify(() => drive.delete(_token, 'my-old')).called(1);
+        verify(() => drive.delete(_token, 'up-0')).called(1);
+        expect(await prefs.getLastBackupAt(), now);
+        expect(await prefs.getPendingBackupAt(), isNull);
+      });
+
+      test('is recorded as the last backup, so a second lost response '
+          'leaves both as this device\'s own', () async {
+        loseResponses(2);
+        await expectLater(repo.backUp(), _failsWith(BackupFailure.noNetwork));
+        now = _t0.add(const Duration(hours: 1));
+        await expectLater(repo.backUp(), _failsWith(BackupFailure.noNetwork));
+        expect(await prefs.getLastBackupAt(), _t0);
+        now = _t0.add(const Duration(hours: 2));
+
+        await repo.backUp();
+
+        expect(await prefs.getDeviceId(), 'mine');
+        expect(driveFiles.last.appProperties['device_id'], 'mine');
+        for (final id in ['my-old', 'up-0', 'up-1']) {
+          verify(() => drive.delete(_token, id)).called(1);
+        }
+      });
+
+      test('before last_backup_at (the clock went back) leaves '
+          'last_backup_at', () async {
+        await prefs.setLastBackupAt(_t0);
+        final pending = _t0.subtract(const Duration(hours: 1));
+        await prefs.setPendingBackupAt(pending);
+        driveFiles = [
+          _file('my-last', deviceId: 'mine'),
+          _file('orphan', deviceId: 'mine', createdAt: pending),
+        ];
+        when(() => drive.upload(_token, any(), any())).thenThrow(_offline());
+
+        await expectLater(repo.backUp(), _failsWith(BackupFailure.noNetwork));
+
+        expect(await prefs.getLastBackupAt(), _t0);
+        expect(await prefs.getDeviceId(), 'mine');
+      });
+    });
   });
 
   group('errors', () {
@@ -708,6 +816,16 @@ void main() {
       ];
       await repo.backUp();
       verifyNever(() => drive.delete(any(), any()));
+    });
+
+    test('the staged file has no pending_backup_at, neither the backup\'s '
+        'nor this device\'s', () async {
+      await prefs.setPendingBackupAt(_t0.subtract(const Duration(hours: 1)));
+      await putBackup('b');
+
+      await repo.stageRestore(_backup('b', deviceId: 'theirs'));
+
+      expect(await readStaged((staged) => staged.getPendingBackupAt()), isNull);
     });
 
     test('a device without an id gets one in the staged file only', () async {

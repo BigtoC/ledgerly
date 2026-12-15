@@ -264,6 +264,17 @@ void main() {
       );
     });
 
+    test('pending_backup_at round-trip in UTC, then null clears it', () async {
+      expect(await prefs.getPendingBackupAt(), isNull);
+      final local = DateTime(2026, 11, 23, 22, 30);
+
+      await prefs.setPendingBackupAt(local);
+      expect(await prefs.getPendingBackupAt(), local.toUtc());
+
+      await prefs.setPendingBackupAt(null);
+      expect(await prefs.getPendingBackupAt(), isNull);
+    });
+
     test('device_id round-trip', () async {
       await prefs.setDeviceId('3f2b6c1e-device');
       expect(await prefs.getDeviceId(), '3f2b6c1e-device');
