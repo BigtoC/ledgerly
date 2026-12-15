@@ -2356,6 +2356,12 @@ abstract class AppLocalizations {
   /// **'Restoring…'**
   String get backupRestoring;
 
+  /// Snackbar after a Restore, Delete or Disconnect confirm, when an automatic backup started while the dialog was open; nothing was done.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is running. Try again when it finishes.'**
+  String get backupBusy;
+
   /// Title of the dialog that confirms deleting a backup from Google Drive.
   ///
   /// In en, this message translates to:

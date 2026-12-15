@@ -446,6 +446,7 @@
   "backupRestoreOfferBody": "此 Google 账号中有一份 {date} 的备份（{platform} · Ledgerly {version}），要恢复吗？此设备上的所有数据都将被替换，完成后 Ledgerly 会重新启动。",
   "@backupRestoreOfferBody": {"placeholders": {"date": {"type": "String"}, "platform": {"type": "String"}, "version": {"type": "String"}}},
   "backupRestoring": "正在恢复…",
+  "backupBusy": "正在备份，完成后请再试一次。",
   "backupDeleteConfirmTitle": "要删除此备份吗？",
   "backupDeleteConfirmBody": "{date} 的备份将从你的 Google 云端硬盘中删除，此操作无法撤销。",
   "@backupDeleteConfirmBody": {"placeholders": {"date": {"type": "String"}}},

@@ -8,8 +8,9 @@
 // after Connect and Reconnect (also while the body changes behind it), the
 // connected body (email, radio, Back up now, the message slot, the list and
 // the last-backup line), every action disabled while a job works, the pop
-// block while restoring, the Restore, Delete and Disconnect confirms, 2x
-// text scale at 390 wide and in the 560-wide dialog, and one zh_TW render.
+// block while restoring, the Restore, Delete and Disconnect confirms (and
+// a backup that starts while one is open), 2x text scale at 390 wide and in
+// the 560-wide dialog, and one zh_TW render.
 
 import 'dart:async';
 
@@ -58,6 +59,9 @@ class _FakeBackupController(
 
   @override
   Future<void> setFrequency(BackupFrequency f) async => _calls.add(f);
+
+  /// An automatic backup starting, as onShow can start one.
+  void startBackup() => state = const BackupState.working(BackupJob.backup);
 }
 
 final _en = lookupAppLocalizations(const Locale('en'));
@@ -929,6 +933,115 @@ void main() {
       await _confirm(tester, _en.backupDisconnect);
 
       expect(calls, ['disconnect']);
+    });
+  });
+
+  group('a backup that starts while a confirm is open', () {
+    @Dependencies([BackupController, backupAccount, backupFrequency])
+    void startBackup(WidgetTester tester) {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(BackupScreen)),
+      );
+      (container.read(
+        backupControllerProvider.notifier,
+      ) as _FakeBackupController).startBackup();
+    }
+
+    // The controller ignores a command while one works, so the screen
+    // says to try again rather than dropping the confirmed one silently.
+    for (final (label, open, confirm) in [
+      (
+        'Restore',
+        (WidgetTester t) => _choose(t, 'other', _en.backupRestore),
+        _en.backupRestore,
+      ),
+      (
+        'Delete',
+        (WidgetTester t) => _choose(t, 'mine', _en.commonDelete),
+        _en.commonDelete,
+      ),
+      (
+        'Disconnect',
+        (WidgetTester t) async {
+          await t.tap(
+            find.descendant(
+              of: find.byKey(_accountTile),
+              matching: find.text(_en.backupDisconnect),
+            ),
+          );
+          await _settle(t);
+        },
+        _en.backupDisconnect,
+      ),
+    ]) {
+      testWidgets('BS31: a confirmed $label says a backup is running, and '
+          'runs nothing', (tester) async {
+        final calls = await _pump(tester);
+        await open(tester);
+
+        startBackup(tester);
+        await _settle(tester);
+        await _confirm(tester, confirm);
+
+        expect(calls, isEmpty);
+        expect(find.text(_en.backupBusy), findsOneWidget);
+      });
+    }
+
+    testWidgets('BS32: the restore offer after Connect says a backup is '
+        'running, and restores nothing', (tester) async {
+      final calls = await _pump(
+        tester,
+        account: () async => null,
+        onConnect: (_) async => _other,
+      );
+      await tester.tap(find.byKey(_connectButton));
+      await _settle(tester);
+
+      startBackup(tester);
+      await _settle(tester);
+      await _confirm(tester, _en.backupRestore);
+
+      expect(calls, ['connect']);
+      expect(find.text(_en.backupBusy), findsOneWidget);
+    });
+
+    // A backup that also finishes re-lists the account: its new file sorts
+    // first and the pruned one goes, so the row that opened the dialog is
+    // gone when the user confirms.
+    @Dependencies([BackupController, backupAccount, backupFrequency])
+    void relist(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(BackupScreen)))
+            .invalidate(backupAccountProvider);
+
+    testWidgets('BS33: Restore still runs after a backup replaces its row '
+        'behind the confirm', (tester) async {
+      var account = _connected;
+      final calls = await _pump(tester, account: () async => account);
+      await _choose(tester, 'other', _en.backupRestore);
+
+      account = (
+        email: _email,
+        backups: [
+          (
+            id: 'mine-new',
+            deviceId: 'device-1',
+            createdAt: DateTime.utc(2026, 11, 25, 8),
+            platform: 'android',
+            appVersion: '0.10.4',
+            sizeBytes: 1258291,
+            isThisDevice: true,
+            restorable: true,
+          ),
+          _other,
+          _tooNew,
+        ],
+      );
+      relist(tester);
+      await _settle(tester);
+      await _confirm(tester, _en.backupRestore);
+
+      expect(calls, [('restore', 'other')]);
     });
   });
 

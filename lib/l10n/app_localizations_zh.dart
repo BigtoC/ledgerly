@@ -1318,6 +1318,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRestoring => 'Restoring…';
 
   @override
+  String get backupBusy => 'A backup is running. Try again when it finishes.';
+
+  @override
   String get backupDeleteConfirmTitle => 'Delete this backup?';
 
   @override
@@ -2849,6 +2852,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get backupRestoring => '正在恢复…';
 
   @override
+  String get backupBusy => '正在备份，完成后请再试一次。';
+
+  @override
   String get backupDeleteConfirmTitle => '要删除此备份吗？';
 
   @override
@@ -4372,6 +4378,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get backupRestoring => '正在還原…';
+
+  @override
+  String get backupBusy => '正在備份，完成後請再試一次。';
 
   @override
   String get backupDeleteConfirmTitle => '要刪除此備份嗎？';

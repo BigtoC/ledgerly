@@ -1275,6 +1275,8 @@
   "@backupRestoreOfferBody": {"description": "Body of the restore offer after Connect. {date} is the backup's local date and time; {platform} is Android or iOS; {version} is the app version that made it.", "placeholders": {"date": {"type": "String", "example": "Nov 23, 2026 2:05 PM"}, "platform": {"type": "String", "example": "Android"}, "version": {"type": "String", "example": "0.10.4"}}},
   "backupRestoring": "Restoring…",
   "@backupRestoring": {"description": "Backup screen message while a restore downloads and checks the backup."},
+  "backupBusy": "A backup is running. Try again when it finishes.",
+  "@backupBusy": {"description": "Snackbar after a Restore, Delete or Disconnect confirm, when an automatic backup started while the dialog was open; nothing was done."},
   "backupDeleteConfirmTitle": "Delete this backup?",
   "@backupDeleteConfirmTitle": {"description": "Title of the dialog that confirms deleting a backup from Google Drive."},
   "backupDeleteConfirmBody": "The backup from {date} will be deleted from your Google Drive. This cannot be undone.",

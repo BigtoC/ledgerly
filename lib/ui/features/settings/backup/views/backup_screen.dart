@@ -320,6 +320,10 @@ class const _BackupEntryTile({
         icon: const Icon(Icons.more_vert),
         onSelected: (action) async {
           final controller = ref.read(backupControllerProvider.notifier);
+          // Taken before the dialog: a backup that finishes while it is
+          // open re-lists the account, which can rebuild this row.
+          final container = ProviderScope.containerOf(context, listen: false);
+          final messenger = ScaffoldMessenger.of(context);
           final (title, body, label) = switch (action) {
             _EntryAction.restore => (
               l10n.backupRestoreConfirmTitle,
@@ -339,11 +343,16 @@ class const _BackupEntryTile({
             confirmLabel: label,
             tonal: true,
           );
-          if (!confirmed || !context.mounted) return;
-          await switch (action) {
-            _EntryAction.restore => controller.restore(b),
-            _EntryAction.delete => controller.delete(b),
-          };
+          if (!confirmed) return;
+          await _runConfirmed(
+            container,
+            messenger,
+            l10n,
+            () => switch (action) {
+              _EntryAction.restore => controller.restore(b),
+              _EntryAction.delete => controller.delete(b),
+            },
+          );
         },
         itemBuilder: (_) => [
           if (b.restorable)
@@ -374,6 +383,8 @@ Future<void> _connect(BuildContext context, WidgetRef ref) async {
   if (offer == null || !context.mounted) return;
   final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toString();
+  final container = ProviderScope.containerOf(context, listen: false);
+  final messenger = ScaffoldMessenger.of(context);
   final confirmed = await showConfirmDialog(
     context,
     title: l10n.backupRestoreOfferTitle,
@@ -384,7 +395,14 @@ Future<void> _connect(BuildContext context, WidgetRef ref) async {
     ),
     confirmLabel: l10n.backupRestore,
   );
-  if (confirmed) await controller.restore(offer);
+  if (confirmed) {
+    await _runConfirmed(
+      container,
+      messenger,
+      l10n,
+      () => controller.restore(offer),
+    );
+  }
 }
 
 @Dependencies([BackupController])
@@ -397,7 +415,35 @@ Future<void> _disconnect(BuildContext context, WidgetRef ref) async {
     body: l10n.backupDisconnectConfirmBody,
     confirmLabel: l10n.backupDisconnect,
   );
-  if (confirmed && context.mounted) await controller.disconnect();
+  if (confirmed && context.mounted) {
+    await _runConfirmed(
+      ProviderScope.containerOf(context, listen: false),
+      ScaffoldMessenger.of(context),
+      l10n,
+      controller.disconnect,
+    );
+  }
+}
+
+/// Runs a confirmed [command], unless an automatic backup started while
+/// the dialog was open: the controller would ignore the command, so this
+/// says so instead. Reads the state through [container], captured before
+/// the dialog, because the widget may be gone by now: the restore offer's
+/// body is usually replaced while its dialog is open. Waiting for the backup would be worse: a Restore
+/// queued behind it could restart the app after the user left the screen,
+/// and the backup prunes this device's older files, which a queued Restore
+/// or Delete may name.
+@Dependencies([BackupController])
+Future<void> _runConfirmed(
+  ProviderContainer container,
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  Future<void> Function() command,
+) async {
+  if (container.read(backupControllerProvider) is! BackupWorking) {
+    return command();
+  }
+  messenger.showSnackBar(SnackBar(content: Text(l10n.backupBusy)));
 }
 
 /// The failure under the not-connected, reconnect and load-failed bodies.
