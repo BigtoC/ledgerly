@@ -126,7 +126,9 @@ Future<void> bootstrapFor({
 
     // Step 5 — Eager preference read. Pre-seeds the first frame so the
     // router, splash UI, theme, and locale all see persisted values
-    // immediately.
+    // immediately. BackupRepository.stageRestore reads the same
+    // preferences (and step 6's) from a backup before staging it, so a
+    // restore cannot leave a blank app; keep the two lists in step.
     final preferencesRepo = DriftUserPreferencesRepository(db);
     final initialThemeMode = await preferencesRepo.getThemeMode();
     final initialLocale = await preferencesRepo.getLocale();

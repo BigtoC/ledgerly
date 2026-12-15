@@ -774,6 +774,37 @@ void main() {
       expect(await prefs.getDeviceId(), 'mine');
     });
 
+    // Bootstrap reads these before the first frame, so one it cannot decode
+    // would leave a blank app after the swap. A new theme from a newer
+    // Ledgerly is the realistic case; '{}' stands in for the rest.
+    for (final MapEntry(:key, :value) in const {
+      'theme_mode': '"sepia"',
+      'locale': '{}',
+      'splash_enabled': '{}',
+      'splash_start_date': '{}',
+      'first_run_completed': '{}',
+      'default_currency': '{}',
+    }.entries) {
+      test('a $key this version cannot read is newerSchema, staging '
+          'nothing', () async {
+        await putBackup('b');
+        await attached(
+          '${remote.path}/b',
+          () => db.customStatement(
+            'INSERT OR REPLACE INTO f.user_preferences (key, value) '
+            'VALUES (?, ?)',
+            [key, value],
+          ),
+        );
+
+        await expectLater(
+          repo.stageRestore(_backup('b', deviceId: 'theirs')),
+          _failsWith(BackupFailure.newerSchema),
+        );
+        expectNothingStaged();
+      });
+    }
+
     test('junk bytes are corrupt', () async {
       File('${remote.path}/junk').writeAsStringSync('not a database ' * 512);
 

@@ -189,7 +189,10 @@ Each one changes `PRD.md` in the same change as this spec (commit 1).
      → keep this device's device_id when the backup came from this device;
        otherwise write a new one. Give it this device's backup_account_email, this
        device's backup_frequency if it has one, and last_backup_at = the restore time
-     → if user_version is below schemaVersion, open it once with AppDatabase to migrate it
+     → open it once with AppDatabase, which migrates it if user_version is below
+       schemaVersion, and read the preferences bootstrap reads before its first frame;
+       one this version cannot decode (such as a theme only a newer Ledgerly has) is
+       newerSchema
      → rename it to ledgerly.sqlite.restore
      → close AppDatabase → run bootstrap() again with a new ProviderScope
      → bootstrap, before opening the database: delete any leftover ledgerly.sqlite-journal,
@@ -318,7 +321,8 @@ Restore ─▶ confirm (date and time; "replaces all data on this device")
                         staged.user_preferences: the resolved device_id, this device's
                         backup_account_email, its backup_frequency if it has one, and
                         last_backup_at = the restore time (D-15)
-      user_version < schemaVersion → open the .part once with AppDatabase to migrate it, quick_check
+      open the .part once with AppDatabase: user_version < schemaVersion → migrate, quick_check;
+                        then read bootstrap's startup preferences (a decode failure → newerSchema)
       DatabaseFileService.stageRestore()            (rename .part → ledgerly.sqlite.restore)
       finally: delete the .part and its -journal if still there (the .part is not, once staged)
   ▶ appRestart()                                    (the closure bootstrapFor installed)
@@ -366,21 +370,30 @@ INSERT INTO staged.user_preferences (key, value) VALUES ('device_id', ?), ('last
 
 The `?`s are bound to `jsonEncode(deviceId)` (the resolved id) and `jsonEncode(_clock().toUtc().toIso8601String())`, the encodings `setDeviceId` and `setLastBackupAt` write. The `INSERT … SELECT` copies the raw JSON rows, so their encoding is not repeated. The id is bound rather than copied from `main`, so the open database is never written and a restore that fails keeps this device's id; `_token()` guarantees a non-null `backup_account_email`. The connection belongs to the device (D-19), like its `device_id`, so a restore never changes which account this device is connected to. A device that has never written `backup_frequency` keeps the backup's row, so a new phone that restores the old phone's Daily backup stays on Daily (D-14); a device that has set one, including `off` after a Disconnect, keeps its own. `user_preferences` (`key`, `value`) has been in the schema since v1, so this works on every older backup. The key strings repeat the private `_k…` constants of `DriftUserPreferencesRepository`; the round-trip test reads them back through the preferences API, so a renamed key fails it.
 
-### Migrating an older backup before staging (D-20)
+### Opening the backup before staging (D-20)
 
-When the staged copy's `user_version` is below `schemaVersion`:
+Every staged copy is opened once with `AppDatabase`. When its `user_version` is below `schemaVersion`, the open migrates it, and `quick_check` runs again. Then the preferences bootstrap reads before its first frame are read from it:
 
 ```dart
 final staged = AppDatabase(NativeDatabase.createInBackground(part));
 try {
-  final rows = await staged.customSelect('PRAGMA quick_check').get(); // opens + migrates
-  if (rows.any((r) => r.read<String>('quick_check') != 'ok')) throw const BackupException(BackupFailure.corrupt);
+  if (version < _db.schemaVersion) {
+    final rows = await staged.customSelect('PRAGMA quick_check').get(); // opens + migrates
+    if (rows.any((r) => r.read<String>('quick_check') != 'ok')) throw const BackupException(BackupFailure.corrupt);
+  }
+  final prefs = DriftUserPreferencesRepository(staged);
+  await Future.wait([
+    prefs.getThemeMode(), prefs.getLocale(), prefs.getSplashEnabled(),
+    prefs.getSplashStartDate(), prefs.getFirstRunComplete(), prefs.getDefaultCurrency(),
+  ]);
+} on PreferenceDecodeException {
+  throw const BackupException(BackupFailure.newerSchema);
 } finally {
   await staged.close();
 }
 ```
 
-A migration failure then surfaces on the Backup screen while the old database is still open, not as a blank screen after it is gone. Drift prints a debug-only "created the database class multiple times" warning while this second instance is open.
+A migration failure, or a preference this version cannot decode (a theme only a newer Ledgerly has, at the same schema version), then surfaces on the Backup screen while the old database is still open, not as a blank screen after it is gone. The six reads must match bootstrap's steps 5 and 6; a comment there says so. Drift prints a debug-only "created the database class multiple times" warning while this second instance is open.
 
 ### The file swap: `DatabaseFileService.applyStagedRestore()`
 
@@ -1183,7 +1196,7 @@ TDD per AGENTS.md: write each test first and watch it fail. Drift work in widget
   - No token → `notAuthorized`, no Drive call, no snapshot.
   - The account check: `accountEmail` returns another email → `notAuthorized` from `backUp()`, `stageRestore()` and `delete()`, with no `list`, `upload`, `download` or `delete` call and no snapshot; the stored email in other letter case passes.
   - A leftover `<cache>/ledgerly-backup.sqlite` does not stop the backup.
-  - `stageRestore`: a file with `PRAGMA user_version = 9` → `newerSchema`, no `.restore`, local data and `device_id` unchanged; a download cut off mid-transfer → `noNetwork`, `device_id` unchanged; junk bytes → `corrupt` (it fails at `ATTACH`); an empty file and a SQLite file with `user_version` 0 → `corrupt`; a hot `.restore.part-journal` left from a different file does not change the staged rows.
+  - `stageRestore`: a file with `PRAGMA user_version = 9` → `newerSchema`, no `.restore`, local data and `device_id` unchanged; a download cut off mid-transfer → `noNetwork`, `device_id` unchanged; junk bytes → `corrupt` (it fails at `ATTACH`); an empty file and a SQLite file with `user_version` 0 → `corrupt`; a startup preference this version cannot decode (`theme_mode`, `locale`, `splash_enabled`, `splash_start_date`, `first_run_completed`, `default_currency`) → `newerSchema`, no `.restore`; a hot `.restore.part-journal` left from a different file does not change the staged rows.
   - An older backup: build a v7 file from `_harness/generated/schema_v7.dart` with `VACUUM INTO`; `stageRestore` leaves a `.restore` with `user_version` 8 that passes `quick_check`.
   - A device without `device_id` gets a UUID (`uuidV4`) in the staged file only; the open database still has none.
   - `account()`: no stored email → null with no call on the auth mock; a null token → `notAuthorized` with no Drive call; another `accountEmail` → `notAuthorized` with no `list` call; returns the stored email; skips files with missing or bad keys; newest first; `isThisDevice`; `restorable` false for `schema_version` 9.
@@ -1299,7 +1312,7 @@ PR title (per AGENTS.md): `Problem: No cloud backup`.
 - **A false clone.** If an upload reaches Drive but its response does not (a receive timeout, or the process killed between steps 8 and 10), Drive holds an own file newer than `last_backup_at`. The next backup takes a new id, and that file stays as another device's backup until the user deletes it; the previous own files tagged with the old id stay too, so the list can show more than one stale row. No data is lost. Until that next backup, Connect or Reconnect can offer the file (D-25); restoring it rolls back what was entered after it.
 - **Switching accounts keeps `last_backup_at`.** It is not tied to an account, so after Disconnect and Connect to another account (or a Reconnect that picks another account), the first automatic backup to the new account waits out the rest of the period; the screen shows "This device has no backup yet" and Back up now works at once. Clearing `last_backup_at` on Connect would fix this but would skip the clone check exactly when a cloned phone connects. For the same reason, Connect to another account offers its newest backup only when it is newer than this device's last backup (D-25); the list still shows the others. The clone check uses the same per-device `last_backup_at` (see the third case under *Cloned `device_id`*).
 - **Same-platform restore only, if S1 fails.**
-- **Restart failure after the old tree is gone** leaves a blank screen with no `MaterialApp`. D-20 moves the migration, the only heavy step, before that point. The next cold start opens the already-swapped file.
+- **Restart failure after the old tree is gone** leaves a blank screen with no `MaterialApp`. D-20 moves the migration, the only heavy step, before that point, and `stageRestore` also reads the preferences bootstrap reads before its first frame, so a value this version cannot decode (a theme only a newer Ledgerly has, at the same schema version) fails as `newerSchema` on the Backup screen. The next cold start opens the already-swapped file.
 - **Backgrounded mid-restart.** `endOfFrame` waits until frames are enabled again, so the old database stays open while the app is in the background. If the OS kills it, the cold start finishes the restore, with no confirmation shown.
 - **Re-run side effects after a restart:** a second GitHub release check and FX refresh, recurring generation, and a due check. A write already pending on the old connection at close fails with `ConnectionClosedException` and is swallowed. A write that starts after close (an FX upsert whose HTTP response arrives late) throws drift's `StateError`, which `ExchangeRateRepository`'s `on Exception` does not catch, so one uncaught async error is logged. It is harmless, and fixing it would mean changing that repository's catch, which this feature does not need.
 - **One leaked `GoRouter` per restart.** `routerProvider` never disposes it. Harmless per S2; add `ref.onDispose(router.dispose)` only if S2's memory check says otherwise.
@@ -1318,4 +1331,4 @@ PR title (per AGENTS.md): `Problem: No cloud backup`.
 - **Silent tokens name no account.** The account check (D-19) turns a token for another account into Reconnect instead of a backup to the wrong account, but it cannot fetch the right token; S3-a decides whether Android needs more. If the Google account's email changes, the check shows Reconnect once, and Reconnect stores the new email.
 - **The restore offer can lose to an automatic backup.** If the app goes to the background while the offer dialog is open, and `onShow` then starts a due backup, the controller's working guard ignores the Restore tap: the dialog closes and nothing is restored. The list's Restore works once the backup ends.
 - **`google_sign_in`'s pub.dev README** still says Android SDK 21+ and iOS 12+; the resolved implementations need 24 and 15, which the project meets.
-- **Drift's debug-only "multiple instances" warning** prints while an older backup is migrated before staging.
+- **Drift's debug-only "multiple instances" warning** prints while a backup is opened before staging.

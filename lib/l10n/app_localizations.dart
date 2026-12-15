@@ -2380,7 +2380,7 @@ abstract class AppLocalizations {
   /// **'Your Google storage is full. Free up space, then try again.'**
   String get backupFailedStorageFull;
 
-  /// Backup screen message when a restore found a backup from a newer database version.
+  /// Backup screen message when a restore found a backup from a newer database version, or with a setting only a newer version can read.
   ///
   /// In en, this message translates to:
   /// **'This backup was made by a newer version of Ledgerly. Update Ledgerly, then try again.'**

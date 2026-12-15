@@ -1284,7 +1284,7 @@
   "backupFailedStorageFull": "Your Google storage is full. Free up space, then try again.",
   "@backupFailedStorageFull": {"description": "Backup screen message when the Google account has no storage left for the backup."},
   "backupFailedNewerSchema": "This backup was made by a newer version of Ledgerly. Update Ledgerly, then try again.",
-  "@backupFailedNewerSchema": {"description": "Backup screen message when a restore found a backup from a newer database version."},
+  "@backupFailedNewerSchema": {"description": "Backup screen message when a restore found a backup from a newer database version, or with a setting only a newer version can read."},
   "backupFailedCorrupt": "The backup file is damaged. Nothing was changed.",
   "@backupFailedCorrupt": {"description": "Backup screen message when a backup or restore file failed its integrity checks."},
   "chartsNetToday": "Net today",

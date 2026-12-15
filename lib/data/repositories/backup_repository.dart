@@ -169,18 +169,33 @@ class BackupRepository(
         );
         return version;
       });
-      // Migrated now, while the old database is still open, so a failure
-      // shows on the Backup screen rather than as a blank app after it.
-      if (version < _db.schemaVersion) {
-        final staged = AppDatabase(NativeDatabase.createInBackground(part));
-        try {
+      // Opened now, while the old database is still open, so a failure
+      // shows on the Backup screen rather than as a blank app after it:
+      // opening migrates an older file, and the preferences bootstrap
+      // reads before its first frame must decode.
+      final staged = AppDatabase(NativeDatabase.createInBackground(part));
+      try {
+        if (version < _db.schemaVersion) {
           final checks = await staged.customSelect('PRAGMA quick_check').get();
           if (checks.any((row) => row.read<String>('quick_check') != 'ok')) {
             throw const BackupException(BackupFailure.corrupt);
           }
-        } finally {
-          await staged.close();
         }
+        final prefs = DriftUserPreferencesRepository(staged);
+        await Future.wait([
+          prefs.getThemeMode(),
+          prefs.getLocale(),
+          prefs.getSplashEnabled(),
+          prefs.getSplashStartDate(),
+          prefs.getFirstRunComplete(),
+          prefs.getDefaultCurrency(),
+        ]);
+      } on PreferenceDecodeException {
+        // Most likely a value only a newer Ledgerly writes, such as a new
+        // theme, at the same schema version.
+        throw const BackupException(BackupFailure.newerSchema);
+      } finally {
+        await staged.close();
       }
       await _files.stageRestore();
     } finally {

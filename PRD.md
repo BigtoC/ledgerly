@@ -1009,7 +1009,10 @@ Settings → Backup → Restore on a listed backup
   → keep this device's device_id when the backup came from this device; otherwise
     write a new one. Give it this device's backup_account_email, this device's
     backup_frequency if it has one, and last_backup_at = the restore time
-  → if user_version is below schemaVersion, open it once with AppDatabase to migrate it
+  → open it once with AppDatabase, which migrates it if user_version is below
+    schemaVersion, and read the preferences bootstrap reads before its first frame;
+    one this version cannot decode (such as a theme only a newer Ledgerly has) is
+    newerSchema
   → rename it to ledgerly.sqlite.restore
   → close AppDatabase → run bootstrap() again with a new ProviderScope
   → bootstrap, before opening the database: delete any leftover ledgerly.sqlite-journal,
