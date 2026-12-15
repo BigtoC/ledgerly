@@ -729,6 +729,7 @@ Stores theme preference (light/dark), default account, default currency, locale,
 **Cloud backup keys (Phase 3; see [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25)):**
 - `backup_frequency` — `off` | `daily` | `weekly`, default `off`
 - `last_backup_at` — ISO 8601 UTC time of this device's last successful backup or restore, nullable
+- `pending_backup_at` — ISO 8601 UTC `created_at` of an upload whose response has not arrived, nullable; null once a backup succeeds. A backup that finds a Drive file with this device's id at that time takes it as this device's own (it becomes `last_backup_at`), not a clone's
 - `device_id` — random id that tags this device's backup in Drive; kept through a restore of this device's own backup (a restore of another device's backup, and a device without one, gets a new one), and replaced before a backup that finds a newer Drive file with the same id
 - `backup_account_email` — email of the Google account connected on this device, nullable; null means not connected
 
@@ -988,9 +989,10 @@ Known trade-offs: the backup is unencrypted; there is no older generation to go 
 "Back up now" tap, or an automatic backup that is due
   → VACUUM INTO a temp file under the cache directory
   → check it: PRAGMA quick_check, and user_version equals schemaVersion
+  → write pending_backup_at = created-at
   → resumable upload to appDataFolder, with appProperties:
       schema version, app version, created-at (UTC), platform, device_id
-  → write last_backup_at
+  → write last_backup_at, clear pending_backup_at
   → delete this device's previous backup
   → delete the temp file
 ```
@@ -1008,7 +1010,8 @@ Settings → Backup → Restore on a listed backup
   → check it: PRAGMA quick_check; reject user_version above schemaVersion
   → keep this device's device_id when the backup came from this device; otherwise
     write a new one. Give it this device's backup_account_email, this device's
-    backup_frequency if it has one, and last_backup_at = the restore time
+    backup_frequency if it has one, and last_backup_at = the restore time; drop
+    pending_backup_at
   → open it once with AppDatabase, which migrates it if user_version is below
     schemaVersion, and read the preferences bootstrap reads before its first frame;
     one this version cannot decode (such as a theme only a newer Ledgerly has) is
