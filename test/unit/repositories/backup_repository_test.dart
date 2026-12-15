@@ -622,6 +622,22 @@ void main() {
         expect(await prefs.getDeviceId(), 'mine');
       });
     });
+
+    test('a first backup whose response was lost is this device\'s own: the '
+        'next backup keeps the id and prunes it', () async {
+      loseResponses(1);
+      await expectLater(repo.backUp(), _failsWith(BackupFailure.noNetwork));
+      final deviceId = await prefs.getDeviceId();
+      expect(await prefs.getLastBackupAt(), isNull);
+      now = _t0.add(const Duration(hours: 1));
+
+      await repo.backUp();
+
+      expect(await prefs.getDeviceId(), deviceId);
+      expect(driveFiles.last.appProperties['device_id'], deviceId);
+      verify(() => drive.delete(_token, 'up-0')).called(1);
+      expect(await prefs.getLastBackupAt(), now);
+    });
   });
 
   group('errors', () {
