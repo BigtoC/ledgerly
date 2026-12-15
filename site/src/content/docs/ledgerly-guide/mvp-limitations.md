@@ -9,7 +9,8 @@ Ledgerly intentionally stays focused. The shipped product does **not**
 include:
 
 - bank sync
-- sign-in or cloud backup
+- cloud sync (the optional backup to your own Google Drive is a one-way
+  snapshot, not sync)
 - budget planning
 - crypto wallet sync (the `pending_transactions` table supports
   blockchain-source rows, but the sync flow and wallet management UI
