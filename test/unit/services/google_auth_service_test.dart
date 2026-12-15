@@ -52,7 +52,7 @@ void main() {
   });
 
   test('two services on one GoogleSignIn initialize it once, on first use, '
-      'with a server client ID', () async {
+      'with the Web client ID as the server client ID', () async {
     final other = GoogleAuthService(signIn);
     verifyNever(
       () => signIn.initialize(serverClientId: any(named: 'serverClientId')),
@@ -65,7 +65,10 @@ void main() {
 
     verify(
       () => signIn.initialize(
-        serverClientId: any(named: 'serverClientId', that: isNotNull),
+        // The ledgerly-app-backup project's Web OAuth client (spec P1).
+        serverClientId:
+            '842052677498-9bmshpe5m0ltlgdki05qk1pp2pqege6q'
+            '.apps.googleusercontent.com',
       ),
     ).called(1);
   });

@@ -9,12 +9,14 @@ import 'package:google_sign_in/google_sign_in.dart';
 class GoogleAuthService(final GoogleSignIn _signIn) {
   static const _scopes = ['https://www.googleapis.com/auth/drive.appdata'];
 
-  /// Placeholder until the Web OAuth client exists (spec P1, D-23): replace
-  /// it with that client's ID before release. Android's Credential Manager
-  /// needs it as `serverClientId`. OAuth client IDs for installed apps are
-  /// not secrets.
+  /// The Web OAuth client of the `ledgerly-app-backup` Cloud project
+  /// (spec P1, D-23). Android's Credential Manager needs it as
+  /// `serverClientId`. OAuth client IDs for installed apps are not secrets;
+  /// the client's secret is never used, because no server auth code is
+  /// requested.
   static const _webClientId =
-      'replace-with-web-client-id.apps.googleusercontent.com';
+      '842052677498-9bmshpe5m0ltlgdki05qk1pp2pqege6q'
+      '.apps.googleusercontent.com';
 
   // initialize() must run exactly once per process, including across the
   // in-process restart that builds a new container and a new service.
