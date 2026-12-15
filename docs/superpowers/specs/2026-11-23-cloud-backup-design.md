@@ -1200,7 +1200,7 @@ TDD per AGENTS.md: write each test first and watch it fail. Drift work in widget
   - `list` throws `DioException(connectionError)` → `BackupException(noNetwork)`; no snapshot file is created and `upload` is never called.
   - Upload throws `DioException(connectionError)` → `BackupException(noNetwork)`; no delete; `last_backup_at` unchanged; no snapshot file left.
   - 403 `storageQuotaExceeded` → `storageFull`; 401 → `clearToken` called, then `notAuthorized`; other 403, 429 and 500 rethrow.
-  - Uploaded size differs → `corrupt`; `verify(delete(newId))`; `verifyNever(delete(myOldFile))`; `last_backup_at` unchanged.
+  - Uploaded size differs → `corrupt`; `verify(delete(newId))`; `verifyNever(delete(myOldFile))`; `last_backup_at` unchanged. When that delete also fails, the next backup keeps the id and prunes the bad file with the older ones.
   - No token → `notAuthorized`, no Drive call, no snapshot.
   - The account check: `accountEmail` returns another email → `notAuthorized` from `backUp()`, `stageRestore()` and `delete()`, with no `list`, `upload`, `download` or `delete` call and no snapshot; the stored email in other letter case passes.
   - A leftover `<cache>/ledgerly-backup.sqlite` does not stop the backup.

@@ -744,6 +744,37 @@ void main() {
       expect(await prefs.getLastBackupAt(), previous);
       expect(snapshot().existsSync(), isFalse);
     });
+
+    test('a bad upload whose delete also fails is this device\'s own: the '
+        'next backup keeps the id and prunes it', () async {
+      // Drive lists the bad file, and the connection drops before its delete.
+      when(() => drive.upload(_token, any(), any()))
+          .thenAnswer((invocation) async {
+            driveFiles = [
+              ...driveFiles,
+              (
+                id: 'bad',
+                size: 1,
+                appProperties:
+                    invocation.positionalArguments[2] as Map<String, String>,
+              ),
+            ];
+            return (id: 'bad', size: 1);
+          });
+      when(() => drive.delete(_token, 'bad')).thenThrow(_offline());
+      await expectLater(repo.backUp(), _failsWith(BackupFailure.noNetwork));
+      loseResponses(0);
+      when(() => drive.delete(_token, 'bad')).thenAnswer((_) async {});
+      now = _t0.add(const Duration(hours: 1));
+
+      await repo.backUp();
+
+      expect(await prefs.getDeviceId(), 'mine');
+      expect(driveFiles.last.appProperties['device_id'], 'mine');
+      verify(() => drive.delete(_token, 'my-old')).called(1);
+      verify(() => drive.delete(_token, 'bad')).called(2);
+      expect(await prefs.getLastBackupAt(), now);
+    });
   });
 
   group('stageRestore', () {
