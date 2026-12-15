@@ -69,14 +69,24 @@ class BackupRepository(
     var deviceId = await _prefs.getDeviceId() ?? await _newDeviceId();
     // Before the snapshot, so an offline attempt fails without writing one.
     final previous = await _mapDio(token, () => _drive.list(token));
+    final own = [
+      for (final b in _backups(previous, deviceId))
+        if (b.isThisDevice) b.createdAt,
+    ];
+    // A same-id file at pending_backup_at is this device's own upload whose
+    // response was lost: it is in Drive, so it is the last backup.
+    var last = await _prefs.getLastBackupAt();
+    final pending = await _prefs.getPendingBackupAt();
+    if (pending != null &&
+        own.contains(pending) &&
+        (last == null || pending.isAfter(last))) {
+      await _prefs.setLastBackupAt(last = pending);
+    }
     // A same-id file newer than this device's last backup was made by
     // another install that copied this database: take a new id, so the
     // prune below deletes none of its files. With no last backup, every
     // same-id file is another install's.
-    final last = await _prefs.getLastBackupAt();
-    if (_backups(previous, deviceId).any(
-      (b) => b.isThisDevice && (last == null || b.createdAt.isAfter(last)),
-    )) {
+    if (own.any((at) => last == null || at.isAfter(last))) {
       deviceId = await _newDeviceId();
     }
     final snapshot = await _files.snapshotFile();
@@ -89,8 +99,9 @@ class BackupRepository(
       if (await _attached(snapshot.path, _check) != _db.schemaVersion) {
         throw const BackupException(BackupFailure.corrupt);
       }
-      // One read: created_at and last_backup_at must be equal, or the clone
-      // check would take this device's own file for another install's.
+      // One read: created_at, pending_backup_at and last_backup_at must be
+      // equal, or the clone check would take this device's own file for
+      // another install's.
       final now = _clock();
       final properties = {
         'schema_version': '${_db.schemaVersion}',
@@ -99,6 +110,7 @@ class BackupRepository(
         'platform': Platform.operatingSystem,
         'device_id': deviceId,
       };
+      await _prefs.setPendingBackupAt(now);
       final uploaded = await _mapDio(
         token,
         () => _drive.upload(token, snapshot, properties),
@@ -111,6 +123,7 @@ class BackupRepository(
       // Written before the prune, so a process killed during it leaves no
       // own file newer than last_backup_at.
       await _prefs.setLastBackupAt(now);
+      await _prefs.setPendingBackupAt(null);
       for (final file in previous) {
         if (file.appProperties['device_id'] == deviceId) {
           await _mapDio(token, () => _drive.delete(token, file.id));
@@ -146,12 +159,13 @@ class BackupRepository(
         // The connection, the id and the frequency belong to the device;
         // a device that never set a frequency keeps the backup's. The
         // restore time stands in for the last backup, so no automatic
-        // backup runs for one period. The INSERT … SELECT copies raw JSON
-        // rows; the bound values are encoded as setDeviceId and
-        // setLastBackupAt write them.
+        // backup runs for one period, and pending_backup_at goes. The
+        // INSERT … SELECT copies raw JSON rows; the bound values are
+        // encoded as setDeviceId and setLastBackupAt write them.
         await _db.customStatement('''
           DELETE FROM staged.user_preferences
-            WHERE key IN ('device_id', 'backup_account_email', 'last_backup_at')
+            WHERE key IN ('device_id', 'backup_account_email', 'last_backup_at',
+                          'pending_backup_at')
                OR (key = 'backup_frequency'
                    AND EXISTS (SELECT 1 FROM main.user_preferences
                                WHERE key = 'backup_frequency'))''');

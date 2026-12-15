@@ -13,8 +13,8 @@ import 'package:drift/drift.dart';
 /// Known keys (populated by M3 / M4): `theme_mode`, `default_account_id`,
 /// `default_currency`, `locale`, `first_run_completed`, `splash_enabled`,
 /// `splash_start_date`, `splash_display_text`, `splash_button_label`.
-/// Cloud backup adds `backup_frequency`, `last_backup_at`, `device_id` and
-/// `backup_account_email`.
+/// Cloud backup adds `backup_frequency`, `last_backup_at`,
+/// `pending_backup_at`, `device_id` and `backup_account_email`.
 /// Stream A declares no enum or key registry — that is repository
 /// territory.
 @DataClassName('UserPreferenceRow')
