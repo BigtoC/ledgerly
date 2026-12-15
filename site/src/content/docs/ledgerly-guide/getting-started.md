@@ -9,9 +9,10 @@ sidebar:
 
 Ledgerly is a private, local-first expense tracker for people who want fast
 manual bookkeeping without bank sync, sign-in, or cloud setup. Data lives on
-the device; optional backup to your own Google Drive. The app is built for
-quick daily logging: open it, record an expense or income in a few taps, and
-review what happened today.
+the device. Backup to your own Google Drive is optional and off by default:
+Ledgerly asks you to sign in to Google only if you turn it on. The app is built
+for quick daily logging: open it, record an expense or income in a few taps,
+and review what happened today.
 
 Ledgerly is a good fit if you want to:
 
@@ -23,8 +24,8 @@ Ledgerly is a good fit if you want to:
 
 ## Core ideas
 
-- **Local-first:** data lives on the device; optional backup to your own
-  Google Drive.
+- **Local-first:** data lives on the device. Backup to your own Google Drive
+  is optional and off by default.
 - **Fast entry:** categories, currencies, and a default cash account are seeded
   on first run so you can start immediately.
 - **Simple structure:** transactions belong to an account, a category, and a

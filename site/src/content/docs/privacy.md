@@ -15,7 +15,8 @@ so your phone's own backups can include this database.
 
 ## Google Drive backup
 
-Backup is opt-in. Nothing is sent to Google until you open
+Backup is optional and off by default, and Ledgerly works fully without it.
+Nothing is sent to Google until you open
 `Settings > Google Drive backup` and connect a Google account.
 
 When you connect, Ledgerly asks Google only for access to its own hidden app

@@ -1,8 +1,8 @@
 # Ledgerly
 
 Local-first Flutter expense tracker. Android-first, iOS supported. No bank
-sync, no sign-in, no cloud required — data lives on the device; optional
-backup to your own Google Drive.
+sync, no sign-in, no cloud required — data lives on the device; backup to
+your own Google Drive is optional and off by default.
 
 The authoritative spec is **[`PRD.md`](PRD.md)**. When this file and the
 PRD disagree, the PRD wins. The milestone sequencing lives in
@@ -40,9 +40,10 @@ committed under `drift_schemas/`.
 
 Ledgerly is a private, local-first expense tracker for people who want fast
 manual bookkeeping without bank sync, sign-in, or cloud setup. Data lives on
-the device; optional backup to your own Google Drive. The app is built for
-quick daily logging: open it, record an expense or income in a few taps, and
-review what happened today.
+the device. Backup to your own Google Drive is optional and off by default:
+Ledgerly asks you to sign in to Google only if you turn it on. The app is built
+for quick daily logging: open it, record an expense or income in a few taps,
+and review what happened today.
 
 Ledgerly is a good fit if you want to:
 
@@ -54,8 +55,8 @@ Ledgerly is a good fit if you want to:
 
 ### Core ideas
 
-- **Local-first:** data lives on the device; optional backup to your own
-  Google Drive.
+- **Local-first:** data lives on the device. Backup to your own Google Drive
+  is optional and off by default.
 - **Fast entry:** categories, currencies, and a default cash account are seeded
   on first run so you can start immediately.
 - **Simple structure:** transactions belong to an account, a category, and a
@@ -221,9 +222,9 @@ Use `Settings` to personalize the app.
 - Approve or skip every pending transaction in one list; a red dot marks
   the entry while any are waiting.
 - Import transactions from a Fortune City CSV export.
-- Back up all your data to your own Google Drive, on a tap or automatically
-  (daily or weekly, while the app is open), and restore it on this or
-  another device.
+- Optionally back up all your data to your own Google Drive, on a tap or
+  automatically (daily or weekly, while the app is open), and restore it on
+  this or another device. Backup is off until you connect a Google account.
 - Enable or disable the splash screen.
 - Configure the splash day counter start date, the multi-line display
   text template (using `{date}` and `{days}` placeholders), and the
@@ -249,8 +250,8 @@ Ledgerly intentionally stays focused. The shipped product does **not**
 include:
 
 - bank sync
-- cloud sync (backup to your own Google Drive is a one-way snapshot, not
-  sync)
+- cloud sync (the optional backup to your own Google Drive is a one-way
+  snapshot, not sync)
 - budget planning
 - crypto wallet sync (the `pending_transactions` table supports
   blockchain-source rows, but the sync flow and wallet management UI
