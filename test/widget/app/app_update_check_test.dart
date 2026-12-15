@@ -20,6 +20,7 @@ import 'package:ledgerly/app/router.dart';
 import 'package:ledgerly/domain/models/app_update.dart';
 import 'package:ledgerly/data/repositories/app_update_repository.dart';
 import 'package:ledgerly/data/services/exchange_rate_service.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../../support/test_app.dart';
 
@@ -33,7 +34,13 @@ final _update = AppUpdate(
   apkUrl: Uri.parse('https://example.com/ledgerly-v0.7.2-arm64-v8a.apk'),
 );
 
-@Dependencies([router, themeMode, userLocalePreference, exchangeRateRepository])
+@Dependencies([
+  router,
+  themeMode,
+  userLocalePreference,
+  exchangeRateRepository,
+  BackupController,
+])
 void main() {
   testWidgets('checks for an update once, after the startup FX fetch', (
     tester,

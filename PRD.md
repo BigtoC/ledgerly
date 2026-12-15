@@ -55,7 +55,7 @@ Inline `# Phase 2` annotations throughout the rest of the document mark code pat
 - **[Pending]** Wallet transaction sync** — EVM wallet addresses linked to accounts, Ankr API integration, pending transaction review/approve/reject flow
 - **[Pending]** Budget management (weekly/monthly/yearly)
 - **[Shipped 2026-10-30]** Data export (CSV) — Settings → Data Management → Export data writes the transactions of a chosen date range (every transaction by default) to a UTF-8 CSV (`id, date, type, amount, currency, category, account, memo, created_at, updated_at`; `id` holds the transaction's `uuid`; decimal amounts, category and account names, local ISO 8601 times with offset; no `amount_formula`) and saves it through the system save dialog (Android opens in Downloads; iOS uses the Files picker).
-- **[Pending]** Cloud backup ([#157](https://github.com/BigtoC/ledgerly/issues/157)) — opt-in backup and restore of the whole database to the user's own Google Drive, modelled on WhatsApp's chat backup. No sync. See [Cloud Backup](#cloud-backup-phase-3--not-yet-implemented).
+- **[Shipped 2026-11-25]** Cloud backup ([#157](https://github.com/BigtoC/ledgerly/issues/157)) — opt-in backup and restore of the whole database to the user's own Google Drive, modelled on WhatsApp's chat backup. No sync. See [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25).
 
 ### Future (Good to Have)
 - App lock / password protection
@@ -89,11 +89,11 @@ Ledgerly uses a strict 3-layer architecture: a **Data** layer (SSOT), a **Domain
 | Database (`data/database/*.dart`)                                                         | Drift, its own tables and DAOs                                                     | Services, repositories, `domain/`, UI, `app/`                                                                                     | `database_forbid_upstream`              |
 | Core (`core/*`)                                                                           | Flutter SDK and pure packages (`intl`, …), domain models (`domain/models/`)        | `data/`, use cases, any `ui/` file including the theme, `app/`                                                                    | `core_stays_pure`                       |
 | Theme (`ui/core/theme/`)                                                                  | Flutter SDK, `core/`, domain models, the rest of the theme                         | `data/`, use cases, the rest of `ui/`, `app/`                                                                                     | `theme_stays_pure`                      |
-| App (`app/*`, except `app/providers/service_providers.dart`)                              | Any layer, to wire it up                                                           | `package_info_plus`, `path_provider`, `file_picker`, `file_selector`                                                              | `app_forbids_platform_plugins`          |
+| App (`app/*`, except `app/providers/service_providers.dart`)                              | Any layer, to wire it up                                                           | `package_info_plus`, `path_provider`, `file_picker`, `file_selector`, `google_sign_in`                                            | `app_forbids_platform_plugins`          |
 
 These rules are enforced by `test/unit/architecture/layer_boundaries_test.dart` (rules and the pre-existing-violation baseline live in `import_analysis_options.yaml`; run as `flutter test test/unit/architecture/`) and by the `riverpod_lint` analysis-server plugin configured under `plugins:` in `analysis_options.yaml`. The test also fails when a `lib/` file matches no rule (only `main.dart`, `app/providers/service_providers.dart` and the generated `l10n/` are exempt), a `lib/ui/` file matches more than one, or a rule matches no file.
 
-"Repositories" and "services" include the providers that build them. Under `ui/`, only controllers and `*_providers.dart` in `view_models/` may import `app/providers/repository_providers.dart`, and no file may import `app/providers/service_providers.dart` or `app/providers/app_database_provider.dart`. External SDKs belong in services, so no `ui/` file may import a platform or I/O plugin such as `package_info_plus`, `dio`, `file_picker`, `file_selector`, `path_provider` or `url_launcher` (which `core/utils/system_browser.dart` wraps). No `ui/` file may export `app/providers/repository_providers.dart`, `app/providers/service_providers.dart` or anything under `data/repositories/`, `data/services/` or `data/database/`, so a controller cannot pass them on to widgets. In `app/`, only `app/providers/service_providers.dart` may import `package_info_plus`, `path_provider`, `file_picker` or `file_selector`.
+"Repositories" and "services" include the providers that build them. Under `ui/`, only controllers and `*_providers.dart` in `view_models/` may import `app/providers/repository_providers.dart`, and no file may import `app/providers/service_providers.dart` or `app/providers/app_database_provider.dart`. External SDKs belong in services, so no `ui/` file may import a platform or I/O plugin such as `package_info_plus`, `dio`, `file_picker`, `file_selector`, `path_provider`, `url_launcher` (which `core/utils/system_browser.dart` wraps) or `google_sign_in`. No `ui/` file may export `app/providers/repository_providers.dart`, `app/providers/service_providers.dart` or anything under `data/repositories/`, `data/services/` or `data/database/`, so a controller cannot pass them on to widgets. In `app/`, only `app/providers/service_providers.dart` may import `package_info_plus`, `path_provider`, `file_picker`, `file_selector` or `google_sign_in`.
 
 ### SSOT Rule
 
@@ -132,7 +132,7 @@ lib/
     providers/
       app_database_provider.dart
       repository_providers.dart     # repositories + use cases; in ui/, controllers and *_providers.dart only
-      service_providers.dart        # services (Dio, CSV files, package info); app/providers/ only
+      service_providers.dart        # services (Dio, CSV files, package info, Google auth); app/providers/ only
       exchange_rates_provider.dart
       app_version_provider.dart
       theme_provider.dart
@@ -140,6 +140,7 @@ lib/
       default_currency_provider.dart
       splash_redirect_provider.dart
       app_update_provider.dart
+      app_restart_provider.dart     # in-process restart that finishes a restore
   core/
     constants.dart
     l10n/
@@ -148,7 +149,7 @@ lib/
       money_formatter.dart
       icon_registry.dart
       color_palette.dart
-      date_helpers.dart
+      date_helpers.dart              # Day math; locale date formats (cached formatDisplayDate, formatDisplayDateTime)
       decimal_rounding.dart          # Decimal string ↔ minor units (CSV import/export)
       csv_import_parser.dart         # Pure CSV import parser (Fortune City and Ledgerly exports)
       transactions_csv.dart          # Pure transactions CSV encoder (export)
@@ -188,6 +189,9 @@ lib/
       apk_installer_service.dart    # Platform channel to Android's PackageInstaller
       csv_file_service.dart         # file_selector picker + file_picker save dialog; deletes platform temp copies
       package_info_service.dart     # package_info_plus: installed version + build number
+      database_file_service.dart    # path_provider: database path, backup snapshot, staged restore
+      google_auth_service.dart      # google_sign_in: drive.appdata grant and access tokens
+      google_drive_service.dart     # Dio: Drive v3 REST on the appDataFolder
     repositories/
       transaction_repository.dart
       category_repository.dart
@@ -200,6 +204,7 @@ lib/
       pending_transaction_repository.dart
       exchange_rate_repository.dart
       app_update_repository.dart
+      backup_repository.dart
       repository_exceptions.dart
     seed/                                  # First-run seed orchestration
       first_run_seed.dart
@@ -220,6 +225,7 @@ lib/
       time_bucket_slice.dart
       app_update.dart
       csv_import.dart                      # CSV import rows, errors, plan and result
+      drive_backup.dart                    # Backup frequency, failures and Drive backup records
     use_cases/                             # Work that coordinates several repositories
       recurring_generation_use_case.dart   # Cold-start recurring rule engine
       csv_import_use_case.dart             # CSV load, dedup and atomic commit (Fortune City or Ledgerly)
@@ -402,6 +408,13 @@ lib/
             csv_import_screen.dart
             csv_import_preview_sections.dart
             csv_account_resolution_sheet.dart
+        backup/
+          view_models/
+            backup_controller.dart
+            backup_state.dart
+            backup_providers.dart
+          views/
+            backup_screen.dart
 test/
   unit/
     services/
@@ -434,7 +447,7 @@ l10n/
 `app/bootstrap.dart` defines the ordered async init before `runApp`:
 
 1. `WidgetsFlutterBinding.ensureInitialized()`
-2. Open `AppDatabase` (async) — runs migrations if `schemaVersion` changed
+2. Open `AppDatabase` (async) — first, if a cloud backup restore staged `ledgerly.sqlite.restore`, it replaces the database file (see [Cloud Backup → Restore](#restore)); then runs migrations if `schemaVersion` changed
 3. Initialize `LocaleService`, resolve device locale for default-currency fallback
 4. Initialize locale data for the active locale and the three MVP locales (`en_US`, `zh_TW`, `zh_CN`) so `intl` date formatting is ready before first render
 5. Read `user_preferences` table
@@ -442,23 +455,21 @@ l10n/
 7. Configure `ProviderScope` with overrides injecting the opened `AppDatabase` into `appDatabaseProvider`
 8. `runApp(ProviderScope(overrides: [...], child: App()))`
 
-Phase 3 cloud backup (planned) adds one step before step 2: if a staged restore file exists, it replaces the database file. See [Cloud Backup → Restore](#restore).
-
 ### Technology Stack
 
-| Concern           | Technology                                  |
-|-------------------|---------------------------------------------|
-| App shell / state | Riverpod + `riverpod_generator`             |
-| Local database    | Drift + drift_flutter (per-entity DAOs)     |
-| Navigation        | go_router (`StatefulShellRoute`)            |
-| Domain models     | Freezed + json_annotation                   |
-| i18n              | flutter_localizations + intl                |
-| Code generation   | build_runner, drift_dev, riverpod_generator |
-| UI components     | flutter_slidable                            |
-| Charts            | fl_chart                                    |
-| HTTP client       | Dio (exchange-rate fetching, app updates)   |
-| Native splash     | flutter_native_splash                       |
-| Testing           | mocktail, Drift in-memory DB                |
+| Concern           | Technology                                                     |
+|-------------------|----------------------------------------------------------------|
+| App shell / state | Riverpod + `riverpod_generator`                                |
+| Local database    | Drift + drift_flutter (per-entity DAOs)                        |
+| Navigation        | go_router (`StatefulShellRoute`)                               |
+| Domain models     | Freezed + json_annotation                                      |
+| i18n              | flutter_localizations + intl                                   |
+| Code generation   | build_runner, drift_dev, riverpod_generator                    |
+| UI components     | flutter_slidable                                               |
+| Charts            | fl_chart                                                       |
+| HTTP client       | Dio (exchange-rate fetching, app updates, Google Drive backup) |
+| Native splash     | flutter_native_splash                                          |
+| Testing           | mocktail, Drift in-memory DB                                   |
 
 ---
 
@@ -715,7 +726,7 @@ Stores theme preference (light/dark), default account, default currency, locale,
 - `splash_display_text` — string, default uses l10n template
 - `splash_button_label` — string, default uses l10n "Enter"
 
-**Cloud backup keys (Phase 3, planned; see [Cloud Backup](#cloud-backup-phase-3--not-yet-implemented)):**
+**Cloud backup keys (Phase 3; see [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25)):**
 - `backup_frequency` — `off` | `daily` | `weekly`, default `off`
 - `last_backup_at` — ISO 8601 UTC time of this device's last successful backup or restore, nullable
 - `device_id` — random id that tags this device's backup in Drive; kept through a restore of this device's own backup (a restore of another device's backup, and a device without one, gets a new one), and replaced before a backup that finds a newer Drive file with the same id
@@ -945,9 +956,9 @@ App open (or manual refresh tap) → WalletsController.sync() → WalletSyncUseC
 
 ---
 
-## Cloud Backup (Phase 3 — not yet implemented)
+## Cloud Backup (Phase 3 — shipped 2026-11-25)
 
-> **Status:** Designed 2026-11-19 for [#157](https://github.com/BigtoC/ledgerly/issues/157). None of the code paths here (`google_auth_service.dart`, `google_drive_service.dart`, `backup_repository.dart`, `ui/features/settings/backup/`, `/settings/backup`) exist yet. Run the two checks under [Open checks](#open-checks) at the points the design spec's commit plan names.
+> **Status:** Shipped 2026-11-25 for [#157](https://github.com/BigtoC/ledgerly/issues/157), designed 2026-11-19 ([design spec](docs/superpowers/specs/2026-11-23-cloud-backup-design.md)). Before the first release that ships it, three manual steps remain: run the two checks under [Open checks](#open-checks) and the spec's S3 `google_sign_in` checks on Android and iOS devices; register the OAuth clients under [Google Cloud Setup](#google-cloud-setup-one-time) and replace the placeholder client IDs (`GoogleAuthService._webClientId`, and `GIDClientID` with its URL scheme in `ios/Runner/Info.plist`); and set the consent screen to In production once the privacy page is live.
 
 ### Overview
 
@@ -960,7 +971,7 @@ WhatsApp's own Google backup runs on a private Google endpoint bound to WhatsApp
 | Decision        | Choice                                                                                                                                                                                                                                                                 |
 |-----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Provider        | Google Drive `appDataFolder` on Android and iOS, both under one Google Cloud project. Not iCloud and not Firebase/Supabase.                                                                                                                                             |
-| Authentication  | The user's own Google account through `google_sign_in`, used only to grant the `drive.appdata` scope from Backup settings. It is not an app login. Disconnect signs out on this device only: it clears the stored email and sets `backup_frequency` to `off`. The grant stays, so other devices keep backing up. Removing Ledgerly's access everywhere is done on the Google Account's third-party connections page; the app has no full revoke. |
+| Authentication  | The user's own Google account through `google_sign_in`, used only to grant the `drive.appdata` scope from Backup settings. It is not an app login. Disconnect signs out on this device only: it clears the stored email and sets `backup_frequency` to `off`. The grant stays, so other devices keep backing up. Removing Ledgerly's access everywhere is done on the Google Account's linked apps page; the app has no full revoke. |
 | Encryption      | None. The file is a plain SQLite snapshot, protected by the user's Google account and Drive's server-side encryption. The Backup screen says the file is unencrypted, as CSV export does.                                                                              |
 | Token storage   | The app stores no OAuth token. It stores only the connected account's email, in `user_preferences`. The Google SDKs hold the grant, and each run asks them for a fresh access token. No `flutter_secure_storage`. |
 | Scope           | A one-way snapshot of the whole database: every table, including `user_preferences` and the `exchange_rates` cache. No merge and no multi-device sync, because only `transactions` has a `uuid` and deletes are hard deletes.                                          |
@@ -998,7 +1009,10 @@ Settings → Backup → Restore on a listed backup
   → keep this device's device_id when the backup came from this device; otherwise
     write a new one. Give it this device's backup_account_email, this device's
     backup_frequency if it has one, and last_backup_at = the restore time
-  → if user_version is below schemaVersion, open it once with AppDatabase to migrate it
+  → open it once with AppDatabase, which migrates it if user_version is below
+    schemaVersion, and read the preferences bootstrap reads before its first frame;
+    one this version cannot decode (such as a theme only a newer Ledgerly has) is
+    newerSchema
   → rename it to ledgerly.sqlite.restore
   → close AppDatabase → run bootstrap() again with a new ProviderScope
   → bootstrap, before opening the database: delete any leftover ledgerly.sqlite-journal,
@@ -1008,13 +1022,13 @@ Settings → Backup → Restore on a listed backup
 - If the process dies after staging, the next cold start finishes the restore.
 - The restored file has `first_run_completed = true`, so the first-run seed is skipped. Theme, locale, splash settings and the default currency come from the backup.
 - Newer backups are rejected because Drift calls `onUpgrade` on a downgrade too. Ledgerly's steps are all `if (from < N)`, so none would run and the file would be stamped with the older version. The list shows them as not restorable (from `appProperties`), and the repository checks the file's own `user_version` before staging. Older backups migrate forward through the normal migration path.
-- Nothing closes `AppDatabase` today. The restore needs that path, plus fresh values for every one-shot `bootstrap()` override (theme, locale, default currency and the splash gate).
+- `bootstrapFor`'s in-process restart (`appRestartProvider`) closes `AppDatabase` and launches a new `ProviderScope` with fresh values for every one-shot `bootstrap()` override (theme, locale, default currency and the splash gate). [`docs/architecture/bootstrap.md`](docs/architecture/bootstrap.md) explains the interim frame it needs.
 - Swapping the file must run in a service, because `lib/app/` may not import `path_provider`.
 
 ### Automatic backup
 
 - Checked after the first frame, from the same hook as the app-update check, and when the app comes back from the background.
-- Runs when this device is connected (`backup_account_email` is set), `backup_frequency` is not `off`, `last_backup_at` is older than the period (20 hours for Daily, 6 days 20 hours for Weekly), and the silent authorization call returns a token for the connected account (checked with Drive `about.get`). On a device that is not connected the check stops at once, without calling Google. With no token, or another account's token, the backup is skipped and the Backup screen offers Reconnect.
+- Runs when this device is connected (`backup_account_email` is set), `backup_frequency` is not `off`, and `last_backup_at` is missing, in the future, or older than the period (20 hours for Daily, 6 days 20 hours for Weekly), and the silent authorization call returns a token for the connected account (checked with Drive `about.get`). On a device that is not connected the check stops at once, without calling Google. With no token, or another account's token, the backup is skipped and the Backup screen offers Reconnect.
 - The triggers are imperative calls from the first-frame hook and `AppLifecycleListener.onShow`; the controller's working guard is the single owner of what has already been requested, so writing `last_backup_at` starts no backup. The Settings tile watches it only for its subtitle.
 - No `workmanager`. A background Flutter engine cannot share the Drift connection (`drift_flutter`'s `shareAcrossIsolates` does not work across engines), and iOS may stop a background task after about 30 s.
 
@@ -1037,7 +1051,7 @@ When automatic backup is on and this device's last backup is at least twice the 
 ### Architecture
 
 - `data/services/google_auth_service.dart` wraps `google_sign_in` 7.x: `initialize` once with the Web client ID as `serverClientId`, interactive `authenticate` and `authorizeScopes` only from a user tap, silent `authorizationForScopes` for automatic runs.
-- `data/services/google_drive_service.dart` calls Drive v3 REST over the shared `Dio`: `about.get` with `fields=user(emailAddress)` for the account check, `files.list` with `spaces=appDataFolder`, resumable upload with `parents: ['appDataFolder']`, `files.get?alt=media` and `files.delete`. It returns records and throws `DioException`, like `ExchangeRateService`.
+- `data/services/google_drive_service.dart` calls Drive v3 REST over the shared `Dio`: `about.get` with `fields=user(emailAddress)` for the account check, `files.list` with `spaces=appDataFolder`, resumable upload with `parents: ['appDataFolder']`, `files.get?alt=media` and `files.delete`. It returns records and throws `DioException`, like `ExchangeRateService`, plus `FormatException` when `about.get` has no `emailAddress` or an upload returns no id and size; both reach the controller as `unknown`.
 - `data/repositories/backup_repository.dart` owns the snapshot, checks, upload, pruning, download and staging. It needs no use case, because only one repository is involved.
 - Settings live in `user_preferences` (see [Cloud backup keys](#user_preferences)), so there is no schema change.
 - `ui/features/settings/backup/view_models/backup_controller.dart` is `keepAlive` and not a family, so an upload survives leaving the screen. `backup_state.dart` holds `idle | working(job) | failed(BackupFailure)`. `BackupFailure` is `noNetwork | storageFull | notAuthorized | newerSchema | corrupt | unknown` and lives in `domain/models/drive_backup.dart`, beside the `BackupException` that `BackupRepository` throws to carry it.
@@ -1057,7 +1071,7 @@ In every case the device's previous backup is kept.
 
 - One Google Cloud project with the Drive API enabled.
 - OAuth consent screen: External, published as In production; in Testing, a user's grant expires after 7 days. The only scope is `drive.appdata`, which is non-sensitive, so the app needs no OAuth verification and has no 100-user cap.
-- Homepage `https://ledgerlylab.com` and a privacy-policy page on that site, both required for an external app in production. The privacy page doesn't exist yet. It must say the backup goes to the user's own Drive, the developer cannot read it, and removing Ledgerly's access or uninstalling it does not delete the backups (with how to delete them). Verifying the domain in Google Search Console allows optional brand verification, so the consent screen shows Ledgerly's name and logo.
+- Homepage `https://ledgerlylab.com` and a privacy-policy page on that site, both required for an external app in production. The privacy page is `https://ledgerlylab.com/privacy/` (`site/src/content/docs/privacy.md`). It must say the backup goes to the user's own Drive, the developer cannot read it, and removing Ledgerly's access or uninstalling it does not delete the backups (with how to delete them). Verifying the domain in Google Search Console allows optional brand verification, so the consent screen shows Ledgerly's name and logo.
 - OAuth clients, each registered once. Releases need no new registration while the package name and the release keystore stay the same.
   - Android release: `com.example.ledgerly` plus the SHA-1 of the release keystore.
   - Web: its client ID is passed as `serverClientId`, which Android's Credential Manager requires.
@@ -1112,6 +1126,7 @@ ShellRoute (bottom nav)
     /settings/recurring/new New recurring rule (modal push)
     /settings/recurring/:id Edit recurring rule (modal push)
     /settings/import        Import from CSV (modal push, root navigator)
+    /settings/backup        Google Drive backup (modal push, root navigator)
 ```
 
 - Add/Edit Transaction is a full-screen modal push (`MaterialPage` / `CupertinoPage`) so the calculator keypad has full vertical space.
@@ -1438,10 +1453,10 @@ Material Design 3 with `ColorScheme.fromSeed()` for both light and dark variants
 - Wallet addresses are stored in the local database only; no server-side storage
 - MVP stores no remote tokens. Phase 2 introduces the Ankr API key as the first secret requiring secure storage.
 - Phase 2 currency-price requests send currency pairs and conversion metadata only; they must not include user memos, categories, or other transaction text
-- The app-update check sends a fixed GitHub `releases/latest` GET (Android only, once per launch) and downloads the release APK only on a user tap; neither request includes any user or transaction data
+- The app-update check sends a fixed GitHub `releases/latest` GET (Android only, once per launch, and once more after an in-process restore restart) and downloads the release APK only on a user tap; neither request includes any user or transaction data
 - App lock remains future work. MVP baseline relies on OS device security plus sandbox/file-protection settings rather than an in-app passcode
 - Future CSV import/export must be explicit user actions with schema validation, malformed-row handling, formula escaping, and clear warnings that exported CSV files are portable unencrypted data. CSV import has no size or row cap (decided 2026-10-30): it parses off the UI isolate and inserts in chunks inside one all-or-nothing transaction. CSV export (2026-10-30) runs only on a button tap, saves through the system save dialog, prefixes category, account and memo text that starts with `= + - @`, tab or CR with `'`, warns on screen that the file is unencrypted, and deletes the iOS picker's temp copy
-- Cloud backup (Phase 3, decided 2026-11-19; see [Cloud Backup](#cloud-backup-phase-3--not-yet-implemented)) is opt-in. The user's own Google account grants only the `drive.appdata` scope, and the whole database goes unencrypted to that account's Drive `appDataFolder`. It is the first request the app itself starts that carries financial data, so the Backup screen says the file is unencrypted. The app stores no OAuth token (only the connected account's email, which is therefore also in the Drive backups and in OS backups), backup metadata carries no financial data, and restore is an explicit action in Settings. Android Auto Backup and iOS device backup, which also hold the unencrypted database, stay on
+- Cloud backup (Phase 3, decided 2026-11-19; see [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25)) is opt-in. The user's own Google account grants only the `drive.appdata` scope, and the whole database goes unencrypted to that account's Drive `appDataFolder`. It is the first request the app itself starts that carries financial data, so the Backup screen says the file is unencrypted. The app stores no OAuth token (only the connected account's email, which is therefore also in the Drive backups and in OS backups), backup metadata carries no financial data, and restore is an explicit action in Settings. Android Auto Backup and iOS device backup, which also hold the unencrypted database, stay on
 
 ---
 
@@ -1520,43 +1535,48 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 
 ### Core (MVP)
 
-| Package                  | Version     | Purpose                                                                  |
-|--------------------------|-------------|--------------------------------------------------------------------------|
-| `flutter_riverpod`       | `^3.5.0`    | State management                                                         |
-| `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                            |
-| `drift`                  | `^2.35.3`   | Database ORM                                                             |
-| `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                               |
-| `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory                     |
-| `go_router`              | `^18.1.4`   | Navigation/routing (`StatefulShellRoute`)                                |
-| `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                         |
-| `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                           |
+| Package                  | Version     | Purpose                                                                    |
+|--------------------------|-------------|----------------------------------------------------------------------------|
+| `flutter_riverpod`       | `^3.5.0`    | State management                                                           |
+| `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                              |
+| `drift`                  | `^2.35.3`   | Database ORM                                                               |
+| `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                                 |
+| `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory; Google Drive backup  |
+| `go_router`              | `^18.1.4`   | Navigation/routing (`StatefulShellRoute`)                                  |
+| `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                           |
+| `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                             |
 | `material_ui`            | `^1.11.0`   | Material widgets (replaces the deprecated `package:flutter/material.dart`) |
-| `cupertino_ui`           | `^1.1.6`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)    |
-| `flutter_localizations`  | sdk         | i18n framework (gen-l10n output; `material_ui`'s delegates build on it)  |
-| `intl`                   | `^0.20.2`   | Localization utilities + `NumberFormat`                                  |
-| `flutter_slidable`       | `^5.2.0`    | Swipe actions on list items                                              |
-| `package_info_plus`      | `^10.2.2`   | App version info (About screen, app-update check)                        |
-| `webview_flutter`        | `^4.14.1`   | In-app browser (About screen links)                                      |
-| `url_launcher`           | `^6.3.3`    | System browser launcher                                                  |
-| `flutter_native_splash`  | `^2.4.8`    | Native pre-Flutter splash screen (dev-only import; see Dev Dependencies) |
+| `cupertino_ui`           | `^1.1.6`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)      |
+| `flutter_localizations`  | sdk         | i18n framework (gen-l10n output; `material_ui`'s delegates build on it)    |
+| `intl`                   | `^0.20.2`   | Localization utilities + `NumberFormat`                                    |
+| `flutter_slidable`       | `^5.2.0`    | Swipe actions on list items                                                |
+| `package_info_plus`      | `^10.2.2`   | App version info (About screen, app-update check)                          |
+| `webview_flutter`        | `^4.14.1`   | In-app browser (About screen links)                                        |
+| `url_launcher`           | `^6.3.3`    | System browser launcher                                                    |
+| `flutter_native_splash`  | `^2.4.8`    | Native pre-Flutter splash screen (dev-only import; see Dev Dependencies)   |
 
 ### Phase 2 Additions (shipped)
 
-| Package         | Version   | Purpose                                                                         |
-|-----------------|-----------|---------------------------------------------------------------------------------|
-| `dio`           | `^5.11.1` | HTTP client (exchange-rate fetching, app-update release check and APK download) |
-| `fl_chart`      | `^1.3.0`  | Pie + daily bar charts (Analysis tab)                                           |
-| `crypto`        | `^3.0.8`  | SHA-256 check of downloaded app-update APKs                                     |
-| `file_selector` | `^1.1.0`  | System file picker (Fortune City CSV import)                                    |
-| `file_picker`   | `^13.3.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods     |
-| `csv`           | `^8.0.0`  | RFC 4180 decoding and encoding (CSV import and export)                          |
+| Package         | Version   | Purpose                                                                                              |
+|-----------------|-----------|------------------------------------------------------------------------------------------------------|
+| `dio`           | `^5.11.1` | HTTP client (exchange-rate fetching, app-update release check and APK download, Google Drive backup) |
+| `fl_chart`      | `^1.3.0`  | Pie + daily bar charts (Analysis tab)                                                                |
+| `crypto`        | `^3.0.8`  | SHA-256 check of downloaded app-update APKs                                                          |
+| `file_selector` | `^1.1.0`  | System file picker (Fortune City CSV import)                                                         |
+| `file_picker`   | `^13.3.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods                          |
+| `csv`           | `^8.0.0`  | RFC 4180 decoding and encoding (CSV import and export)                                               |
+
+### Phase 3 Additions (shipped)
+
+| Package          | Version  | Purpose                                                           |
+|------------------|----------|-------------------------------------------------------------------|
+| `google_sign_in` | `^7.2.0` | Google account grant for the `drive.appdata` scope (cloud backup) |
 
 ### Deferred (Not yet shipped)
 
 | Package                  | Phase   | Purpose                              |
 |--------------------------|---------|--------------------------------------|
 | `flutter_secure_storage` | Phase 2 | Secure API key storage (wallet sync) |
-| `google_sign_in`         | Phase 3 | Google Drive access (cloud backup)   |
 | `local_auth`             | Future  | App lock                             |
 
 ### Dev Dependencies
@@ -1600,7 +1620,7 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 | Item                | Value                  | Set in                                                                 |
 |---------------------|------------------------|------------------------------------------------------------------------|
 | Deployment target   | iOS `15.0`             | `IPHONEOS_DEPLOYMENT_TARGET` in `ios/Runner.xcodeproj/project.pbxproj` |
-| Xcode               | 15+ (16 recommended)   | Flutter 3.50.0 minimum                                                 |
+| Xcode               | 16+                    | GoogleSignIn-iOS 10.x `Package.swift` (`swift-tools-version: 6.0`)     |
 | Plugin dependencies | Swift Package Manager  | Flutter-generated `FlutterGeneratedPluginSwiftPackage`                 |
 | CocoaPods           | Not used               | No `ios/Podfile`                                                       |
 

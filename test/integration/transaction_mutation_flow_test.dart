@@ -23,6 +23,7 @@ import 'package:ledgerly/ui/features/home/view_models/home_controller.dart';
 import 'package:ledgerly/ui/features/home/views/home_screen.dart';
 import 'package:ledgerly/ui/features/home/view_models/pending_controller.dart';
 import 'package:ledgerly/ui/features/home/views/transaction_tile.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 import 'package:ledgerly/ui/features/shopping_list/view_models/shopping_list_providers.dart';
 import 'package:ledgerly/ui/features/transactions/views/category_chip.dart';
 import 'package:ledgerly/ui/features/transactions/views/currency_selector_tile.dart';
@@ -42,6 +43,7 @@ class _NoopExchangeRateService extends Mock implements ExchangeRateService {}
   themeMode,
   userLocalePreference,
   exchangeRateRepository,
+  BackupController,
 ])
 void main() {
   group('transaction mutation integration', () {

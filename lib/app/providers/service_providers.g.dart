@@ -210,3 +210,61 @@ final class PackageInfoServiceProvider
 
 String _$packageInfoServiceHash() =>
     r'a1fa9d164b92ae9a9e54e503b578a34f81ce8b61';
+
+/// Google sign-in for Drive backup, over the process-wide
+/// [GoogleSignIn.instance]. A provider of its own because only this file
+/// in `lib/app/` may import `google_sign_in`.
+
+@ProviderFor(googleAuthService)
+final googleAuthServiceProvider = GoogleAuthServiceProvider._();
+
+/// Google sign-in for Drive backup, over the process-wide
+/// [GoogleSignIn.instance]. A provider of its own because only this file
+/// in `lib/app/` may import `google_sign_in`.
+
+final class GoogleAuthServiceProvider
+    extends
+        $FunctionalProvider<
+          GoogleAuthService,
+          GoogleAuthService,
+          GoogleAuthService
+        >
+    with $Provider<GoogleAuthService> {
+  /// Google sign-in for Drive backup, over the process-wide
+  /// [GoogleSignIn.instance]. A provider of its own because only this file
+  /// in `lib/app/` may import `google_sign_in`.
+  GoogleAuthServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'googleAuthServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$googleAuthServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<GoogleAuthService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  GoogleAuthService create(Ref ref) {
+    return googleAuthService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GoogleAuthService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GoogleAuthService>(value),
+    );
+  }
+}
+
+String _$googleAuthServiceHash() => r'a65a44933d93bd39090d886555b97c951a69f579';

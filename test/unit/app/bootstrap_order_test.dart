@@ -18,6 +18,7 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 
 import 'package:ledgerly/app/app.dart';
 import 'package:ledgerly/app/bootstrap.dart';
+import 'package:ledgerly/app/providers/app_restart_provider.dart';
 import 'package:ledgerly/app/providers/default_currency_provider.dart';
 import 'package:ledgerly/app/providers/locale_provider.dart';
 import 'package:ledgerly/app/providers/repository_providers.dart';
@@ -25,6 +26,7 @@ import 'package:ledgerly/app/providers/theme_provider.dart';
 import 'package:ledgerly/app/router.dart';
 import 'package:ledgerly/data/database/app_database.dart';
 import 'package:ledgerly/domain/use_cases/recurring_generation_use_case.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../repositories/_harness/test_app_database.dart'
     show FixedLocaleService;
@@ -35,6 +37,8 @@ import '../repositories/_harness/test_app_database.dart'
   themeMode,
   userLocalePreference,
   exchangeRateRepository,
+  appRestart,
+  BackupController,
 ])
 void main() {
   setUpAll(() {
@@ -70,6 +74,24 @@ void main() {
       final retry = (launched! as ProviderScope).retry;
       expect(retry, isNotNull);
       expect(retry!(0, Exception('network down')), isNull);
+    });
+
+    test('root ProviderScope overrides appRestartProvider', () async {
+      Widget? launched;
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      await bootstrapFor(
+        openDatabase: () async => db,
+        localeService: const FixedLocaleService('en_US'),
+        runAppFn: (w) => launched = w,
+      );
+
+      final container = ProviderContainer(
+        overrides: (launched! as ProviderScope).overrides,
+      );
+      addTearDown(container.dispose);
+      expect(() => container.read(appRestartProvider), returnsNormally);
     });
 
     test(
@@ -209,6 +231,20 @@ void main() {
         reason: 'lib/main.dart must contain exactly one await (bootstrap())',
       );
       expect(awaitLines.first, contains('bootstrap()'));
+    });
+
+    test('bootstrap() applies a staged restore before AppDatabase', () {
+      // Static assertion, like G9: bootstrap() reaches path_provider and the
+      // real driftDatabase, so tests drive copies of its openDatabase closure.
+      final source = File('lib/app/bootstrap.dart').readAsStringSync();
+      expect(
+        source,
+        matches(
+          RegExp(
+            r'await files\.applyStagedRestore\(\);\s*return AppDatabase\(',
+          ),
+        ),
+      );
     });
   });
 }

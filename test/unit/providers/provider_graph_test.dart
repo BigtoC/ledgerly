@@ -36,6 +36,7 @@ class _CancellingCsvFileService implements CsvFileService {
   transactionRepository,
   userPreferencesRepository,
   csvImportUseCase,
+  backupRepository,
 ])
 void main() {
   group('provider graph', () {
@@ -61,6 +62,7 @@ void main() {
         container.read(accountRepositoryProvider);
         container.read(transactionRepositoryProvider);
         container.read(userPreferencesRepositoryProvider);
+        container.read(backupRepositoryProvider);
       }, returnsNormally);
     });
 

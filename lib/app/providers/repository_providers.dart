@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/repositories/account_repository.dart';
 import '../../data/repositories/account_type_repository.dart';
 import '../../data/repositories/app_update_repository.dart';
+import '../../data/repositories/backup_repository.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../data/repositories/currency_repository.dart';
 import '../../data/repositories/exchange_rate_repository.dart';
@@ -16,6 +17,8 @@ import '../../data/repositories/transaction_repository.dart';
 import '../../data/repositories/user_preferences_repository.dart';
 import '../../data/services/apk_installer_service.dart';
 import '../../data/services/app_release_service.dart';
+import '../../data/services/database_file_service.dart';
+import '../../data/services/google_drive_service.dart';
 import '../../domain/use_cases/csv_export_use_case.dart';
 import '../../domain/use_cases/csv_import_use_case.dart';
 import '../../domain/use_cases/recurring_generation_use_case.dart';
@@ -181,5 +184,25 @@ AppUpdateRepository appUpdateRepository(Ref ref) {
     updatesDir: releases.updatesDirectory,
     installedVersion: () async => (await packageInfo.read()).version,
     abi: Abi.current(),
+  );
+}
+
+/// Google Drive backup and restore. `GoogleDriveService` and
+/// `DatabaseFileService` get no providers of their own: repository tests
+/// construct the repository with mocks, and controller and widget tests
+/// override this provider.
+@Riverpod(
+  keepAlive: true,
+  dependencies: [appDatabase, userPreferencesRepository],
+)
+BackupRepository backupRepository(Ref ref) {
+  final packageInfo = ref.watch(packageInfoServiceProvider);
+  return BackupRepository(
+    ref.watch(appDatabaseProvider),
+    ref.watch(userPreferencesRepositoryProvider),
+    ref.watch(googleAuthServiceProvider),
+    GoogleDriveService(ref.watch(dioProvider)),
+    const DatabaseFileService(),
+    appVersion: () async => (await packageInfo.read()).version,
   );
 }

@@ -24,6 +24,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart' show ThemeMode, Locale;
 
+import '../../domain/models/drive_backup.dart';
 import '../database/app_database.dart';
 import '../database/daos/user_preferences_dao.dart';
 import 'repository_exceptions.dart';
@@ -128,6 +129,28 @@ abstract class UserPreferencesRepository {
 
   Stream<String> watchSplashButtonLabel();
   Future<void> setSplashButtonLabel(String label);
+
+  // ---------- Cloud backup (PRD → Cloud Backup) ----------
+
+  /// Defaults to [BackupFrequency.off] (D-12).
+  Stream<BackupFrequency> watchBackupFrequency();
+  Future<BackupFrequency> getBackupFrequency();
+  Future<void> setBackupFrequency(BackupFrequency frequency);
+
+  /// UTC: this device's last backup, or its last restore (D-15). Null
+  /// before either. Only the Settings tile watches it (D-26).
+  Stream<DateTime?> watchLastBackupAt();
+  Future<DateTime?> getLastBackupAt();
+  Future<void> setLastBackupAt(DateTime at);
+
+  /// Null until the first backup or restore writes one.
+  Future<String?> getDeviceId();
+  Future<void> setDeviceId(String id);
+
+  /// The Google account connected on this device (D-19). Null when not
+  /// connected.
+  Future<String?> getBackupAccountEmail();
+  Future<void> setBackupAccountEmail(String? email);
 }
 
 /// Concrete Drift-backed implementation of [UserPreferencesRepository].
@@ -152,6 +175,10 @@ final class DriftUserPreferencesRepository
   static const String _kSplashStartDate = 'splash_start_date';
   static const String _kSplashDisplayText = 'splash_display_text';
   static const String _kSplashButtonLabel = 'splash_button_label';
+  static const String _kBackupFrequency = 'backup_frequency';
+  static const String _kLastBackupAt = 'last_backup_at';
+  static const String _kDeviceId = 'device_id';
+  static const String _kBackupAccountEmail = 'backup_account_email';
 
   // ---------- JSON codec ----------
 
@@ -360,6 +387,65 @@ final class DriftUserPreferencesRepository
   @override
   Future<void> setSplashButtonLabel(String label) =>
       _writeJson(_kSplashButtonLabel, label);
+
+  // ---------- Cloud backup ----------
+
+  @override
+  Stream<BackupFrequency> watchBackupFrequency() => _watchJson<BackupFrequency>(
+    _kBackupFrequency,
+    defaultValue: BackupFrequency.off,
+    decode: (v) => BackupFrequency.values.byName(_decodeAs<String>(v)),
+  );
+
+  @override
+  Future<BackupFrequency> getBackupFrequency() => _readJson<BackupFrequency>(
+    _kBackupFrequency,
+    defaultValue: BackupFrequency.off,
+    decode: (v) => BackupFrequency.values.byName(_decodeAs<String>(v)),
+  );
+
+  @override
+  Future<void> setBackupFrequency(BackupFrequency frequency) =>
+      _writeJson(_kBackupFrequency, frequency.name);
+
+  @override
+  Stream<DateTime?> watchLastBackupAt() => _watchJson<DateTime?>(
+    _kLastBackupAt,
+    defaultValue: null,
+    decode: _decodeNullableDate('last_backup_at'),
+  );
+
+  @override
+  Future<DateTime?> getLastBackupAt() => _readJson<DateTime?>(
+    _kLastBackupAt,
+    defaultValue: null,
+    decode: _decodeNullableDate('last_backup_at'),
+  );
+
+  @override
+  Future<void> setLastBackupAt(DateTime at) =>
+      _writeJson(_kLastBackupAt, at.toUtc().toIso8601String());
+
+  @override
+  Future<String?> getDeviceId() => _readJson<String?>(
+    _kDeviceId,
+    defaultValue: null,
+    decode: _decodeAs<String?>,
+  );
+
+  @override
+  Future<void> setDeviceId(String id) => _writeJson(_kDeviceId, id);
+
+  @override
+  Future<String?> getBackupAccountEmail() => _readJson<String?>(
+    _kBackupAccountEmail,
+    defaultValue: null,
+    decode: _decodeAs<String?>,
+  );
+
+  @override
+  Future<void> setBackupAccountEmail(String? email) =>
+      _writeJson(_kBackupAccountEmail, email);
 
   // ---------- Decode helpers ----------
 

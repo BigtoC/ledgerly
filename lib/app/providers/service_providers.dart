@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/services/csv_file_service.dart';
 import '../../data/services/exchange_rate_service.dart';
+import '../../data/services/google_auth_service.dart';
 import '../../data/services/package_info_service.dart';
 
 part 'service_providers.g.dart';
@@ -39,3 +41,10 @@ CsvFileService csvFileService(Ref ref) => CsvFileService();
 /// Installed app version, read from the platform.
 @Riverpod(keepAlive: true)
 PackageInfoService packageInfoService(Ref ref) => const PackageInfoService();
+
+/// Google sign-in for Drive backup, over the process-wide
+/// [GoogleSignIn.instance]. A provider of its own because only this file
+/// in `lib/app/` may import `google_sign_in`.
+@Riverpod(keepAlive: true)
+GoogleAuthService googleAuthService(Ref ref) =>
+    GoogleAuthService(GoogleSignIn.instance);

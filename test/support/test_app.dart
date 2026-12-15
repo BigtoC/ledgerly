@@ -42,6 +42,7 @@ import 'package:ledgerly/data/repositories/currency_repository.dart';
 import 'package:ledgerly/data/repositories/transaction_repository.dart';
 import 'package:ledgerly/data/repositories/user_preferences_repository.dart';
 import 'package:ledgerly/data/seed/first_run_seed.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../unit/repositories/_harness/test_app_database.dart'
     show FixedLocaleService;
@@ -96,7 +97,13 @@ ProviderContainer makeTestContainer({
 /// Builds the full `App` widget wrapped in an `UncontrolledProviderScope`
 /// backed by [container]. The caller owns [container]'s lifecycle and must
 /// dispose it via `addTearDown(container.dispose)`.
-@Dependencies([router, themeMode, userLocalePreference, exchangeRateRepository])
+@Dependencies([
+  router,
+  themeMode,
+  userLocalePreference,
+  exchangeRateRepository,
+  BackupController,
+])
 Widget buildTestApp({required ProviderContainer container}) {
   return UncontrolledProviderScope(container: container, child: const App());
 }

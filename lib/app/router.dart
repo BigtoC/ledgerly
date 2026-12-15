@@ -31,6 +31,9 @@ import '../ui/features/recurring/view_models/recurring_rule_form_controller.dart
 import '../ui/features/recurring/view_models/recurring_rules_controller.dart';
 import '../ui/features/recurring/views/recurring_rule_form_screen.dart';
 import '../ui/features/recurring/views/recurring_rules_screen.dart';
+import '../ui/features/settings/backup/view_models/backup_controller.dart';
+import '../ui/features/settings/backup/view_models/backup_providers.dart';
+import '../ui/features/settings/backup/views/backup_screen.dart';
 import '../ui/features/settings/csv_export/view_models/csv_export_controller.dart';
 import '../ui/features/settings/csv_export/views/csv_export_screen.dart';
 import '../ui/features/settings/csv_import/view_models/csv_import_controller.dart';
@@ -90,6 +93,10 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
     RecurringRuleFormController,
     CsvImportController,
     CsvExportController,
+    BackupController,
+    backupAccount,
+    backupFrequency,
+    backupLastBackupAt,
     categoriesByType,
     TransactionFormController,
     chartsDateBounds,
@@ -329,6 +336,14 @@ GoRouter router(Ref ref) {
                     pageBuilder: (ctx, state) => _modalPage(
                       state,
                       const _AdaptiveFormRoute(child: CsvExportScreen()),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'backup',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    pageBuilder: (ctx, state) => _modalPage(
+                      state,
+                      const _AdaptiveFormRoute(child: BackupScreen()),
                     ),
                   ),
                   GoRoute(

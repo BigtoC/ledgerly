@@ -14,10 +14,17 @@ import 'package:ledgerly/app/providers/repository_providers.dart';
 import 'package:ledgerly/app/providers/theme_provider.dart';
 import 'package:ledgerly/app/providers/splash_redirect_provider.dart';
 import 'package:ledgerly/app/router.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../../support/test_app.dart';
 
-@Dependencies([themeMode, router, userLocalePreference, exchangeRateRepository])
+@Dependencies([
+  themeMode,
+  router,
+  userLocalePreference,
+  exchangeRateRepository,
+  BackupController,
+])
 void main() {
   group('theme reactivity', () {
     testWidgets('initial persisted dark theme is applied on the first frame', (

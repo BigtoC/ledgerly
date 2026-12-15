@@ -26,6 +26,7 @@ import 'package:ledgerly/ui/features/analysis/search/view_models/analysis_provid
 import '../support/test_app.dart';
 
 import 'package:ledgerly/ui/features/analysis/charts/view_models/charts_range_providers.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 @Dependencies([
   AnalysisController,
@@ -45,6 +46,7 @@ import 'package:ledgerly/ui/features/analysis/charts/view_models/charts_range_pr
   chartsAccountFilterOptions,
   chartsRange,
   chartsDateBounds,
+  BackupController,
 ])
 void main() {
   testWidgets('charts render on Analysis after an insert', (tester) async {

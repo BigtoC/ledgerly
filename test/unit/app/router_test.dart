@@ -33,6 +33,9 @@ import 'package:ledgerly/ui/features/home/views/home_screen.dart';
 import 'package:ledgerly/ui/features/home/view_models/pending_controller.dart';
 import 'package:ledgerly/ui/features/home/views/pending_snack_bars.dart';
 import 'package:ledgerly/ui/features/home/views/pending_transactions_screen.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_providers.dart';
+import 'package:ledgerly/ui/features/settings/backup/views/backup_screen.dart';
 import 'package:ledgerly/ui/features/shopping_list/view_models/shopping_list_controller.dart';
 import 'package:ledgerly/ui/features/shopping_list/view_models/shopping_list_providers.dart';
 import 'package:ledgerly/ui/features/shopping_list/views/shopping_list_screen.dart';
@@ -79,6 +82,9 @@ import 'package:ledgerly/ui/features/analysis/charts/view_models/charts_range_pr
   chartsDateBounds,
   TransactionFormController,
   categoriesByType,
+  BackupController,
+  backupAccount,
+  backupFrequency,
 ])
 void main() {
   group('router redirect', () {
@@ -233,6 +239,77 @@ void main() {
 
       expect(find.byType(Dialog), findsNothing);
     });
+
+    // The test database stores no backup_account_email, so the real
+    // backupAccountProvider returns null without a google_sign_in call and
+    // the not-connected body replaces the spinner (AC1).
+    testWidgets('/settings/backup uses a root modal route', (tester) async {
+      final db = newTestAppDatabase();
+      addTearDown(db.close);
+      await tester.runAsync(() => runTestSeed(db));
+      final container = makeTestContainer(
+        db: db,
+        extraOverrides: [
+          splashGateSnapshotProvider.overrideWithValue(
+            SplashGateSnapshot.withInitial(enabled: false, startDate: null),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final router = container.read(routerProvider);
+      addTearDown(router.dispose);
+      router.go('/settings/backup');
+
+      await tester.pumpWidget(buildTestApp(container: container));
+      await pumpUntilFound(tester, find.text('Connect Google account'));
+
+      final leaf = router.routerDelegate.currentConfiguration.last;
+      expect(leaf.matchedLocation, '/settings/backup');
+      expect(leaf.route.parentNavigatorKey, isNotNull);
+      expect(
+        (ModalRoute.of(tester.element(find.byType(BackupScreen)))!
+                as PageRoute<void>)
+            .fullscreenDialog,
+        isTrue,
+      );
+    });
+
+    for (final (size, dialog) in [
+      (const Size(1000, 800), findsOneWidget),
+      (const Size(390, 844), findsNothing),
+    ]) {
+      testWidgets('/settings/backup at ${size.width.toInt()} wide renders '
+          '${dialog == findsNothing ? 'full-screen' : 'inside a dialog'}', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final db = newTestAppDatabase();
+        addTearDown(db.close);
+        await tester.runAsync(() => runTestSeed(db));
+        final container = makeTestContainer(
+          db: db,
+          extraOverrides: [
+            splashGateSnapshotProvider.overrideWithValue(
+              SplashGateSnapshot.withInitial(enabled: false, startDate: null),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final router = container.read(routerProvider);
+        addTearDown(router.dispose);
+        router.go('/settings/backup');
+
+        await tester.pumpWidget(buildTestApp(container: container));
+        await pumpUntilFound(tester, find.text('Connect Google account'));
+
+        expect(find.byType(BackupScreen), findsOneWidget);
+        expect(find.byType(Dialog), dialog);
+      });
+    }
 
     for (final (label, extra, matcher) in [
       (

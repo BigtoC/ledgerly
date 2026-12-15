@@ -5,12 +5,14 @@
 //   1. Appearance — theme segmented control + language selector.
 //   2. General — default account, default currency, manage categories,
 //      recurring.
-//   3. Data Management — import from CSV, export data, pending
+//   3. Data Management — import from CSV, export data, Google Drive
+//      backup (a subtitle while automatic backups are overdue), pending
 //      transactions (red dot while any pending row awaits approval).
 //   4. Splash — splash settings subsection (plan §6).
 //
 // The screen projects `settingsControllerProvider`, plus
-// `pendingControllerProvider` for the pending dot and the app version and
+// `pendingControllerProvider` for the pending dot, the backup frequency and
+// last-backup providers for the backup subtitle, and the app version and
 // update providers for the footer. It never reads repositories directly
 // (PRD → Controller Contract).
 
@@ -24,10 +26,12 @@ import '../../../../app/providers/app_version_provider.dart';
 import '../../../../app/providers/default_currency_provider.dart';
 import '../../../../app/providers/exchange_rates_provider.dart';
 import '../../../../core/constants.dart';
+import '../../../../domain/models/drive_backup.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../accounts/view_models/accounts_controller.dart';
 import '../../home/view_models/pending_controller.dart';
 import '../../home/view_models/pending_state.dart';
+import '../backup/view_models/backup_providers.dart';
 import '../view_models/settings_controller.dart';
 import '../view_models/settings_state.dart';
 import 'manage_accounts_tile.dart';
@@ -45,6 +49,8 @@ import 'theme_mode_selector.dart';
   initialDefaultCurrency,
   defaultCurrency,
   PendingController,
+  backupFrequency,
+  backupLastBackupAt,
 ])
 class const SettingsScreen({super.key}) extends ConsumerWidget {
   @override
@@ -71,6 +77,8 @@ class const SettingsScreen({super.key}) extends ConsumerWidget {
   initialDefaultCurrency,
   defaultCurrency,
   PendingController,
+  backupFrequency,
+  backupLastBackupAt,
 ])
 class const _SettingsBody({required final SettingsData data})
     extends ConsumerWidget {
@@ -87,6 +95,25 @@ class const _SettingsBody({required final SettingsData data})
         },
       ),
     );
+    // D-26: only while automatic backup is on and this device's backups
+    // have stalled. A loading or failed stream shows nothing, so a corrupt
+    // preference row cannot break this screen.
+    final backupPeriod = switch (ref.watch(backupFrequencyProvider)) {
+      AsyncData(value: BackupFrequency.daily) => const Duration(days: 1),
+      AsyncData(value: BackupFrequency.weekly) => const Duration(days: 7),
+      _ => null,
+    };
+    final now = DateTime.now();
+    final backupSubtitle = switch ((
+      backupPeriod,
+      ref.watch(backupLastBackupAtProvider),
+    )) {
+      (_?, AsyncData(value: null)) => l10n.backupNoBackupYet,
+      (final period?, AsyncData(value: final last?))
+          when now.difference(last) >= period * 2 =>
+        l10n.backupTileOverdue(now.difference(last).inDays),
+      _ => null,
+    };
     const EdgeInsets cardPadding = EdgeInsets.symmetric(
       horizontal: homePageCardHorizontalPadding - 16,
     );
@@ -146,6 +173,15 @@ class const _SettingsBody({required final SettingsData data})
                   title: Text(l10n.settingsExportDataTile),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/settings/export'),
+                ),
+                ListTile(
+                  key: const ValueKey('settingsBackupTile'),
+                  title: Text(l10n.settingsBackupTile),
+                  subtitle: backupSubtitle == null
+                      ? null
+                      : Text(backupSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/settings/backup'),
                 ),
                 ListTile(
                   key: const ValueKey('settingsPendingTransactionsTile'),

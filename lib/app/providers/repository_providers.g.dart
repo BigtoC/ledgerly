@@ -871,3 +871,72 @@ final class AppUpdateRepositoryProvider
 
 String _$appUpdateRepositoryHash() =>
     r'324339fd76c50bb6bff1711fa23276db0ad29331';
+
+/// Google Drive backup and restore. `GoogleDriveService` and
+/// `DatabaseFileService` get no providers of their own: repository tests
+/// construct the repository with mocks, and controller and widget tests
+/// override this provider.
+
+@ProviderFor(backupRepository)
+final backupRepositoryProvider = BackupRepositoryProvider._();
+
+/// Google Drive backup and restore. `GoogleDriveService` and
+/// `DatabaseFileService` get no providers of their own: repository tests
+/// construct the repository with mocks, and controller and widget tests
+/// override this provider.
+
+final class BackupRepositoryProvider
+    extends
+        $FunctionalProvider<
+          BackupRepository,
+          BackupRepository,
+          BackupRepository
+        >
+    with $Provider<BackupRepository> {
+  /// Google Drive backup and restore. `GoogleDriveService` and
+  /// `DatabaseFileService` get no providers of their own: repository tests
+  /// construct the repository with mocks, and controller and widget tests
+  /// override this provider.
+  BackupRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backupRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: <ProviderOrFamily>[
+          appDatabaseProvider,
+          userPreferencesRepositoryProvider,
+        ],
+        $allTransitiveDependencies: <ProviderOrFamily>[
+          BackupRepositoryProvider.$allTransitiveDependencies0,
+          BackupRepositoryProvider.$allTransitiveDependencies1,
+        ],
+      );
+
+  static final $allTransitiveDependencies0 = appDatabaseProvider;
+  static final $allTransitiveDependencies1 = userPreferencesRepositoryProvider;
+
+  @override
+  String debugGetCreateSourceHash() => _$backupRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<BackupRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BackupRepository create(Ref ref) {
+    return backupRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BackupRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BackupRepository>(value),
+    );
+  }
+}
+
+String _$backupRepositoryHash() => r'e1e1a860381fefe152390393c31770d450bb8d50';

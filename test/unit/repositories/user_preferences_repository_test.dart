@@ -1,13 +1,16 @@
 // Tests for `UserPreferencesRepository` (M3 Stream C §6.1).
 //
 // Uses the shared in-memory harness at `_harness/test_app_database.dart`.
-// Every case has a direct row in the §6.1 Test Plan table.
+// Every case has a direct row in the §6.1 Test Plan table, except the
+// cloud backup group, which follows the Testing section of
+// docs/superpowers/specs/2026-11-23-cloud-backup-design.md.
 
 import 'package:material_ui/material_ui.dart' show ThemeMode, Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledgerly/data/database/app_database.dart' show AppDatabase;
 import 'package:ledgerly/data/repositories/repository_exceptions.dart';
 import 'package:ledgerly/data/repositories/user_preferences_repository.dart';
+import 'package:ledgerly/domain/models/drive_backup.dart';
 
 import '_harness/test_app_database.dart';
 
@@ -207,5 +210,85 @@ void main() {
         expect(e.rawValue, '"not-an-int"');
       }
     });
+  });
+
+  group('UserPreferencesRepository — cloud backup', () {
+    test('defaults: off, null, null, null', () async {
+      expect(await prefs.getBackupFrequency(), BackupFrequency.off);
+      expect(await prefs.getLastBackupAt(), isNull);
+      expect(await prefs.getDeviceId(), isNull);
+      expect(await prefs.getBackupAccountEmail(), isNull);
+    });
+
+    test('backup frequency round-trip: daily -> weekly', () async {
+      await prefs.setBackupFrequency(BackupFrequency.daily);
+      expect(await prefs.getBackupFrequency(), BackupFrequency.daily);
+      await prefs.setBackupFrequency(BackupFrequency.weekly);
+      expect(await prefs.getBackupFrequency(), BackupFrequency.weekly);
+      expect(await db.userPreferencesDao.read('backup_frequency'), '"weekly"');
+    });
+
+    test('watchBackupFrequency emits default then write', () async {
+      final expectation = expectLater(
+        prefs.watchBackupFrequency(),
+        emitsInOrder(<BackupFrequency>[
+          BackupFrequency.off,
+          BackupFrequency.weekly,
+        ]),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await prefs.setBackupFrequency(BackupFrequency.weekly);
+      await expectation;
+    });
+
+    test('watchLastBackupAt emits null then the written time', () async {
+      final at = DateTime.utc(2026, 11, 23, 14);
+      final expectation = expectLater(
+        prefs.watchLastBackupAt(),
+        emitsInOrder(<DateTime?>[null, at]),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await prefs.setLastBackupAt(at);
+      await expectation;
+    });
+
+    test('last_backup_at written in local time reads back in UTC', () async {
+      final local = DateTime(2026, 11, 23, 22, 30);
+      await prefs.setLastBackupAt(local);
+      final stored = await prefs.getLastBackupAt();
+      expect(stored!.isUtc, isTrue);
+      expect(stored, local.toUtc());
+      expect(
+        await db.userPreferencesDao.read('last_backup_at'),
+        '"${local.toUtc().toIso8601String()}"',
+      );
+    });
+
+    test('device_id round-trip', () async {
+      await prefs.setDeviceId('3f2b6c1e-device');
+      expect(await prefs.getDeviceId(), '3f2b6c1e-device');
+    });
+
+    test('backup_account_email round-trip, then null clears it', () async {
+      await prefs.setBackupAccountEmail('user@example.com');
+      expect(await prefs.getBackupAccountEmail(), 'user@example.com');
+
+      await prefs.setBackupAccountEmail(null);
+      expect(await prefs.getBackupAccountEmail(), isNull);
+    });
+
+    test(
+      'an unknown backup_frequency throws PreferenceDecodeException',
+      () async {
+        await db.userPreferencesDao.write('backup_frequency', '"hourly"');
+        try {
+          await prefs.getBackupFrequency();
+          fail('expected PreferenceDecodeException');
+        } on PreferenceDecodeException catch (e) {
+          expect(e.key, 'backup_frequency');
+          expect(e.rawValue, '"hourly"');
+        }
+      },
+    );
   });
 }

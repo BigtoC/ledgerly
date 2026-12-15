@@ -67,6 +67,7 @@ rules:
       - "^package:file_picker/"
       - "^package:file_selector/"
       - "^package:url_launcher/"
+      - "^package:google_sign_in/"
     ignore_import_reg_exps: []
 
   # Controllers and slice-local *_providers.dart may import repositories,
@@ -91,6 +92,7 @@ rules:
       - "^package:file_picker/"
       - "^package:file_selector/"
       - "^package:url_launcher/"
+      - "^package:google_sign_in/"
     not_allow_export_reg_exps:
       - "^package:ledgerly/data/repositories/"
       - "^package:ledgerly/app/providers/repository_providers\\.dart$"
@@ -114,6 +116,7 @@ rules:
       - "^package:file_picker/"
       - "^package:file_selector/"
       - "^package:url_launcher/"
+      - "^package:google_sign_in/"
     ignore_import_reg_exps: []
 
   # Repositories may import services, AppDatabase, DAOs, domain models —
@@ -204,6 +207,7 @@ rules:
       - "^package:path_provider/"
       - "^package:file_picker/"
       - "^package:file_selector/"
+      - "^package:google_sign_in/"
     ignore_import_reg_exps: []
 
 # Violations that predate enforcement (import_lint 0.1.6 never matched a

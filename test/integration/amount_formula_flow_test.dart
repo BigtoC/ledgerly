@@ -14,6 +14,7 @@ import 'package:ledgerly/app/providers/splash_redirect_provider.dart';
 import 'package:ledgerly/app/providers/theme_provider.dart';
 import 'package:ledgerly/app/router.dart';
 import 'package:ledgerly/ui/features/home/views/transaction_tile.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 import 'package:ledgerly/ui/features/transactions/views/amount_display.dart';
 import 'package:ledgerly/ui/features/transactions/views/calculator_keypad.dart';
 import 'package:ledgerly/ui/features/transactions/views/category_chip.dart';
@@ -31,6 +32,7 @@ import '../support/test_app.dart';
   userLocalePreference,
   exchangeRateRepository,
   exchangeRates,
+  BackupController,
 ])
 void main() {
   test(

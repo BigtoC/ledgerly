@@ -19,6 +19,7 @@ import 'package:ledgerly/app/providers/theme_provider.dart';
 import 'package:ledgerly/app/router.dart';
 import 'package:ledgerly/core/utils/transactions_csv.dart';
 import 'package:ledgerly/data/services/csv_file_service.dart';
+import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 import 'package:ledgerly/ui/features/settings/csv_export/view_models/csv_export_controller.dart';
 import 'package:ledgerly/ui/features/settings/csv_export/views/csv_export_screen.dart';
 
@@ -43,6 +44,7 @@ class _SavingCsvFileService implements CsvFileService {
   userLocalePreference,
   exchangeRateRepository,
   CsvExportController,
+  BackupController,
 ])
 void main() {
   testWidgets('Settings → Export data saves every transaction', (tester) async {
