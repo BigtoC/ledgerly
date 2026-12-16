@@ -55,7 +55,7 @@ A bump has to pass all three checks. The one exception is patch releases on the 
 
 1. **Kotlin's KGP table** ([kotlinlang.org → Configure a Gradle project](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin)). KGP 2.4.20–2.4.21 covers Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1. KGP 2.4.0–2.4.10 stops at Gradle 9.5.0 and AGP 9.1.0.
 2. **AGP's minimum Gradle** ([AGP release notes](https://developer.android.com/build/releases/about-agp)). AGP 9.3 needs Gradle 9.5.0, AGP 9.4 needs 9.6.0.
-3. **Flutter 3.50.0.** The Gradle plugin's `DependencyVersionChecker` fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin, so the Kotlin table is the real KGP limit. `flutter analyze --suggestions` can no longer be required to show `[✓] Java/Gradle/KGP/Android Gradle Plugin`. Its tables (`packages/flutter_tools/lib/src/android/gradle_utils.dart`) stop at AGP 9.4, KGP 2.4.20 and Gradle 9.5.0, and accept AGP 9.3.x only with Gradle 9.5.0 and nothing newer. For this set it shows `[✗]` with `Update Gradle to at least "9.5.0"`, a false positive, and still exits 0. It treats AGP 9.4 and later as unknown and accepts them with any Gradle from 9.5.0.
+3. **Flutter 3.50.3.** The Gradle plugin's `DependencyVersionChecker` fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin, so the Kotlin table is the real KGP limit. `flutter analyze --suggestions` can no longer be required to show `[✓] Java/Gradle/KGP/Android Gradle Plugin`. Its tables (`packages/flutter_tools/lib/src/android/gradle_utils.dart`) stop at AGP 9.4, KGP 2.4.20 and Gradle 9.5.0, and accept AGP 9.3.x only with Gradle 9.5.0 and nothing newer. For this set it shows `[✗]` with `Update Gradle to at least "9.5.0"`, a false positive, and still exits 0. It treats AGP 9.4 and later as unknown and accepts them with any Gradle from 9.5.0.
 
 AGP 9.4.x with Gradle 9.8.x builds and passes Flutter's check, but it is outside the Kotlin table. Move to it when a KGP release lists it.
 
@@ -93,7 +93,7 @@ After a toolchain bump, compare `build/app/outputs/mapping/release/seeds.txt` an
 | Item                  | Value                       | Set in                                                        |
 |-----------------------|-----------------------------|---------------------------------------------------------------|
 | Deployment target     | iOS `15.0`                  | `IPHONEOS_DEPLOYMENT_TARGET` in `ios/Runner.xcodeproj/project.pbxproj` |
-| Xcode                 | 16+                         | GoogleSignIn-iOS 10.x's `Package.swift` is `swift-tools-version: 6.0` (Flutter 3.50.0's `xcodeRequiredVersion` is 15) |
+| Xcode                 | 16+                         | GoogleSignIn-iOS 10.x's `Package.swift` is `swift-tools-version: 6.0` (Flutter 3.50.3's `xcodeRequiredVersion` is 15) |
 | Plugin dependencies   | Swift Package Manager       | `FlutterGeneratedPluginSwiftPackage`, generated under `ios/Flutter/ephemeral/` |
 | CocoaPods             | Not used                    | No `ios/Podfile`                                              |
 
