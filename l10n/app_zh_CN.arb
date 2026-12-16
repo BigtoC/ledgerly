@@ -447,6 +447,7 @@
   "@backupRestoreOfferBody": {"placeholders": {"date": {"type": "String"}, "platform": {"type": "String"}, "version": {"type": "String"}}},
   "backupRestoring": "正在恢复…",
   "backupBusy": "正在备份，完成后请再试一次。",
+  "backupRestoreFailedSnackbar": "恢复失败，已保留之前的数据。",
   "backupDeleteConfirmTitle": "要删除此备份吗？",
   "backupDeleteConfirmBody": "{date} 的备份将从你的 Google 云端硬盘中删除，此操作无法撤销。",
   "@backupDeleteConfirmBody": {"placeholders": {"date": {"type": "String"}}},

@@ -1321,6 +1321,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupBusy => 'A backup is running. Try again when it finishes.';
 
   @override
+  String get backupRestoreFailedSnackbar =>
+      'Restore failed. Your previous data was kept.';
+
+  @override
   String get backupDeleteConfirmTitle => 'Delete this backup?';
 
   @override

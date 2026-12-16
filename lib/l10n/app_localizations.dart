@@ -2362,6 +2362,12 @@ abstract class AppLocalizations {
   /// **'A backup is running. Try again when it finishes.'**
   String get backupBusy;
 
+  /// Snackbar on the first screen after a restore failed at startup and Ledgerly put the previous database back.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed. Your previous data was kept.'**
+  String get backupRestoreFailedSnackbar;
+
   /// Title of the dialog that confirms deleting a backup from Google Drive.
   ///
   /// In en, this message translates to:
