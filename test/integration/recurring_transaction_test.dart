@@ -449,6 +449,7 @@ void main() {
       Widget? launched;
       await tester.runAsync(() async {
         await bootstrapFor(
+          files: noRestoreFiles,
           openDatabase: () async => db,
           localeService: const FixedLocaleService('en_US'),
           runAppFn: (widget) => launched = widget,
