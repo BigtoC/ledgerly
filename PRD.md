@@ -1552,16 +1552,16 @@ Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14
 |--------------------------|-------------|----------------------------------------------------------------------------|
 | `flutter_riverpod`       | `^3.5.0`    | State management                                                           |
 | `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                              |
-| `drift`                  | `^2.35.3`   | Database ORM                                                               |
+| `drift`                  | `^2.36.0`   | Database ORM                                                               |
 | `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                                 |
 | `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory; Google Drive backup  |
-| `go_router`              | `^18.1.4`   | Navigation/routing (`StatefulShellRoute`)                                  |
+| `go_router`              | `^18.2.1`   | Navigation/routing (`StatefulShellRoute`)                                  |
 | `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                           |
 | `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                             |
-| `material_ui`            | `^1.11.0`   | Material widgets (replaces the deprecated `package:flutter/material.dart`) |
-| `cupertino_ui`           | `^1.1.6`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)      |
+| `material_ui`            | `^1.14.0`   | Material widgets (replaces the deprecated `package:flutter/material.dart`) |
+| `cupertino_ui`           | `^1.1.8`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)      |
 | `flutter_localizations`  | sdk         | i18n framework (gen-l10n output; `material_ui`'s delegates build on it)    |
-| `intl`                   | `^0.20.2`   | Localization utilities + `NumberFormat`                                    |
+| `intl`                   | `^0.20.3`   | Localization utilities + `NumberFormat`                                    |
 | `flutter_slidable`       | `^5.2.0`    | Swipe actions on list items                                                |
 | `package_info_plus`      | `^10.2.2`   | App version info (About screen, app-update check)                          |
 | `webview_flutter`        | `^4.14.1`   | In-app browser (About screen links)                                        |
@@ -1573,11 +1573,11 @@ Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14
 | Package         | Version   | Purpose                                                                                              |
 |-----------------|-----------|------------------------------------------------------------------------------------------------------|
 | `dio`           | `^5.11.1` | HTTP client (exchange-rate fetching, app-update release check and APK download, Google Drive backup) |
-| `fl_chart`      | `^1.3.0`  | Pie + daily bar charts (Analysis tab)                                                                |
+| `fl_chart`      | `^1.3.2`  | Pie + daily bar charts (Analysis tab)                                                                |
 | `crypto`        | `^3.0.8`  | SHA-256 check of downloaded app-update APKs                                                          |
 | `file_selector` | `^1.1.0`  | System file picker (Fortune City CSV import)                                                         |
-| `file_picker`   | `^13.3.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods                          |
-| `csv`           | `^8.0.0`  | RFC 4180 decoding and encoding (CSV import and export)                                               |
+| `file_picker`   | `^13.6.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods                          |
+| `csv`           | `^8.1.0`  | RFC 4180 decoding and encoding (CSV import and export)                                               |
 
 ### Phase 3 Additions (shipped)
 
@@ -1596,8 +1596,8 @@ Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14
 
 | Package                 | Version   | Purpose                                                                                                                                                               |
 |-------------------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `build_runner`          | `^2.17.1` | Code generation runner                                                                                                                                                |
-| `drift_dev`             | `^2.35.2` | Drift code generation + schema dump                                                                                                                                   |
+| `build_runner`          | `^2.17.2` | Code generation runner                                                                                                                                                |
+| `drift_dev`             | `^2.36.0` | Drift code generation + schema dump                                                                                                                                   |
 | `freezed`               | `^4.0.3`  | Freezed code generation                                                                                                                                               |
 | `json_serializable`     | `^6.15.2` | JSON code generation — not used yet; see note                                                                                                                         |
 | `riverpod_generator`    | `^4.0.10` | Riverpod code generation                                                                                                                                              |
