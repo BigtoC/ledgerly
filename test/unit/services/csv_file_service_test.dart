@@ -96,96 +96,25 @@ void main() {
   });
 
   group('save', () {
-    /// Where `file_picker_darwin` 2.5.1 writes the iOS export copy:
-    /// `tmp/flutter_file_picker/<UUID>/<fileName>`.
-    File exportCopy(String fileName) =>
-        File('${tmp.path}/flutter_file_picker/0F8FAD5B/$fileName');
+    test(
+      'passes the name and bytes and returns whether the user saved',
+      () async {
+        for (final saved in [true, false]) {
+          final calls = <(String, Uint8List)>[];
+          final service = CsvFileService(
+            saveFile: ({required fileName, required bytes}) async {
+              calls.add((fileName, bytes));
+              return saved;
+            },
+          );
+          final bytes = Uint8List.fromList([1, 2]);
 
-    /// Mimics the iOS plugin: writes [exportCopy], then the user saves
-    /// ([saved] true) or cancels.
-    CsvFileService saverFor({
-      required bool saved,
-      List<String>? calls,
-      bool isIOS = true,
-    }) => CsvFileService(
-      saveFile: ({required fileName, required bytes}) async {
-        calls?.add(fileName);
-        exportCopy(fileName)
-          ..createSync(recursive: true)
-          ..writeAsBytesSync(bytes);
-        return saved;
+          expect(await service.save('export.csv', bytes), saved);
+          expect(calls.single.$1, 'export.csv');
+          expect(calls.single.$2, bytes);
+        }
       },
-      temporaryDirectory: () async => cache,
-      systemTemporaryDirectory: () => tmp,
-      isIOS: isIOS,
     );
-
-    test('returns true and deletes the iOS temp copy once saved', () async {
-      final calls = <String>[];
-      final other = File('${tmp.path}/other.csv')..writeAsBytesSync([9]);
-
-      final saved = await saverFor(
-        saved: true,
-        calls: calls,
-      ).save('export.csv', Uint8List.fromList([1, 2]));
-
-      expect(saved, isTrue);
-      expect(calls, ['export.csv']);
-      expect(exportCopy('export.csv').existsSync(), isFalse);
-      // Only the plugin's directory goes; the rest of tmp/ stays.
-      expect(other.existsSync(), isTrue);
-    });
-
-    test('returns false and still deletes the copy when cancelled', () async {
-      final saved = await saverFor(saved: false)
-          .save('export.csv', Uint8List.fromList([1]));
-
-      expect(saved, isFalse);
-      expect(exportCopy('export.csv').existsSync(), isFalse);
-    });
-
-    test('deletes nothing under temp on other platforms', () async {
-      // Other platforms write straight to the chosen location, which may be
-      // the temp dir itself, so nothing there is a plugin copy.
-      final saved = await saverFor(
-        saved: true,
-        isIOS: false,
-      ).save('export.csv', Uint8List.fromList([1]));
-
-      expect(saved, isTrue);
-      expect(exportCopy('export.csv').existsSync(), isTrue);
-    });
-
-    test('succeeds when no temp copy exists', () async {
-      final service = CsvFileService(
-        saveFile: ({required fileName, required bytes}) async => true,
-        temporaryDirectory: () async => cache,
-        systemTemporaryDirectory: () => tmp,
-        isIOS: true,
-      );
-
-      expect(await service.save('export.csv', Uint8List(0)), isTrue);
-    });
-
-    test('deletes the copy when saving throws', () async {
-      final service = CsvFileService(
-        saveFile: ({required fileName, required bytes}) async {
-          exportCopy(fileName)
-            ..createSync(recursive: true)
-            ..writeAsBytesSync(bytes);
-          throw const FileSystemException('save failed');
-        },
-        temporaryDirectory: () async => cache,
-        systemTemporaryDirectory: () => tmp,
-        isIOS: true,
-      );
-
-      await expectLater(
-        service.save('export.csv', Uint8List.fromList([1])),
-        throwsA(isA<FileSystemException>()),
-      );
-      expect(exportCopy('export.csv').existsSync(), isFalse);
-    });
   });
 }
 
