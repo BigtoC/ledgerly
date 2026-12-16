@@ -447,7 +447,7 @@ l10n/
 `app/bootstrap.dart` defines the ordered async init before `runApp`:
 
 1. `WidgetsFlutterBinding.ensureInitialized()`
-2. Open `AppDatabase` (async) — first, if a cloud backup restore staged `ledgerly.sqlite.restore`, it replaces the database file (see [Cloud Backup → Restore](#restore)); then runs migrations if `schemaVersion` changed
+2. Open `AppDatabase` (async) — first, if a cloud backup restore staged `ledgerly.sqlite.restore`, it swaps it in as the database file and keeps the old one as `ledgerly.sqlite.old` (see [Cloud Backup → Restore](#restore)); then runs migrations if `schemaVersion` changed. If this or a later step before `runApp` fails while `ledgerly.sqlite.old` exists, bootstrap puts the old file back and starts again on it
 3. Initialize `LocaleService`, resolve device locale for default-currency fallback
 4. Initialize locale data for the active locale and the three MVP locales (`en_US`, `zh_TW`, `zh_CN`) so `intl` date formatting is ready before first render
 5. Read `user_preferences` table
@@ -1018,11 +1018,20 @@ Settings → Backup → Restore on a listed backup
     newerSchema
   → rename it to ledgerly.sqlite.restore
   → close AppDatabase → run bootstrap() again with a new ProviderScope
-  → bootstrap, before opening the database: delete any leftover ledgerly.sqlite-journal,
-    rename ledgerly.sqlite.restore over ledgerly.sqlite, then open
+  → bootstrap, before opening the database: rename ledgerly.sqlite-journal (if any) to
+    ledgerly.sqlite.old-journal, ledgerly.sqlite to ledgerly.sqlite.old, and
+    ledgerly.sqlite.restore to ledgerly.sqlite, then open
+  → every step up to runApp passes: delete ledgerly.sqlite.old-journal, then
+    ledgerly.sqlite.old, then launch
+  → a step fails: close the database, delete the restored file and its journal, rename
+    the .old files back, and start again; the first screen shows "Restore failed. Your
+    previous data was kept." If the old database fails too, the error is rethrown
 ```
 
 - If the process dies after staging, the next cold start finishes the restore.
+- `ledgerly.sqlite.old` means the restored file has not yet passed a start, so bootstrap never needs an in-memory flag. Each file state an interrupted swap or rollback leaves is finished on the next start: `.restore` with or without `.old` finishes the swap, `.old` with no `ledgerly.sqlite` finishes the rollback, and `.old` beside `ledgerly.sqlite` is a restore still to confirm or roll back. A `-journal` always moves with its own database, so a hot journal is never rolled into the wrong file.
+- The preferences check before staging is an earlier, clearer error on the Backup screen. It is no longer the only protection, so a startup read missing from it ends in the rollback, not a blank app.
+- If the process dies during a rollback after the restored file is deleted, the next cold start finishes the rollback without the message; before that delete, the next start runs the restored file again. On the in-process restart path, if the old database fails too, the app stays on the blank interim frame, as before.
 - The restored file has `first_run_completed = true`, so the first-run seed is skipped. Theme, locale, splash settings and the default currency come from the backup.
 - Newer backups are rejected because Drift calls `onUpgrade` on a downgrade too. Ledgerly's steps are all `if (from < N)`, so none would run and the file would be stamped with the older version. The list shows them as not restorable (from `appProperties`), and the repository checks the file's own `user_version` before staging. Older backups migrate forward through the normal migration path.
 - `bootstrapFor`'s in-process restart (`appRestartProvider`) closes `AppDatabase` and launches a new `ProviderScope` with fresh values for every one-shot `bootstrap()` override (theme, locale, default currency and the splash gate). [`docs/architecture/bootstrap.md`](docs/architecture/bootstrap.md) explains the interim frame it needs.
@@ -1093,7 +1102,8 @@ Run each check before the code that depends on it:
 
 - Repository round trip: back up, change data, restore; every table matches the backup, except that `backup_account_email` keeps this device's value, `device_id` keeps it when the backup came from this device and is a new one otherwise, `backup_frequency` keeps this device's value when it has one, and `last_backup_at` is the restore time.
 - A backup whose `user_version` is above `schemaVersion` is rejected.
-- A staged `ledgerly.sqlite.restore` is applied at the next open, and a leftover `-journal` is deleted.
+- A staged `ledgerly.sqlite.restore` is applied at the next open; the old file and its `-journal` move to `.old` and `.old-journal`, and are deleted once startup passes.
+- A startup failure after the swap puts the old file back, relaunches with the "Restore failed" message and leaves no `.old`; a failure with no swap, or of the old database after a rollback, rethrows. Every interrupted swap and rollback state recovers on the next start.
 - The new backup is uploaded and checked before the device's previous one is deleted, and another device's backup is never deleted.
 - `GoogleDriveService` list, upload, download and delete against a mocked `Dio`.
 - Due-check logic with a fake clock; a launch with a backup due runs exactly one backup, and the `last_backup_at` write does not start another.

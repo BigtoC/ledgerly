@@ -184,9 +184,9 @@ class BackupRepository(
         return version;
       });
       // Opened now, while the old database is still open, so a failure
-      // shows on the Backup screen rather than as a blank app after it:
-      // opening migrates an older file, and the preferences bootstrap
-      // reads before its first frame must decode.
+      // shows on the Backup screen rather than as a rollback at the next
+      // start: opening migrates an older file, and the preferences
+      // bootstrap reads before its first frame must decode.
       final staged = AppDatabase(NativeDatabase.createInBackground(part));
       try {
         if (version < _db.schemaVersion) {
