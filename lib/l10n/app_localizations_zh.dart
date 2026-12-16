@@ -1321,6 +1321,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupBusy => 'A backup is running. Try again when it finishes.';
 
   @override
+  String get backupRestoreFailedSnackbar =>
+      'Restore failed. Your previous data was kept.';
+
+  @override
   String get backupDeleteConfirmTitle => 'Delete this backup?';
 
   @override
@@ -2855,6 +2859,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get backupBusy => '正在备份，完成后请再试一次。';
 
   @override
+  String get backupRestoreFailedSnackbar => '恢复失败，已保留之前的数据。';
+
+  @override
   String get backupDeleteConfirmTitle => '要删除此备份吗？';
 
   @override
@@ -4381,6 +4388,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get backupBusy => '正在備份，完成後請再試一次。';
+
+  @override
+  String get backupRestoreFailedSnackbar => '還原失敗，已保留先前的資料。';
 
   @override
   String get backupDeleteConfirmTitle => '要刪除此備份嗎？';

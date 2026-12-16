@@ -548,6 +548,7 @@ const Set<String> _expectedEnKeys = <String>{
   'backupRestoreOfferBody',
   'backupRestoring',
   'backupBusy',
+  'backupRestoreFailedSnackbar',
   'backupDeleteConfirmTitle',
   'backupDeleteConfirmBody',
   'backupFailedNoNetwork',

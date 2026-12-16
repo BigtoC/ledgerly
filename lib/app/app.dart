@@ -21,14 +21,20 @@ import 'router.dart';
   exchangeRateRepository,
   BackupController,
 ])
-class const App({super.key, final VoidCallback? onFirstFrame})
-    extends ConsumerStatefulWidget {
+class const App({
+  super.key,
+  final VoidCallback? onFirstFrame,
+
+  /// Bootstrap rolled a failed restore back, so the first frame says so.
+  final bool restoreFailed = false,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<App> createState() => _AppState();
 }
 
 class _AppState extends ConsumerState<App> {
   late final AppLifecycleListener _lifecycle;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
@@ -50,6 +56,12 @@ class _AppState extends ConsumerState<App> {
   void _runFirstFrameCallback() {
     if (!mounted) return;
     widget.onFirstFrame?.call();
+    if (widget.restoreFailed) {
+      final l10n = AppLocalizations.of(_messenger.currentContext!);
+      _messenger.currentState!.showSnackBar(
+        SnackBar(content: Text(l10n.backupRestoreFailedSnackbar)),
+      );
+    }
     // Update check: after the first frame and the startup FX refresh, once
     // per launch.
     unawaited(
@@ -92,6 +104,7 @@ class _AppState extends ConsumerState<App> {
         device ?? const Locale('en', 'US'),
       ),
       routerConfig: router,
+      scaffoldMessengerKey: _messenger,
     );
   }
 }

@@ -1277,6 +1277,8 @@
   "@backupRestoring": {"description": "Backup screen message while a restore downloads and checks the backup."},
   "backupBusy": "A backup is running. Try again when it finishes.",
   "@backupBusy": {"description": "Snackbar after a Restore, Delete or Disconnect confirm, when an automatic backup started while the dialog was open; nothing was done."},
+  "backupRestoreFailedSnackbar": "Restore failed. Your previous data was kept.",
+  "@backupRestoreFailedSnackbar": {"description": "Snackbar on the first screen after a restore failed at startup and Ledgerly put the previous database back."},
   "backupDeleteConfirmTitle": "Delete this backup?",
   "@backupDeleteConfirmTitle": {"description": "Title of the dialog that confirms deleting a backup from Google Drive."},
   "backupDeleteConfirmBody": "The backup from {date} will be deleted from your Google Drive. This cannot be undone.",

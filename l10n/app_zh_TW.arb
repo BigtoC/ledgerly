@@ -447,6 +447,7 @@
   "@backupRestoreOfferBody": {"placeholders": {"date": {"type": "String"}, "platform": {"type": "String"}, "version": {"type": "String"}}},
   "backupRestoring": "正在還原…",
   "backupBusy": "正在備份，完成後請再試一次。",
+  "backupRestoreFailedSnackbar": "還原失敗，已保留先前的資料。",
   "backupDeleteConfirmTitle": "要刪除此備份嗎？",
   "backupDeleteConfirmBody": "{date} 的備份將從你的 Google 雲端硬碟中刪除，此操作無法復原。",
   "@backupDeleteConfirmBody": {"placeholders": {"date": {"type": "String"}}},
