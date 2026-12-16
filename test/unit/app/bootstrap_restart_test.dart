@@ -94,12 +94,12 @@ void main() {
     return container;
   }
 
-  testWidgets('opens a file staged before launch and deletes the journal', (
-    tester,
-  ) async {
+  testWidgets('opens a file staged before launch, with the old journal set '
+      'aside', (tester) async {
     await tester.runAsync(stage);
+    file('ledgerly.sqlite').writeAsBytesSync([1]);
     // A first byte of 0 marks the journal as not hot, so SQLite's reads
-    // leave it in place; only the restore can delete it.
+    // leave it in place; only the restore can move it.
     file('ledgerly.sqlite-journal').writeAsBytesSync([0]);
 
     await tester.runAsync(bootstrap);

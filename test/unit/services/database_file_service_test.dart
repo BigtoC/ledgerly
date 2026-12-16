@@ -39,17 +39,20 @@ void main() {
       expect(file('ledgerly.sqlite-journal').readAsBytesSync(), [3]);
     });
 
-    test('moves a staged file over the database', () async {
+    test('moves a staged file over the database and keeps the old one as '
+        '.old', () async {
       file('ledgerly.sqlite').writeAsBytesSync([1]);
       file('ledgerly.sqlite.restore').writeAsBytesSync([2, 2]);
 
       await service.applyStagedRestore();
 
       expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
+      expect(file('ledgerly.sqlite.old').readAsBytesSync(), [1]);
       expect(file('ledgerly.sqlite.restore').existsSync(), isFalse);
+      expect(file('ledgerly.sqlite.old-journal').existsSync(), isFalse);
     });
 
-    test('with a staged file, deletes the old journal', () async {
+    test('keeps the old journal paired with the old file', () async {
       file('ledgerly.sqlite').writeAsBytesSync([1]);
       file('ledgerly.sqlite-journal').writeAsBytesSync([3]);
       file('ledgerly.sqlite.restore').writeAsBytesSync([2, 2]);
@@ -57,24 +60,165 @@ void main() {
       await service.applyStagedRestore();
 
       expect(file('ledgerly.sqlite-journal').existsSync(), isFalse);
+      expect(file('ledgerly.sqlite.old-journal').readAsBytesSync(), [3]);
+      expect(file('ledgerly.sqlite.old').readAsBytesSync(), [1]);
       expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
-      expect(file('ledgerly.sqlite.restore').existsSync(), isFalse);
     });
 
-    test('deletes the journal before it renames the staged file', () async {
-      // A directory at the database path makes the rename fail, standing in
-      // for a process that dies between the two steps.
-      Directory('${documents.path}/ledgerly.sqlite').createSync();
+    test('moves the journal before the database, so a swap stopped between '
+        'them leaves no old journal beside the restored file', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([1]);
       file('ledgerly.sqlite-journal').writeAsBytesSync([3]);
       file('ledgerly.sqlite.restore').writeAsBytesSync([2, 2]);
+      // A non-empty directory at the journal's target makes that rename
+      // fail, standing in for a process that dies at that point.
+      final blocker = Directory('${documents.path}/ledgerly.sqlite.old-journal')
+        ..createSync();
+      file('ledgerly.sqlite.old-journal/x').writeAsBytesSync([0]);
 
       await expectLater(
         service.applyStagedRestore(),
         throwsA(isA<FileSystemException>()),
       );
+      blocker.deleteSync(recursive: true);
+      await service.applyStagedRestore();
 
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
       expect(file('ledgerly.sqlite-journal').existsSync(), isFalse);
-      expect(file('ledgerly.sqlite.restore').existsSync(), isTrue);
+      expect(file('ledgerly.sqlite.old-journal').readAsBytesSync(), [3]);
+      expect(file('ledgerly.sqlite.old').readAsBytesSync(), [1]);
+    });
+
+    test('finishes a swap stopped after the journal moved', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([1]);
+      file('ledgerly.sqlite.old-journal').writeAsBytesSync([3]);
+      file('ledgerly.sqlite.restore').writeAsBytesSync([2, 2]);
+
+      await service.applyStagedRestore();
+
+      expect(file('ledgerly.sqlite.old-journal').readAsBytesSync(), [3]);
+      expect(file('ledgerly.sqlite.old').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
+    });
+
+    test('finishes a swap stopped after the old file moved (.restore and '
+        '.old, no database)', () async {
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+      file('ledgerly.sqlite.old-journal').writeAsBytesSync([3]);
+      file('ledgerly.sqlite.restore').writeAsBytesSync([2, 2]);
+
+      await service.applyStagedRestore();
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
+      expect(file('ledgerly.sqlite.old').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite.old-journal').readAsBytesSync(), [3]);
+      expect(file('ledgerly.sqlite.restore').existsSync(), isFalse);
+    });
+
+    test('finishes a rollback stopped after the restored file was deleted '
+        '(.old, no database)', () async {
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+      file('ledgerly.sqlite.old-journal').writeAsBytesSync([3]);
+
+      await service.applyStagedRestore();
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite-journal').readAsBytesSync(), [3]);
+      expect(file('ledgerly.sqlite.old').existsSync(), isFalse);
+      expect(file('ledgerly.sqlite.old-journal').existsSync(), isFalse);
+    });
+
+    test('finishes a rollback stopped after the journal moved back, keeping '
+        'that journal', () async {
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+      file('ledgerly.sqlite-journal').writeAsBytesSync([3]);
+
+      await service.applyStagedRestore();
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite-journal').readAsBytesSync(), [3]);
+      expect(file('ledgerly.sqlite.old').existsSync(), isFalse);
+    });
+
+    test('leaves a leftover .old beside the database for start() to '
+        'confirm', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([2, 2]);
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+
+      await service.applyStagedRestore();
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
+      expect(file('ledgerly.sqlite.old').readAsBytesSync(), [1]);
+    });
+  });
+
+  group('rollBackRestore', () {
+    test('without .old, reports false and touches nothing', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([2, 2]);
+      file('ledgerly.sqlite-journal').writeAsBytesSync([4]);
+
+      expect(await service.rollBackRestore(), isFalse);
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
+      expect(file('ledgerly.sqlite-journal').readAsBytesSync(), [4]);
+    });
+
+    test('puts the old file and its journal back over the restored file '
+        'and its journal', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([2, 2]);
+      file('ledgerly.sqlite-journal').writeAsBytesSync([4]);
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+      file('ledgerly.sqlite.old-journal').writeAsBytesSync([3]);
+
+      expect(await service.rollBackRestore(), isTrue);
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite-journal').readAsBytesSync(), [3]);
+      expect(file('ledgerly.sqlite.old').existsSync(), isFalse);
+      expect(file('ledgerly.sqlite.old-journal').existsSync(), isFalse);
+    });
+
+    test('without journals, puts the old file back', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([2, 2]);
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+
+      expect(await service.rollBackRestore(), isTrue);
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite-journal').existsSync(), isFalse);
+      expect(file('ledgerly.sqlite.old').existsSync(), isFalse);
+    });
+
+    test('after a swap that failed to rename .restore, deletes it', () async {
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+      file('ledgerly.sqlite.restore').writeAsBytesSync([2, 2]);
+
+      expect(await service.rollBackRestore(), isTrue);
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite.restore').existsSync(), isFalse);
+    });
+  });
+
+  group('deleteOldDatabase', () {
+    test('deletes .old and its journal', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([2, 2]);
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+      file('ledgerly.sqlite.old-journal').writeAsBytesSync([3]);
+
+      await service.deleteOldDatabase();
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
+      expect(file('ledgerly.sqlite.old').existsSync(), isFalse);
+      expect(file('ledgerly.sqlite.old-journal').existsSync(), isFalse);
+    });
+
+    test('without .old, does nothing', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([2, 2]);
+
+      await service.deleteOldDatabase();
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [2, 2]);
     });
   });
 
