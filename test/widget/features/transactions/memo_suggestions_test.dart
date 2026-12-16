@@ -6,7 +6,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/domain/models/account.dart';
 import 'package:ledgerly/domain/models/currency.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
@@ -69,7 +68,7 @@ Widget _mount(List<String> memos, {List<String> allMemos = const []}) {
           .overrideWith((ref) => Stream.value(suggest(allMemos))),
     ],
     child: const MaterialApp(
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: _Host()),
     ),

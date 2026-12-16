@@ -19,7 +19,6 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:ledgerly/app/providers/exchange_rates_provider.dart';
 import 'package:ledgerly/domain/models/currency.dart';
 import 'package:ledgerly/ui/features/home/views/summary_strip.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 const _usd = Currency(code: 'USD', decimals: 2, symbol: r'$');
@@ -33,7 +32,7 @@ Widget _wrap(Widget child, {Map<String, int>? rates}) => ProviderScope(
     ),
   ],
   child: MaterialApp(
-    localizationsDelegates: appLocalizationsDelegates,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     // Home renders the strip inside a scroll view; several currency
     // cards are taller than the test surface.
@@ -185,7 +184,7 @@ void main() {
     ],
     child: MaterialApp(
       theme: theme,
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const Scaffold(
         body: SummaryStrip(

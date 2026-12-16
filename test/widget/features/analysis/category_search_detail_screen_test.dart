@@ -29,7 +29,6 @@ import 'package:ledgerly/ui/features/analysis/search/view_models/category_search
 import 'package:ledgerly/ui/features/analysis/search/views/category_search_detail_screen.dart';
 import 'package:ledgerly/ui/features/analysis/search/views/category_search_tile.dart';
 import 'package:ledgerly/ui/features/analysis/search/views/transaction_search_row.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/core/theme/analysis_colors.dart';
 import 'package:ledgerly/ui/core/theme/app_theme.dart';
@@ -149,7 +148,7 @@ void main() {
         ],
         child: MaterialApp.router(
           theme: lightTheme,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),
@@ -190,7 +189,7 @@ void main() {
           child: MaterialApp(
             theme: lightTheme,
             locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const CategorySearchDetailScreen(
               categoryId: 1,
@@ -269,7 +268,7 @@ void main() {
           child: MaterialApp(
             theme: lightTheme,
             locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const CategorySearchDetailScreen(
               categoryId: 1,
@@ -330,7 +329,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: lightTheme,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const CategorySearchDetailScreen(
             categoryId: 1,
@@ -387,7 +386,7 @@ void main() {
           child: MaterialApp(
             theme: lightTheme,
             locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const CategorySearchDetailScreen(
               categoryId: 1,
@@ -464,7 +463,7 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: lightTheme,
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
           ),
@@ -534,7 +533,7 @@ void main() {
           child: MaterialApp(
             theme: lightTheme,
             locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const CategorySearchDetailScreen(
               categoryId: 1,
@@ -587,7 +586,7 @@ void main() {
           child: MaterialApp(
             theme: lightTheme,
             locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const CategorySearchDetailScreen(
               categoryId: 1,
@@ -661,7 +660,7 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: lightTheme,
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
           ),
@@ -738,7 +737,7 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: lightTheme,
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
           ),
@@ -818,7 +817,7 @@ void main() {
           ],
           child: MaterialApp(
             theme: lightTheme,
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const CategorySearchDetailScreen(
               categoryId: 1,

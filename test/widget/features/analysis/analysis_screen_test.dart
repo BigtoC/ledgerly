@@ -36,7 +36,6 @@ import 'package:ledgerly/ui/features/analysis/charts/view_models/slice_drilldown
 import 'package:ledgerly/ui/features/analysis/search/view_models/analysis_controller.dart';
 import 'package:ledgerly/ui/features/analysis/search/view_models/analysis_providers.dart';
 import 'package:ledgerly/ui/features/analysis/search/views/category_search_tile.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/core/theme/app_theme.dart';
 
@@ -105,7 +104,7 @@ Widget _harness({
     ],
     child: MaterialApp(
       theme: theme ?? lightTheme,
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: textScaleBuilder(textScale),
       home: const AnalysisScreen(),
@@ -203,7 +202,7 @@ Widget _routerHarness({
     ],
     child: MaterialApp.router(
       theme: lightTheme,
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _detailRouter(initialLocation),
     ),

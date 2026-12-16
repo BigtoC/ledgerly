@@ -18,7 +18,6 @@ import 'package:ledgerly/app/providers/default_currency_provider.dart';
 import 'package:ledgerly/app/providers/service_providers.dart';
 import 'package:ledgerly/data/database/app_database.dart';
 import 'package:ledgerly/data/services/exchange_rate_service.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/core/theme/app_theme.dart';
 import 'package:ledgerly/ui/features/analysis/charts/view_models/account_filter_providers.dart';
@@ -153,7 +152,7 @@ void main() {
             container: container,
             child: MaterialApp(
               theme: theme,
-              localizationsDelegates: appLocalizationsDelegates,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: textScaleBuilder(2),
               home: const AnalysisScreen(),

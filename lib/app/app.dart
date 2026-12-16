@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 
-import '../core/l10n/app_localizations_delegates.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/core/theme/app_theme.dart';
 import '../ui/features/settings/backup/view_models/backup_controller.dart';
@@ -96,7 +95,7 @@ class _AppState extends ConsumerState<App> {
       darkTheme: darkTheme,
       themeMode: themeMode,
       locale: preferredLocale,
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: (device, supported) => resolveChineseLocale(
         preferredLocale,

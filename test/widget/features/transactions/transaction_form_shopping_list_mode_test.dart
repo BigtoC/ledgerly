@@ -46,7 +46,6 @@ import 'package:ledgerly/ui/features/transactions/view_models/transaction_form_c
 import 'package:ledgerly/ui/features/transactions/views/transaction_form_screen.dart';
 import 'package:ledgerly/ui/features/transactions/view_models/transaction_form_state.dart';
 import 'package:ledgerly/ui/features/transactions/views/account_selector_tile.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/l10n/app_localizations_en.dart';
 
@@ -231,7 +230,7 @@ void main() {
       ],
       child: MaterialApp.router(
         routerConfig: router,
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     );

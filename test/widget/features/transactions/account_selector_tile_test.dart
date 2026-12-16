@@ -4,7 +4,6 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/domain/models/account.dart';
 import 'package:ledgerly/domain/models/currency.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
@@ -23,7 +22,7 @@ const _invest = Account(
 // on Android is InkSparkle, a shader.
 Widget _host(Account? account) => MaterialApp(
   theme: ThemeData(splashFactory: InkRipple.splashFactory),
-  localizationsDelegates: appLocalizationsDelegates,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(
     body: AccountSelectorTile(account: account, onTap: () {}),

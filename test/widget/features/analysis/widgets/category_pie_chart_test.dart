@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ledgerly/core/utils/color_palette.dart';
 import 'package:ledgerly/domain/models/category.dart';
 import 'package:ledgerly/domain/models/currency.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/core/theme/analysis_colors.dart';
 import 'package:ledgerly/ui/core/theme/app_theme.dart';
@@ -46,7 +45,7 @@ const _ringOffset = 87.0;
 
 Widget _wrap(Widget child, {double textScale = 1}) => MaterialApp(
   theme: lightTheme,
-  localizationsDelegates: appLocalizationsDelegates,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   builder: textScaleBuilder(textScale),
   home: Scaffold(body: Center(child: child)),

@@ -20,7 +20,6 @@ import 'package:ledgerly/ui/features/settings/csv_import/view_models/csv_import_
 import 'package:ledgerly/ui/features/settings/csv_import/view_models/csv_import_matcher.dart';
 import 'package:ledgerly/ui/features/settings/csv_import/views/csv_import_screen.dart';
 import 'package:ledgerly/ui/features/settings/csv_import/view_models/csv_import_state.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 import '../../../support/text_scale.dart';
@@ -204,7 +203,7 @@ Future<List<Object>> _pump(
       key: UniqueKey(),
       container: container,
       child: MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: textScaleBuilder(textScale),
         // A root page under the screen, so pop behaviour is observable.
@@ -305,7 +304,7 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: const MaterialApp(
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: CsvImportScreen(),
           ),

@@ -36,7 +36,6 @@ import 'package:ledgerly/ui/features/shopping_list/view_models/shopping_list_pro
 import 'package:ledgerly/ui/features/shopping_list/views/shopping_list_screen.dart';
 import 'package:ledgerly/ui/features/shopping_list/view_models/shopping_list_state.dart';
 import 'package:ledgerly/ui/features/transactions/view_models/transaction_form_state.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 class _MockShoppingListRepository extends Mock
@@ -115,7 +114,7 @@ Widget _wrap({required ProviderContainer container}) {
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _StubRouter.build(const ShoppingListScreen()),
     ),
@@ -400,7 +399,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp.router(
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),

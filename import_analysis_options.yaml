@@ -168,8 +168,8 @@ rules:
       - "^package:ledgerly/app/"
     ignore_import_reg_exps: []
 
-  # core/ is importable from anywhere: pure, non-widget utilities and
-  # generated l10n. It may import Flutter / SDK packages and the plain
+  # core/ is importable from anywhere: pure, non-widget utilities. It may
+  # import Flutter / SDK packages and the plain
   # domain models in domain/models/ (e.g. `Currency.decimals` for money
   # formatting), but must not reach into data/, use cases, ui/ or app/.
   # That includes the theme: data and domain import core freely, so core

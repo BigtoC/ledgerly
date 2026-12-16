@@ -143,8 +143,6 @@ lib/
       app_restart_provider.dart     # in-process restart that finishes a restore
   core/
     constants.dart
-    l10n/
-      app_localizations_delegates.dart  # MaterialApp localizationsDelegates (material_ui)
     utils/
       money_formatter.dart
       icon_registry.dart
@@ -1560,7 +1558,7 @@ Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14
 | `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                             |
 | `material_ui`            | `^1.14.0`   | Material widgets (replaces the deprecated `package:flutter/material.dart`) |
 | `cupertino_ui`           | `^1.1.8`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)      |
-| `flutter_localizations`  | sdk         | i18n framework (gen-l10n output; `material_ui`'s delegates build on it)    |
+| `flutter_localizations`  | sdk         | i18n framework (`material_ui`'s `GlobalMaterialLocalizations` builds on it) |
 | `intl`                   | `^0.20.3`   | Localization utilities + `NumberFormat`                                    |
 | `flutter_slidable`       | `^5.2.0`    | Swipe actions on list items                                                |
 | `package_info_plus`      | `^10.2.2`   | App version info (About screen, app-update check)                          |

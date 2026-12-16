@@ -17,7 +17,6 @@ import 'package:ledgerly/domain/models/currency.dart';
 import 'package:ledgerly/domain/models/currency_slice.dart';
 import 'package:ledgerly/domain/models/time_bucket_slice.dart';
 import 'package:ledgerly/domain/models/transaction.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/core/theme/analysis_colors.dart';
 import 'package:ledgerly/ui/core/theme/app_theme.dart';
@@ -292,7 +291,7 @@ Future<ProviderContainer> _pumpScreen(WidgetTester tester) async {
       container: container,
       child: MaterialApp(
         theme: lightTheme,
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const AnalysisScreen(),
       ),

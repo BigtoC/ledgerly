@@ -26,7 +26,6 @@ import 'package:ledgerly/ui/features/recurring/view_models/recurring_rule_form_c
 import 'package:ledgerly/ui/features/recurring/views/recurring_rule_form_screen.dart';
 import 'package:ledgerly/ui/features/transactions/views/calculator_keypad.dart';
 import 'package:ledgerly/ui/features/recurring/view_models/recurring_rule_form_state.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 class _MockAccountRepository extends Mock implements AccountRepository {}
@@ -71,7 +70,7 @@ Widget _wrap(ProviderContainer container) {
   return UncontrolledProviderScope(
     container: container,
     child: const MaterialApp(
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: RecurringRuleFormScreen(),
     ),
@@ -85,7 +84,7 @@ Widget _wrapRouted(ProviderContainer container, {int? ruleId}) {
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: GoRouter(
         initialLocation: '/form',
@@ -196,7 +195,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: const MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: RecurringRuleFormScreen(ruleId: 1),
         ),
@@ -290,7 +289,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: const MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: RecurringRuleFormScreen(ruleId: 1),
         ),

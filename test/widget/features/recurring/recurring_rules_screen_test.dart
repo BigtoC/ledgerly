@@ -25,7 +25,6 @@ import 'package:ledgerly/data/repositories/recurring_rules_repository.dart';
 import 'package:ledgerly/ui/features/recurring/view_models/recurring_rules_controller.dart';
 import 'package:ledgerly/ui/features/recurring/views/recurring_rules_screen.dart';
 import 'package:ledgerly/ui/features/recurring/view_models/recurring_rules_state.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 import '../../../support/text_scale.dart';
@@ -110,7 +109,7 @@ Widget _wrap(ProviderContainer container, {double textScale = 1}) {
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: textScaleBuilder(textScale),
       routerConfig: _StubRouter.build(const RecurringRulesScreen()),

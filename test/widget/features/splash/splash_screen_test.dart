@@ -23,7 +23,6 @@ import 'package:ledgerly/ui/features/splash/view_models/splash_state.dart';
 import 'package:ledgerly/ui/features/splash/views/splash_day_count.dart';
 import 'package:ledgerly/ui/features/splash/views/splash_enter_button.dart';
 import 'package:ledgerly/ui/features/splash/views/splash_rainbow_gradient_text.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 import '../../../support/text_scale.dart';
@@ -56,7 +55,7 @@ void main() {
     return UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: SplashScreen(),
       ),
@@ -86,7 +85,7 @@ void main() {
     return UncontrolledProviderScope(
       container: container,
       child: MaterialApp.router(
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
       ),
@@ -326,7 +325,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: textScaleBuilder(2.0),
           home: const SplashScreen(),
