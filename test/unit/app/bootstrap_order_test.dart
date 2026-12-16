@@ -28,8 +28,7 @@ import 'package:ledgerly/data/database/app_database.dart';
 import 'package:ledgerly/domain/use_cases/recurring_generation_use_case.dart';
 import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
-import '../repositories/_harness/test_app_database.dart'
-    show FixedLocaleService;
+import '../../support/test_app.dart' show FixedLocaleService, noRestoreFiles;
 
 @Dependencies([
   initialDefaultCurrency,
@@ -54,6 +53,7 @@ void main() {
       Widget? launched;
 
       await bootstrapFor(
+        files: noRestoreFiles,
         openDatabase: () async => AppDatabase(NativeDatabase.memory()),
         localeService: const FixedLocaleService('en_US'),
         runAppFn: (w) => launched = w,
@@ -66,6 +66,7 @@ void main() {
       Widget? launched;
 
       await bootstrapFor(
+        files: noRestoreFiles,
         openDatabase: () async => AppDatabase(NativeDatabase.memory()),
         localeService: const FixedLocaleService('en_US'),
         runAppFn: (w) => launched = w,
@@ -82,6 +83,7 @@ void main() {
       addTearDown(db.close);
 
       await bootstrapFor(
+        files: noRestoreFiles,
         openDatabase: () async => db,
         localeService: const FixedLocaleService('en_US'),
         runAppFn: (w) => launched = w,
@@ -102,6 +104,7 @@ void main() {
         addTearDown(db.close);
 
         await bootstrapFor(
+          files: noRestoreFiles,
           openDatabase: () async {
             log.add('openDatabase');
             return db;
@@ -157,6 +160,7 @@ void main() {
         addTearDown(db.close);
 
         await bootstrapFor(
+          files: noRestoreFiles,
           openDatabase: () async => db,
           localeService: const FixedLocaleService('en_US'),
           runFirstRunSeedFn:
@@ -192,6 +196,7 @@ void main() {
 
       await tester.runAsync(() async {
         await bootstrapFor(
+          files: noRestoreFiles,
           openDatabase: () async => db,
           localeService: const FixedLocaleService('en_US'),
           runRecurringGenerationFn: (_) async {
@@ -233,18 +238,29 @@ void main() {
       expect(awaitLines.first, contains('bootstrap()'));
     });
 
-    test('bootstrap() applies a staged restore before AppDatabase', () {
+    test('bootstrap() opens the database its file service swaps', () {
       // Static assertion, like G9: bootstrap() reaches path_provider and the
-      // real driftDatabase, so tests drive copies of its openDatabase closure.
+      // real driftDatabase, so tests pass their own files and openDatabase.
       final source = File('lib/app/bootstrap.dart').readAsStringSync();
       expect(
         source,
-        matches(
-          RegExp(
-            r'await files\.applyStagedRestore\(\);\s*return AppDatabase\(',
-          ),
-        ),
+        matches(RegExp(r'files: files,[^;]*databasePath: files\.databasePath')),
       );
+    });
+
+    test('a startup failure with no restore rethrows', () async {
+      Widget? launched;
+
+      final call = bootstrapFor(
+        files: noRestoreFiles,
+        openDatabase: () async => AppDatabase(NativeDatabase.memory()),
+        localeService: const FixedLocaleService('en_US'),
+        getSplashEnabledFn: (_) => throw StateError('startup fails'),
+        runAppFn: (w) => launched = w,
+      );
+
+      await expectLater(call, throwsStateError);
+      expect(launched, isNull);
     });
   });
 }

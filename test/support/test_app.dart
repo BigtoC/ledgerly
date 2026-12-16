@@ -19,6 +19,8 @@
 // Do NOT add seed logic here — callers that need a seeded DB call
 // `runTestSeed(db)` explicitly so the "no data" state is also testable.
 
+import 'dart:io' show Directory;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -42,12 +44,20 @@ import 'package:ledgerly/data/repositories/currency_repository.dart';
 import 'package:ledgerly/data/repositories/transaction_repository.dart';
 import 'package:ledgerly/data/repositories/user_preferences_repository.dart';
 import 'package:ledgerly/data/seed/first_run_seed.dart';
+import 'package:ledgerly/data/services/database_file_service.dart';
 import 'package:ledgerly/ui/features/settings/backup/view_models/backup_controller.dart';
 
 import '../unit/repositories/_harness/test_app_database.dart'
     show FixedLocaleService;
 export '../unit/repositories/_harness/test_app_database.dart'
     show FixedLocaleService, newTestAppDatabase;
+
+/// The [DatabaseFileService] for `bootstrapFor` calls on an in-memory
+/// database. Its documents folder does not exist, so it finds no staged
+/// restore and no `.old`: bootstrap never swaps or rolls back.
+const noRestoreFiles = DatabaseFileService(documentsDirectory: _noDocuments);
+
+Future<Directory> _noDocuments() async => Directory('/nonexistent-ledgerly');
 
 /// Pumps with real delays (inside `tester.runAsync`) until [finder] shows
 /// up, then settles and expects exactly one match. For flows whose Drift
@@ -124,6 +134,7 @@ Future<Widget> buildBootstrappedTestApp({required AppDatabase db}) async {
   ProviderContainer? container;
   final overrides = <Override>[];
   await bootstrapFor(
+    files: noRestoreFiles,
     openDatabase: () async => db,
     localeService: const FixedLocaleService('en_US'),
     runAppFn: (widget) {
