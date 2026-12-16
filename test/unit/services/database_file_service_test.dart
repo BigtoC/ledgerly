@@ -189,6 +189,19 @@ void main() {
       expect(file('ledgerly.sqlite.old').existsSync(), isFalse);
     });
 
+    test('deletes the restored file\'s journal when the old file has '
+        'none', () async {
+      file('ledgerly.sqlite').writeAsBytesSync([2, 2]);
+      file('ledgerly.sqlite-journal').writeAsBytesSync([4]);
+      file('ledgerly.sqlite.old').writeAsBytesSync([1]);
+
+      expect(await service.rollBackRestore(), isTrue);
+
+      expect(file('ledgerly.sqlite').readAsBytesSync(), [1]);
+      expect(file('ledgerly.sqlite-journal').existsSync(), isFalse);
+      expect(file('ledgerly.sqlite.old').existsSync(), isFalse);
+    });
+
     test('after a swap that failed to rename .restore, deletes it', () async {
       file('ledgerly.sqlite.old').writeAsBytesSync([1]);
       file('ledgerly.sqlite.restore').writeAsBytesSync([2, 2]);
