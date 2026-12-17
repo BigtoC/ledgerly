@@ -19,7 +19,6 @@ import 'package:ledgerly/core/utils/date_helpers.dart';
 import 'package:ledgerly/data/repositories/transaction_repository.dart'
     show DateBounds;
 import 'package:ledgerly/domain/models/category.dart' show CategoryType;
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/core/theme/analysis_colors.dart';
 import 'package:ledgerly/ui/core/theme/app_theme.dart';
@@ -78,7 +77,7 @@ Future<void> _open(
       child: MaterialApp(
         theme: theme ?? lightTheme,
         locale: locale,
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: textScaleBuilder(textScale),
         home: Scaffold(
@@ -119,7 +118,7 @@ Future<void> _openAdaptive(
         data: MediaQueryData(size: size),
         child: MaterialApp(
           theme: lightTheme,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Builder(

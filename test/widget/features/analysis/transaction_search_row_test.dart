@@ -5,7 +5,6 @@ import 'package:ledgerly/domain/models/account.dart';
 import 'package:ledgerly/domain/models/category.dart';
 import 'package:ledgerly/domain/models/currency.dart';
 import 'package:ledgerly/domain/models/transaction.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/features/analysis/search/views/transaction_search_row.dart';
 
@@ -39,7 +38,7 @@ const _acc = Account(
 );
 
 Widget _wrap(Widget child) => MaterialApp(
-  localizationsDelegates: appLocalizationsDelegates,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: SlidableAutoCloseBehavior(child: child)),
 );

@@ -17,7 +17,8 @@ Future<void> showAnalysisSheet(
   if (MediaQuery.sizeOf(context).width >= 600) {
     return showDialog<void>(
       context: context,
-      // The bottom sheet's 32% scrim (Main.dc.html:263), not black54.
+      // The bottom sheet's 32% scrim (Main.dc.html:263). material_ui's M3
+      // default rounds it to 82/255, so the design value is set exactly.
       barrierColor: Colors.black.withValues(alpha: 0.32),
       builder: (_) => Dialog(
         backgroundColor: colors.card,

@@ -25,7 +25,6 @@ import 'package:ledgerly/data/repositories/user_preferences_repository.dart';
 import 'package:ledgerly/ui/features/settings/view_models/settings_controller.dart';
 import 'package:ledgerly/ui/features/settings/view_models/settings_state.dart';
 import 'package:ledgerly/ui/features/settings/views/splash_settings_section.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 class _MockUserPreferencesRepository extends Mock
@@ -51,7 +50,7 @@ Widget _wrap({
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(

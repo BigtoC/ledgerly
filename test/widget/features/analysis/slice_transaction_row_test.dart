@@ -9,7 +9,6 @@ import 'package:ledgerly/domain/models/account.dart';
 import 'package:ledgerly/domain/models/category.dart';
 import 'package:ledgerly/domain/models/currency.dart';
 import 'package:ledgerly/domain/models/transaction.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 import 'package:ledgerly/ui/core/theme/analysis_colors.dart';
 import 'package:ledgerly/ui/core/theme/app_theme.dart';
@@ -63,7 +62,7 @@ const _cash = Account(
 
 Widget _wrap(Widget child, {double textScale = 1}) => MaterialApp(
   theme: lightTheme,
-  localizationsDelegates: appLocalizationsDelegates,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   builder: textScaleBuilder(textScale),
   home: Scaffold(

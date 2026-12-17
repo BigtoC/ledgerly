@@ -143,8 +143,6 @@ lib/
       app_restart_provider.dart     # in-process restart that finishes a restore
   core/
     constants.dart
-    l10n/
-      app_localizations_delegates.dart  # MaterialApp localizationsDelegates (material_ui)
     utils/
       money_formatter.dart
       icon_registry.dart
@@ -1468,7 +1466,7 @@ Material Design 3 with `ColorScheme.fromSeed()` for both light and dark variants
 - Phase 2 currency-price requests send currency pairs and conversion metadata only; they must not include user memos, categories, or other transaction text
 - The app-update check sends a fixed GitHub `releases/latest` GET (Android only, once per launch, and once more after an in-process restore restart) and downloads the release APK only on a user tap; neither request includes any user or transaction data
 - App lock remains future work. MVP baseline relies on OS device security plus sandbox/file-protection settings rather than an in-app passcode
-- Future CSV import/export must be explicit user actions with schema validation, malformed-row handling, formula escaping, and clear warnings that exported CSV files are portable unencrypted data. CSV import has no size or row cap (decided 2026-10-30): it parses off the UI isolate and inserts in chunks inside one all-or-nothing transaction. CSV export (2026-10-30) runs only on a button tap, saves through the system save dialog, prefixes category, account and memo text that starts with `= + - @`, tab or CR with `'`, warns on screen that the file is unencrypted, and deletes the iOS picker's temp copy
+- Future CSV import/export must be explicit user actions with schema validation, malformed-row handling, formula escaping, and clear warnings that exported CSV files are portable unencrypted data. CSV import has no size or row cap (decided 2026-10-30): it parses off the UI isolate and inserts in chunks inside one all-or-nothing transaction. CSV export (2026-10-30) runs only on a button tap, saves through the system save dialog, prefixes category, account and memo text that starts with `= + - @`, tab or CR with `'`, warns on screen that the file is unencrypted, and relies on `file_picker_darwin` (2.5.2 and later) to delete the iOS save dialog's temp copy
 - Cloud backup (Phase 3, decided 2026-11-19; see [Cloud Backup](#cloud-backup-phase-3--shipped-2026-11-25)) is opt-in. The user's own Google account grants only the `drive.appdata` scope, and the whole database goes unencrypted to that account's Drive `appDataFolder`. It is the first request the app itself starts that carries financial data, so the Backup screen says the file is unencrypted. The app stores no OAuth token (only the connected account's email, which is therefore also in the Drive backups and in OS backups), backup metadata carries no financial data, and restore is an explicit action in Settings. Android Auto Backup and iOS device backup, which also hold the unencrypted database, stay on
 
 ---
@@ -1544,7 +1542,7 @@ Tests are organized by **architectural layer**, not by feature. This mirrors the
 
 ## Dependencies
 
-Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14.0). Keep `pubspec.yaml` in sync with this table — any version bump needs to round-trip `flutter pub get` and `dart run build_runner build` before landing here.
+Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14.3). Keep `pubspec.yaml` in sync with this table — any version bump needs to round-trip `flutter pub get` and `dart run build_runner build` before landing here.
 
 ### Core (MVP)
 
@@ -1552,16 +1550,16 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 |--------------------------|-------------|----------------------------------------------------------------------------|
 | `flutter_riverpod`       | `^3.5.0`    | State management                                                           |
 | `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                              |
-| `drift`                  | `^2.35.3`   | Database ORM                                                               |
+| `drift`                  | `^2.36.0`   | Database ORM                                                               |
 | `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                                 |
 | `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory; Google Drive backup  |
-| `go_router`              | `^18.1.4`   | Navigation/routing (`StatefulShellRoute`)                                  |
+| `go_router`              | `^18.2.1`   | Navigation/routing (`StatefulShellRoute`)                                  |
 | `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                           |
 | `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                             |
-| `material_ui`            | `^1.11.0`   | Material widgets (replaces the deprecated `package:flutter/material.dart`) |
-| `cupertino_ui`           | `^1.1.6`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)      |
-| `flutter_localizations`  | sdk         | i18n framework (gen-l10n output; `material_ui`'s delegates build on it)    |
-| `intl`                   | `^0.20.2`   | Localization utilities + `NumberFormat`                                    |
+| `material_ui`            | `^1.14.0`   | Material widgets (replaces the deprecated `package:flutter/material.dart`) |
+| `cupertino_ui`           | `^1.1.8`    | Cupertino widgets (`CupertinoPage` for modal routes in `router.dart`)      |
+| `flutter_localizations`  | sdk         | i18n framework (`material_ui`'s `GlobalMaterialLocalizations` builds on it) |
+| `intl`                   | `^0.20.3`   | Localization utilities + `NumberFormat`                                    |
 | `flutter_slidable`       | `^5.2.0`    | Swipe actions on list items                                                |
 | `package_info_plus`      | `^10.2.2`   | App version info (About screen, app-update check)                          |
 | `webview_flutter`        | `^4.14.1`   | In-app browser (About screen links)                                        |
@@ -1573,11 +1571,11 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 | Package         | Version   | Purpose                                                                                              |
 |-----------------|-----------|------------------------------------------------------------------------------------------------------|
 | `dio`           | `^5.11.1` | HTTP client (exchange-rate fetching, app-update release check and APK download, Google Drive backup) |
-| `fl_chart`      | `^1.3.0`  | Pie + daily bar charts (Analysis tab)                                                                |
+| `fl_chart`      | `^1.3.2`  | Pie + daily bar charts (Analysis tab)                                                                |
 | `crypto`        | `^3.0.8`  | SHA-256 check of downloaded app-update APKs                                                          |
 | `file_selector` | `^1.1.0`  | System file picker (Fortune City CSV import)                                                         |
-| `file_picker`   | `^13.3.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods                          |
-| `csv`           | `^8.0.0`  | RFC 4180 decoding and encoding (CSV import and export)                                               |
+| `file_picker`   | `^13.6.3` | System save dialog (CSV export); Swift Package Manager on iOS, no CocoaPods                          |
+| `csv`           | `^8.1.0`  | RFC 4180 decoding and encoding (CSV import and export)                                               |
 
 ### Phase 3 Additions (shipped)
 
@@ -1596,8 +1594,8 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 
 | Package                 | Version   | Purpose                                                                                                                                                               |
 |-------------------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `build_runner`          | `^2.17.1` | Code generation runner                                                                                                                                                |
-| `drift_dev`             | `^2.35.2` | Drift code generation + schema dump                                                                                                                                   |
+| `build_runner`          | `^2.17.2` | Code generation runner                                                                                                                                                |
+| `drift_dev`             | `^2.36.0` | Drift code generation + schema dump                                                                                                                                   |
 | `freezed`               | `^4.0.3`  | Freezed code generation                                                                                                                                               |
 | `json_serializable`     | `^6.15.2` | JSON code generation — not used yet; see note                                                                                                                         |
 | `riverpod_generator`    | `^4.0.10` | Riverpod code generation                                                                                                                                              |
@@ -1626,7 +1624,7 @@ Versions below are the tested resolvable set under Flutter **3.50.0** (Dart 3.14
 | JDK                           | 17+      | CI uses Temurin 21 (`check.yml`, `android-release.yml`) |
 | Java / Kotlin bytecode target | 17       | `android/app/build.gradle.kts`                          |
 
-**Android toolchain pin note.** The Kotlin table (kotlinlang.org, "Configure a Gradle project") lists KGP 2.4.20–2.4.21 for Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1. Gradle 9.7.1 and AGP 9.3.3 are patch releases above those maxima (one Gradle patch, two AGP patches), and that is a deliberate choice. JetBrains does not list them as fully supported, and its page warns that newer versions may bring deprecation warnings or features that do not work. The patches stay on the same minor lines and fix release-build bugs: AGP 9.3.3 makes R8 output deterministic and fixes dex files that intermittently fail verification and crash the app on launch, and Gradle 9.7.1 fixes 9.7.0 regressions. Compared with 9.3.1 / 9.7.0, they add no new build warnings, and the release APKs keep the same manifests, `.so` and dex sizes, and R8 mapping. The AGP release notes require at least Gradle 9.5.0 for AGP 9.3. Flutter 3.50.0 fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin. `flutter analyze --suggestions` flags this set by mistake: its table accepts AGP 9.3.x only with Gradle 9.5.0 and nothing newer, so it prints `Update Gradle to at least "9.5.0"` for Gradle 9.7.1 and still exits 0. AGP 9.4 and Gradle 9.8 also build, but they are above the Kotlin table's limits, so wait for a KGP release that lists them. `android.builtInKotlin=true` means AGP compiles Kotlin with the KGP on the build classpath, which is why the `apply false` line in `settings.gradle.kts` sets the compiler version. The Flutter 3.50.0 Gradle plugin no longer uses the legacy variant API, but `android.newDsl=false` stays because `android_file_picker` (up to 2.1.5, pulled in by `file_picker`) configures the legacy `LibraryExtension` and fails under the new DSL. When it is fixed, set the flag to `true` instead of deleting it, because Flutter's `DisableNewDslMigration` adds `android.newDsl=false` back to a `gradle.properties` that lacks it. See [`docs/architecture/dependencies.md`](docs/architecture/dependencies.md#android-build-toolchain).
+**Android toolchain pin note.** The Kotlin table (kotlinlang.org, "Configure a Gradle project") lists KGP 2.4.20–2.4.21 for Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1. Gradle 9.7.1 and AGP 9.3.3 are patch releases above those maxima (one Gradle patch, two AGP patches), and that is a deliberate choice. JetBrains does not list them as fully supported, and its page warns that newer versions may bring deprecation warnings or features that do not work. The patches stay on the same minor lines and fix release-build bugs: AGP 9.3.3 makes R8 output deterministic and fixes dex files that intermittently fail verification and crash the app on launch, and Gradle 9.7.1 fixes 9.7.0 regressions. Compared with 9.3.1 / 9.7.0, they add no new build warnings, and the release APKs keep the same manifests, `.so` and dex sizes, and R8 mapping. The AGP release notes require at least Gradle 9.5.0 for AGP 9.3. Flutter 3.50.3 fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin. `flutter analyze --suggestions` flags this set by mistake: its table accepts AGP 9.3.x only with Gradle 9.5.0 and nothing newer, so it prints `Update Gradle to at least "9.5.0"` for Gradle 9.7.1 and still exits 0. AGP 9.4 and Gradle 9.8 also build, but they are above the Kotlin table's limits, so wait for a KGP release that lists them. `android.builtInKotlin=true` means AGP compiles Kotlin with the KGP on the build classpath, which is why the `apply false` line in `settings.gradle.kts` sets the compiler version. The Flutter 3.50 Gradle plugin and every locked plugin configure under the new DSL (`android_file_picker`, pulled in by `file_picker`, does from 2.1.6), so `android.newDsl=true`. Keep the line rather than deleting it, because Flutter's `DisableNewDslMigration` adds `android.newDsl=false` back to a `gradle.properties` that lacks it. See [`docs/architecture/dependencies.md`](docs/architecture/dependencies.md#android-build-toolchain).
 
 ### iOS Build Toolchain
 

@@ -20,7 +20,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 
 import 'package:ledgerly/app/bootstrap.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/core/utils/date_helpers.dart';
 import 'package:ledgerly/domain/models/drive_backup.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
@@ -161,7 +160,7 @@ Future<List<Object>> _pump(
       container: container,
       child: MaterialApp(
         locale: locale,
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: textScaleBuilder(textScale),
         home: Builder(

@@ -15,7 +15,6 @@ import 'package:ledgerly/domain/models/category.dart';
 import 'package:ledgerly/ui/features/settings/csv_export/view_models/csv_export_controller.dart';
 import 'package:ledgerly/ui/features/settings/csv_export/views/csv_export_screen.dart';
 import 'package:ledgerly/ui/features/settings/csv_export/view_models/csv_export_state.dart';
-import 'package:ledgerly/core/l10n/app_localizations_delegates.dart';
 import 'package:ledgerly/l10n/app_localizations.dart';
 
 import '../../../support/text_scale.dart';
@@ -91,7 +90,7 @@ Future<List<Object>> _pump(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: textScaleBuilder(textScale),
         home: const CsvExportScreen(),

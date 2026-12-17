@@ -31,7 +31,7 @@ PR #135 removed 2,831 lines (1,614 hand-written `lib/` lines) without changing b
   - `DateTime.parse`, not substring parsing
   - `Locale.toString()`
   - Freezed `==` instead of revision counters
-  - `appLocalizationsDelegates` (`lib/core/l10n/`) instead of listing the delegates by hand. `AppLocalizations.localizationsDelegates` still lists the deprecated framework Material delegates, which `material_ui` widgets cannot read.
+  - `AppLocalizations.localizationsDelegates` instead of listing the delegates by hand. gen-l10n puts `material_ui`'s delegates there because `material_ui` is a direct dependency.
 
   Don't pass `ThemeData` arguments that equal the defaults.
 - **Code only tests call.** No public method, parameter or mode in `lib/` should exist only so a test can reach it. Test through the production path.
@@ -199,7 +199,7 @@ Take its advice on measuring space (`MediaQuery.sizeOf`, `LayoutBuilder`), on `E
 Take its `WidgetTester`, `Finder` and pump workflow, and skip its setup step: `flutter_test` and `mocktail` are already dev dependencies. Then:
 
 - **Location** → `test/widget/features/<feature>/`, or `test/widget/app/` for `lib/app/` and `lib/ui/core/widgets/`. Never the root of `test/`.
-- **Host** → a `MaterialApp` with `localizationsDelegates: appLocalizationsDelegates` and `supportedLocales: AppLocalizations.supportedLocales`. Without `supportedLocales`, a `zh_TW` test silently renders English; with `AppLocalizations.localizationsDelegates`, it fails with no `MaterialLocalizations`. If the widget navigates, use `MaterialApp.router` with a local `GoRouter` whose other routes are stubs (`home_screen_test.dart`). For the whole shell, use `test/support/test_app.dart`.
+- **Host** → a `MaterialApp` with `localizationsDelegates: AppLocalizations.localizationsDelegates` and `supportedLocales: AppLocalizations.supportedLocales`. Without `supportedLocales`, a `zh_TW` test silently renders English. If the widget navigates, use `MaterialApp.router` with a local `GoRouter` whose other routes are stubs (`home_screen_test.dart`). For the whole shell, use `test/support/test_app.dart`.
 - **Providers** → an `UncontrolledProviderScope` with `addTearDown(container.dispose)`; otherwise Drift's stream timers fail the teardown. Mock repositories with `mocktail` or fake the controller. Pass `retry: noProviderRetry` when a provider is meant to fail.
 - **`@Dependencies`** → required on `main()` and on any helper or test-only widget that pumps a scoped widget or reads a scoped provider, which covers most feature screens. Copy the names from the lint's "Missing dependencies" message ([`testing.md` → *Patterns*](docs/architecture/testing.md#patterns)). CI fails without them.
 - **Drift** → run every Drift query inside `tester.runAsync(...)`: the seed, inserts, lookups and reads after the flow. Creating the database and the container can stay outside.
