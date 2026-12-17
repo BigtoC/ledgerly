@@ -3,6 +3,8 @@ name: GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/scripts/**'
   workflow_run:
     workflows: ['Android release']
     types: [completed]

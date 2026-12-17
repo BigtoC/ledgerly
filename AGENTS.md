@@ -112,7 +112,7 @@ l10n: the ARBs are in `l10n/` and the config is in `l10n.yaml`. `flutter pub get
 
 ### CI workflows
 
-- **`check.yml`** runs on PRs and pushes to `main`, except changes only under `docs/**`, `**/*.md`, `site/**` or the two site workflows. It runs three parallel jobs, all on `flutter pub get --enforce-lockfile`:
+- **`check.yml`** runs on PRs and pushes to `main`, except changes only under `docs/**`, `**/*.md`, `site/**`, `.github/scripts/**` or the two site workflows. It runs three parallel jobs, all on `flutter pub get --enforce-lockfile`:
   - **Analyse:** `build_runner`, failing if the committed generated files change → `dart format --set-exit-if-changed .` → `dart analyze --fatal-infos`, which also fails if the output reports an analyzer-plugin error → `tool/check_riverpod_lint.sh`, which fails unless riverpod_lint reports a deliberate violation (a version that fails to resolve is otherwise skipped silently).
   - **Test:** `flutter test test/unit/architecture/` → `flutter test`.
   - **Android:** an arm64 APK, signed release if the signing secrets exist and debug otherwise, built with `--dart-define=FOREX_API_URL`.
