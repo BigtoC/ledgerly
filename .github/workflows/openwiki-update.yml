@@ -108,7 +108,7 @@ jobs:
         run: |
           git -C openwiki fetch -q --depth=1 origin master
           git -C openwiki worktree add -q --detach "$RUNNER_TEMP/wiki-pages" FETCH_HEAD
-          node tool/openwiki_to_github_wiki.mjs "$RUNNER_TEMP/wiki-pages"
+          node .github/scripts/openwiki_to_github_wiki.mjs "$RUNNER_TEMP/wiki-pages"
           cd "$RUNNER_TEMP/wiki-pages"
           git add -A
           if git diff --cached --quiet; then

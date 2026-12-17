@@ -1,6 +1,6 @@
 // Converts the OpenWiki tree in ./openwiki into flat GitHub wiki pages.
 //
-// Usage, from the repository root: node tool/openwiki_to_github_wiki.mjs <out_dir>
+// Usage, from the repository root: node .github/scripts/openwiki_to_github_wiki.mjs <out_dir>
 //
 // GitHub names a wiki page after its file name alone, so the converter
 // flattens the tree, rewrites links between pages to page names and pins
@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import path from "node:path";
 
 const [outDir] = process.argv.slice(2);
-if (!outDir) throw new Error("usage: node tool/openwiki_to_github_wiki.mjs <out_dir>");
+if (!outDir) throw new Error("usage: node .github/scripts/openwiki_to_github_wiki.mjs <out_dir>");
 const SRC = "openwiki";
 const GH = "https://github.com/BigtoC/ledgerly";
 const ACRONYMS = { ui: "UI", ci: "CI", csv: "CSV" };
