@@ -68,14 +68,23 @@ jobs:
         if: ${{ steps.due.outputs.run == 'true' }}
         continue-on-error: true
         # Without a model ID, OpenWiki would fall back to its own default model.
+        # The LangSmith SDK takes an empty LANGSMITH_ENDPOINT as the API URL,
+        # so it is exported only when the variable is set (unset means US).
         run: |
           : "${OPENWIKI_MODEL_ID:?Set the OPENWIKI_MODEL_ID repository variable}"
+          if [ -n "$OPENWIKI_LANGSMITH_ENDPOINT" ]; then export LANGSMITH_ENDPOINT="$OPENWIKI_LANGSMITH_ENDPOINT"; fi
           openwiki code --update --print
         env:
           OPENWIKI_PROVIDER: openai-compatible
           OPENAI_COMPATIBLE_API_KEY: ${{ secrets.OPENWIKI_OPENAI_COMPATIBLE_API_KEY }}
           OPENAI_COMPATIBLE_BASE_URL: ${{ vars.OPENWIKI_OPENAI_COMPATIBLE_BASE_URL }}
           OPENWIKI_MODEL_ID: ${{ vars.OPENWIKI_MODEL_ID }}
+          # LangSmith tracing of this run. It is on only when the key secret
+          # exists, because tracing without a key fails every upload with 401.
+          LANGSMITH_TRACING: ${{ secrets.OPENWIKI_LANGSMITH_API_KEY != '' }}
+          LANGSMITH_API_KEY: ${{ secrets.OPENWIKI_LANGSMITH_API_KEY }}
+          LANGSMITH_PROJECT: ledgerly-openwiki
+          OPENWIKI_LANGSMITH_ENDPOINT: ${{ vars.OPENWIKI_LANGSMITH_ENDPOINT }}
 
       - name: Push OpenWiki source to the wiki
         id: push
