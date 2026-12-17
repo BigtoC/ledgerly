@@ -119,6 +119,13 @@ l10n: the ARBs are in `l10n/` and the config is in `l10n.yaml`. `flutter pub get
 - **`android-release.yml`** runs on a `vX.Y.Z` tag. It fails unless the tag matches `version:` in `pubspec.yaml`, so bump that first. It then builds split signed APKs with SHA-256 checksums and uploads them to the GitHub Release.
 - **`ios-nightly.yml`** is not scheduled. It runs on PRs that touch `pubspec.yaml`, `pubspec.lock` or `ios/`, and on `workflow_dispatch`. It runs `flutter build ios --no-codesign --debug` and fails if the build creates `ios/Podfile` (plugins are Swift Package Manager only) or doesn't embed `sqlite3.framework`.
 - **`site-check.yml` and `github-pages.yml`** check and deploy the Astro site in `site/`. If you touch `site/`, run `corepack enable`, then `yarn --cwd site install --immutable`, `yarn --cwd site test`, `yarn --cwd site check` and `yarn --cwd site build`.
+- **`openwiki-update.yml`** runs every Monday and on `workflow_dispatch`. The OpenWiki source is not in this repository: it lives on the `openwiki-source` branch of the GitHub wiki, and `openwiki/` is a gitignored clone of that branch. Clone it with `git clone -b openwiki-source https://github.com/BigtoC/ledgerly.wiki.git openwiki` and refresh it with `git -C openwiki pull`. The job:
+  - skips OpenWiki when `main` has no commits since the commit in `openwiki/.last-update.json`;
+  - otherwise runs `openwiki code --update` (model `deepseek-flash`) and pushes the result to `openwiki-source`;
+  - always republishes the rendered pages to the wiki's `master` with `tool/openwiki_to_github_wiki.mjs`, which leaves a page alone when only its pinned commit changed;
+  - opens a PR only when OpenWiki rewrites its block in `AGENTS.md`.
+
+  OpenWiki's brief is `openwiki/INSTRUCTIONS.md` on `openwiki-source`; it keeps `web/` out of the docs. Don't add a `.openwikiignore`: in OpenWiki 0.10.0 any rule there also hides every commit message from the update planner.
 
 ## Performance rules
 

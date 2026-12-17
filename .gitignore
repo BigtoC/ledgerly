@@ -149,3 +149,6 @@ site/.yarn/install-state.gz
 # Swift Package Manager (Flutter 3.47 iOS template)
 .build/
 .swiftpm/
+
+# OpenWiki source: a clone of the wiki's openwiki-source branch (see AGENTS.md).
+/openwiki/
