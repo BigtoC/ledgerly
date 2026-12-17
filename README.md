@@ -225,6 +225,8 @@ Use `Settings` to personalize the app.
 - Optionally back up all your data to your own Google Drive, on a tap or
   automatically (daily or weekly, while the app is open), and restore it on
   this or another device. Backup is off until you connect a Google account.
+  Ledgerly saves backups to Google Drive's `appDataFolder`, a special
+  per-app folder that doesn't appear in the user's Drive file list.
 - Enable or disable the splash screen.
 - Configure the splash day counter start date, the multi-line display
   text template (using `{date}` and `{days}` placeholders), and the
