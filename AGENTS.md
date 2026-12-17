@@ -121,7 +121,7 @@ l10n: the ARBs are in `l10n/` and the config is in `l10n.yaml`. `flutter pub get
 - **`site-check.yml` and `github-pages.yml`** check and deploy the Astro site in `site/`. If you touch `site/`, run `corepack enable`, then `yarn --cwd site install --immutable`, `yarn --cwd site test`, `yarn --cwd site check` and `yarn --cwd site build`.
 - **`openwiki-update.yml`** runs every Monday and on `workflow_dispatch`. The OpenWiki source is not in this repository: it lives on the `openwiki-source` branch of the GitHub wiki, and `openwiki/` is a gitignored clone of that branch. Clone it with `git clone -b openwiki-source https://github.com/BigtoC/ledgerly.wiki.git openwiki` and refresh it with `git -C openwiki pull`. The job:
   - skips OpenWiki when `main` has no commits since the commit in `openwiki/.last-update.json`;
-  - otherwise runs `openwiki code --update` (model `deepseek-flash`) and pushes the result to `openwiki-source`;
+  - otherwise runs `openwiki code --update` and pushes the result to `openwiki-source`. The model and endpoint come from the repository variables `OPENWIKI_MODEL_ID` and `OPENWIKI_OPENAI_COMPATIBLE_BASE_URL` and the secret `OPENWIKI_OPENAI_COMPATIBLE_API_KEY`;
   - always republishes the rendered pages to the wiki's `master` with `tool/openwiki_to_github_wiki.mjs`, which leaves a page alone when only its pinned commit changed;
   - opens a PR only when OpenWiki rewrites its block in `AGENTS.md`.
 

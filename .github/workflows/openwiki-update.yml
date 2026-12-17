@@ -67,12 +67,15 @@ jobs:
         id: openwiki
         if: ${{ steps.due.outputs.run == 'true' }}
         continue-on-error: true
-        run: openwiki code --update --print
+        # Without a model ID, OpenWiki would fall back to its own default model.
+        run: |
+          : "${OPENWIKI_MODEL_ID:?Set the OPENWIKI_MODEL_ID repository variable}"
+          openwiki code --update --print
         env:
           OPENWIKI_PROVIDER: openai-compatible
-          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.OPENAI_COMPATIBLE_API_KEY }}
-          OPENAI_COMPATIBLE_BASE_URL: ${{ vars.OPENAI_COMPATIBLE_BASE_URL }}
-          OPENWIKI_MODEL_ID: "deepseek-flash"
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.OPENWIKI_OPENAI_COMPATIBLE_API_KEY }}
+          OPENAI_COMPATIBLE_BASE_URL: ${{ vars.OPENWIKI_OPENAI_COMPATIBLE_BASE_URL }}
+          OPENWIKI_MODEL_ID: ${{ vars.OPENWIKI_MODEL_ID }}
           # Required for the LangSmith connector's code-mode pull to authenticate.
           # For extra workspaces, add OPENWIKI_LANGSMITH_API_KEY_2, _3, ... as repo
           # secrets and env entries here.
