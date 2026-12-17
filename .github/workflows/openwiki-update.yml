@@ -1,0 +1,152 @@
+name: OpenWiki Update
+
+# The wiki's source lives on the `openwiki-source` branch of this repository's
+# GitHub wiki, not in this repository. Each run checks that branch out at
+# `openwiki/` (gitignored), updates it, pushes it back, and republishes the
+# rendered pages to the wiki's `master` branch.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 22 * * 0" # Sundays 22:00 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: openwiki
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # A run from another branch would publish that branch's unmerged docs.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          # Full history so `openwiki code --update` can diff HEAD against the
+          # commit it last documented; a shallow clone hides that commit and the
+          # update runs against an empty change summary.
+          fetch-depth: 0
+
+      - name: Check out OpenWiki source from the wiki
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: ${{ github.repository }}.wiki
+          ref: openwiki-source
+          path: openwiki
+
+      - name: Check for commits since the last update
+        id: due
+        # OpenWiki skips model work on its own only when HEAD is the commit it
+        # last documented, and even then it rewrites .last-update.json. Skipping
+        # the run here avoids that churn and the install.
+        run: |
+          last=$(jq -r 'select(.status == "complete") | .gitHead' openwiki/.last-update.json)
+          if [ "$last" = "$(git rev-parse HEAD)" ]; then
+            echo "::notice title=OpenWiki::No commits since ${last::7}; skipping the update."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Install OpenWiki
+        if: ${{ steps.due.outputs.run == 'true' }}
+        # mermaid + jsdom are optional; they add high-fidelity validation of Mermaid diagrams. Remove if your wiki has none.
+        run: npm install --global openwiki@0.10.0 mermaid@11.16.0 jsdom@29.1.1
+
+      - name: Run OpenWiki
+        id: openwiki
+        if: ${{ steps.due.outputs.run == 'true' }}
+        continue-on-error: true
+        # Without a model ID, OpenWiki would fall back to its own default model.
+        run: |
+          : "${OPENWIKI_MODEL_ID:?Set the OPENWIKI_MODEL_ID repository variable}"
+          openwiki code --update --print
+        env:
+          OPENWIKI_PROVIDER: openai-compatible
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.OPENWIKI_OPENAI_COMPATIBLE_API_KEY }}
+          OPENAI_COMPATIBLE_BASE_URL: ${{ vars.OPENWIKI_OPENAI_COMPATIBLE_BASE_URL }}
+          OPENWIKI_MODEL_ID: ${{ vars.OPENWIKI_MODEL_ID }}
+          # Required for the LangSmith connector's code-mode pull to authenticate.
+          # For extra workspaces, add OPENWIKI_LANGSMITH_API_KEY_2, _3, ... as repo
+          # secrets and env entries here.
+          OPENWIKI_LANGSMITH_API_KEY: ${{ secrets.OPENWIKI_LANGSMITH_API_KEY }}
+          # Optional: also trace this workflow's own OpenWiki run to LangSmith.
+          LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+          LANGCHAIN_PROJECT: openwiki
+          LANGCHAIN_TRACING_V2: "true"
+
+      - name: Push OpenWiki source to the wiki
+        id: push
+        if: ${{ !cancelled() && steps.due.outputs.run == 'true' }}
+        # A failed run still pushes the pages it completed, so the next run
+        # resumes from them.
+        working-directory: openwiki
+        run: |
+          rm -f -- .run.json
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "docs: update OpenWiki for ${GITHUB_SHA::7} (${{ steps.openwiki.outcome }})"
+          git push -q origin HEAD:openwiki-source
+
+      - name: Publish wiki pages
+        # Also runs when the update was skipped, so a manual run publishes a
+        # source branch that was pushed from a local `openwiki --update`. It
+        # doesn't run after a rejected source push, which would publish pages
+        # that are on no openwiki-source commit.
+        if: ${{ !cancelled() && steps.push.outcome != 'failure' }}
+        run: |
+          git -C openwiki fetch -q --depth=1 origin master
+          git -C openwiki worktree add -q --detach "$RUNNER_TEMP/wiki-pages" FETCH_HEAD
+          node .github/scripts/openwiki_to_github_wiki.mjs "$RUNNER_TEMP/wiki-pages"
+          cd "$RUNNER_TEMP/wiki-pages"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "::notice title=OpenWiki::Wiki pages are unchanged."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "docs: publish OpenWiki pages for ${GITHUB_SHA::7}"
+          git push -q origin HEAD:master
+
+      - name: List OpenWiki agent instruction paths
+        id: paths
+        if: ${{ !cancelled() && steps.due.outputs.run == 'true' }}
+        # OpenWiki rewrites its block in AGENTS.md (and CLAUDE.md when present)
+        # on every run. CLAUDE.md is listed only when present: git add fails on
+        # a missing path and then stages nothing.
+        run: |
+          paths=AGENTS.md
+          if [ -e CLAUDE.md ]; then paths="$paths,CLAUDE.md"; fi
+          echo "list=$paths" >> "$GITHUB_OUTPUT"
+
+      - name: Create OpenWiki agent instructions pull request
+        id: create-pr
+        if: ${{ !cancelled() && steps.due.outputs.run == 'true' }}
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          add-paths: ${{ steps.paths.outputs.list }}
+          branch: openwiki/update
+          commit-message: "docs: update OpenWiki agent instructions"
+          title: "docs: update OpenWiki agent instructions"
+          body: |
+            OpenWiki changed its managed block in the agent instruction files.
+            The wiki itself is already published: https://github.com/${{ github.repository }}/wiki
+
+      - name: Annotate OpenWiki update pull request
+        if: ${{ !cancelled() && steps.create-pr.outputs.pull-request-url != '' }}
+        run: echo "::notice title=OpenWiki update pull request::${{ steps.create-pr.outputs.pull-request-url }}"
+
+      - name: Propagate OpenWiki failure
+        if: ${{ steps.openwiki.outcome == 'failure' }}
+        run: exit 1

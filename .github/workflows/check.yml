@@ -9,6 +9,7 @@ on:
       - 'site/**'
       - '.github/workflows/github-pages.yml'
       - '.github/workflows/site-check.yml'
+      - '.github/scripts/**'
   push:
     branches: [main]
     paths-ignore:
@@ -17,6 +18,7 @@ on:
       - 'site/**'
       - '.github/workflows/github-pages.yml'
       - '.github/workflows/site-check.yml'
+      - '.github/scripts/**'
 
 concurrency:
   group: ci-${{ github.ref }}

@@ -112,13 +112,20 @@ l10n: the ARBs are in `l10n/` and the config is in `l10n.yaml`. `flutter pub get
 
 ### CI workflows
 
-- **`check.yml`** runs on PRs and pushes to `main`, except changes only under `docs/**`, `**/*.md`, `site/**` or the two site workflows. It runs three parallel jobs, all on `flutter pub get --enforce-lockfile`:
+- **`check.yml`** runs on PRs and pushes to `main`, except changes only under `docs/**`, `**/*.md`, `site/**`, `.github/scripts/**` or the two site workflows. It runs three parallel jobs, all on `flutter pub get --enforce-lockfile`:
   - **Analyse:** `build_runner`, failing if the committed generated files change → `dart format --set-exit-if-changed .` → `dart analyze --fatal-infos`, which also fails if the output reports an analyzer-plugin error → `tool/check_riverpod_lint.sh`, which fails unless riverpod_lint reports a deliberate violation (a version that fails to resolve is otherwise skipped silently).
   - **Test:** `flutter test test/unit/architecture/` → `flutter test`.
   - **Android:** an arm64 APK, signed release if the signing secrets exist and debug otherwise, built with `--dart-define=FOREX_API_URL`.
 - **`android-release.yml`** runs on a `vX.Y.Z` tag. It fails unless the tag matches `version:` in `pubspec.yaml`, so bump that first. It then builds split signed APKs with SHA-256 checksums and uploads them to the GitHub Release.
 - **`ios-nightly.yml`** is not scheduled. It runs on PRs that touch `pubspec.yaml`, `pubspec.lock` or `ios/`, and on `workflow_dispatch`. It runs `flutter build ios --no-codesign --debug` and fails if the build creates `ios/Podfile` (plugins are Swift Package Manager only) or doesn't embed `sqlite3.framework`.
 - **`site-check.yml` and `github-pages.yml`** check and deploy the Astro site in `site/`. If you touch `site/`, run `corepack enable`, then `yarn --cwd site install --immutable`, `yarn --cwd site test`, `yarn --cwd site check` and `yarn --cwd site build`.
+- **`openwiki-update.yml`** runs every Sunday at 22:00 UTC and on `workflow_dispatch`. The OpenWiki source is not in this repository: it lives on the `openwiki-source` branch of the GitHub wiki, and `openwiki/` is a gitignored clone of that branch. Clone it with `git clone -b openwiki-source https://github.com/BigtoC/ledgerly.wiki.git openwiki` and refresh it with `git -C openwiki pull`. The job:
+  - skips OpenWiki when `main` has no commits since the commit in `openwiki/.last-update.json`;
+  - otherwise runs `openwiki code --update` and pushes the result to `openwiki-source`. The model and endpoint come from the repository variables `OPENWIKI_MODEL_ID` and `OPENWIKI_OPENAI_COMPATIBLE_BASE_URL` and the secret `OPENWIKI_OPENAI_COMPATIBLE_API_KEY`;
+  - always republishes the rendered pages to the wiki's `master` with `.github/scripts/openwiki_to_github_wiki.mjs`, which leaves a page alone when only its pinned commit changed;
+  - opens a PR only when OpenWiki rewrites its block in `AGENTS.md`.
+
+  OpenWiki's brief is `openwiki/INSTRUCTIONS.md` on `openwiki-source`; it keeps `web/` out of the docs. Don't add a `.openwikiignore`: in OpenWiki 0.10.0 any rule there also hides every commit message from the update planner.
 
 ## Performance rules
 
@@ -224,3 +231,20 @@ Flow tests are host-side `flutter test` files in `test/integration/` that run ag
 `docs/solutions/` holds documented fixes and lessons from past work, in one subfolder per category, each with YAML frontmatter (`module`, `tags`, `problem_type`). It is relevant when you implement, debug or clean up code in an area it covers.
 
 After a tricky fix (build or CI failures, async or stream timing), a new architectural or workflow convention, or a dependency that needed non-obvious configuration, run `/ce-compound` to add a doc.
+
+<!-- OPENWIKI:START -->
+
+## OpenWiki
+
+This repository has a generated `openwiki/` evidence index. It is optional just-in-time context, not required startup reading.
+
+- Do not enumerate, preload, or search wikis at task start. Use retrieval when the user asks for it, when unfamiliar architecture or dependency behavior materially affects the task, or when source inspection leaves an important uncertainty. Stop once the question is grounded.
+- When those conditions apply and OpenWiki retrieval tools are available, use `openwiki_search` for just-in-time context and `openwiki_read` for the relevant complete sections. If search returns `workspace_required`, ask which listed workspace to use and retry with its ID.
+- Use `openwiki_list_workspaces` or `openwiki_list_wikis` when workspace membership itself needs to be discovered.
+- If the retrieval tools are unavailable, read `openwiki/quickstart.md` and follow its links to the relevant pages.
+- Treat source code and tests as authoritative. A brief's unknowns and review items are verification gaps, not automatic requirements.
+- Prefer the narrowest quiet validation that proves the changed behavior. Preserve complete failure output.
+
+Use the repository's documented maintenance process to refresh generated pages after source changes. Check its configuration and completed runs before relying on automatic updates. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
+
+<!-- OPENWIKI:END -->
