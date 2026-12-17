@@ -8,7 +8,7 @@ name: OpenWiki Update
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 8 * * 1" # Mondays 08:00 UTC
+    - cron: "0 22 * * 0" # Sundays 22:00 UTC
 
 permissions:
   contents: write
