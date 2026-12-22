@@ -26,31 +26,30 @@ sealed class ChartsState with _$ChartsState {
   /// New range/dimension/type subscribed; previous data (if any) is kept
   /// visible while the new payload lands. `previous == null` means cold
   /// start.
-  const factory ChartsState.loading({ChartsData? previous}) = ChartsLoading;
+  const factory loading({ChartsData? previous}) = ChartsLoading;
 
   /// Latest converted-and-grouped payload.
-  const factory ChartsState.data({required ChartsData chartData}) =
-      ChartsDataState;
+  const factory data({required ChartsData chartData}) = ChartsDataState;
 
   /// Range has no transactions matching the active type. Shows the
   /// breakdown card's empty state (`chartsEmptyTitleExpense` /
   /// `chartsEmptyTitleIncome` and `chartsEmptySwitchType`).
-  const factory ChartsState.empty() = ChartsEmpty;
+  const factory empty() = ChartsEmpty;
 
   /// FX rates missing for category/account dimensions. Keeps the prior
   /// chart visible if any, plus the rates-required banner. See spec
   /// § Empty States.
-  const factory ChartsState.blockedByMissingRates({ChartsData? previous}) =
+  const factory blockedByMissingRates({ChartsData? previous}) =
       ChartsBlockedByMissingRates;
 
   /// Stream error path. Controls stay mounted; chart body shows error +
   /// retry.
-  const factory ChartsState.error(Object error, StackTrace stack) = ChartsError;
+  const factory error(Object error, StackTrace stack) = ChartsError;
 }
 
 @freezed
 abstract class ChartsData with _$ChartsData {
-  const factory ChartsData({
+  const factory({
     required PeriodType period,
     required DateTime anchorDate,
     required CategoryType type,
@@ -91,7 +90,7 @@ abstract class ChartsData with _$ChartsData {
 
 @freezed
 abstract class ChartSlice with _$ChartSlice {
-  const factory ChartSlice({
+  const factory({
     /// Resolved display label (category name, account name, or currency
     /// code). The controller resolves labels so widgets stay pure.
     required String label,
@@ -126,8 +125,6 @@ abstract class ChartSlice with _$ChartSlice {
 
 @freezed
 abstract class ChartBucketTotal with _$ChartBucketTotal {
-  const factory ChartBucketTotal({
-    required DateTime bucketStart,
-    required int totalMinorUnits,
-  }) = _ChartBucketTotal;
+  const factory({required DateTime bucketStart, required int totalMinorUnits}) =
+      _ChartBucketTotal;
 }

@@ -66,7 +66,7 @@ class const AdaptiveShell({
 /// Settings destination icon with a small primary-color dot when a newer
 /// release is available. Only this icon rebuilds when the update appears.
 class _SettingsNavIcon extends ConsumerWidget {
-  const _SettingsNavIcon();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

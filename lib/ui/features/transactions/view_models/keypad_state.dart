@@ -47,7 +47,7 @@ enum CalcOperator { add, subtract, multiply, divide }
 ///   operator. Both are empty otherwise. The running total,
 ///   pending operator and last operand are all derived from them.
 class KeypadState {
-  KeypadState({
+  new({
     required this.amountMinorUnits,
     required this.fractionalDigitsEntered,
     required this.isFractionalMode,
@@ -69,7 +69,7 @@ class KeypadState {
        );
 
   /// Empty state — used as the keypad's starting point and by `clear`.
-  const KeypadState.initial()
+  const new initial()
     : amountMinorUnits = 0,
       fractionalDigitsEntered = 0,
       isFractionalMode = false,
@@ -85,10 +85,7 @@ class KeypadState {
   /// rather than dropping the whole amount in one press. Sets
   /// `hasCurrentInput: true` for non-zero amounts so edit flows
   /// can immediately start operator expressions from the existing value.
-  factory KeypadState.fromAmount(
-    int amountMinorUnits, {
-    required int decimals,
-  }) {
+  factory fromAmount(int amountMinorUnits, {required int decimals}) {
     // If the amount has no fractional part, treat it as integer-mode
     // entry. Otherwise enter fractional mode and assume the user has
     // typed all `decimals` digits — backspace will walk them back.
@@ -113,19 +110,17 @@ class KeypadState {
   /// Rebuilds the keypad from a stored formula as if the user had typed it
   /// and pressed `=`: the result is recalculated left to right with the
   /// same arithmetic as the keys, and backspace walks back into it.
-  factory KeypadState.fromFormula(
-    ParsedFormula formula, {
-    required int decimals,
-  }) => KeypadState(
-    amountMinorUnits: _nonNegative(
-      _fold(formula.operands, formula.operators, decimals: decimals),
-    ),
-    fractionalDigitsEntered: 0,
-    isFractionalMode: false,
-    showingResult: true,
-    formulaOperands: List.unmodifiable(formula.operands),
-    formulaOperators: List.unmodifiable(formula.operators),
-  );
+  factory fromFormula(ParsedFormula formula, {required int decimals}) =>
+      KeypadState(
+        amountMinorUnits: _nonNegative(
+          _fold(formula.operands, formula.operators, decimals: decimals),
+        ),
+        fractionalDigitsEntered: 0,
+        isFractionalMode: false,
+        showingResult: true,
+        formulaOperands: List.unmodifiable(formula.operands),
+        formulaOperators: List.unmodifiable(formula.operators),
+      );
 
   final int amountMinorUnits;
   final int fractionalDigitsEntered;

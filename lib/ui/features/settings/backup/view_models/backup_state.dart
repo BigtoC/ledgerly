@@ -14,9 +14,9 @@ enum BackupJob { connect, disconnect, backup, restore, delete }
 
 @freezed
 sealed class BackupState with _$BackupState {
-  const factory BackupState.idle() = BackupIdle;
-  const factory BackupState.working(BackupJob job) = BackupWorking;
+  const factory idle() = BackupIdle;
+  const factory working(BackupJob job) = BackupWorking;
 
   /// The last command failed. Stays until the next command starts.
-  const factory BackupState.failed(BackupFailure failure) = BackupFailed;
+  const factory failed(BackupFailure failure) = BackupFailed;
 }

@@ -32,7 +32,7 @@ Future<Currency?> showTxCurrencyPickerSheet(BuildContext context) {
 }
 
 class _TxCurrencyPickerSheet extends ConsumerStatefulWidget {
-  const _TxCurrencyPickerSheet();
+  const new();
 
   @override
   ConsumerState<_TxCurrencyPickerSheet> createState() =>

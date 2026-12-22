@@ -32,11 +32,11 @@ typedef RecurringRulesEffectListener = void Function(
 );
 
 sealed class RecurringRulesEffect {
-  const RecurringRulesEffect();
+  const new();
 }
 
 final class RecurringRulesDeleteFailedEffect extends RecurringRulesEffect {
-  const RecurringRulesDeleteFailedEffect();
+  const new();
 }
 
 @Riverpod(dependencies: [recurringRulesRepository])
@@ -173,7 +173,7 @@ class RecurringRulesController extends _$RecurringRulesController {
 // ---------- Internal stream composition ----------
 
 class _Composer {
-  _Composer({required this._repo, required this._pendingDeleteGetter}) {
+  new({required this._repo, required this._pendingDeleteGetter}) {
     _out = StreamController<RecurringRulesState>.broadcast(
       onListen: _start,
       onCancel: _stop,

@@ -15,10 +15,10 @@ enum CsvExportStatus { idle, exporting, done, noTransactions, failed }
 @freezed
 sealed class CsvExportState with _$CsvExportState {
   /// There are no transactions to export.
-  const factory CsvExportState.empty() = CsvExportEmpty;
+  const factory empty() = CsvExportEmpty;
 
   /// All dates are local midnights.
-  const factory CsvExportState.ready({
+  const factory ready({
     /// Days of the earliest and latest transaction: the picker's bounds
     /// and the default range.
     required DateTime firstDay,

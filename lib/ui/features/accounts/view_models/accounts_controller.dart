@@ -151,7 +151,7 @@ class AccountsController extends _$AccountsController {
 /// subscriptions deterministically — `Stream` closures are harder to
 /// reason about under riverpod's `keepAlive: false` rebuilds.
 class _AccountsComposer {
-  _AccountsComposer({required this._accountRepo, required this._prefs}) {
+  new({required this._accountRepo, required this._prefs}) {
     _out = StreamController<AccountsState>.broadcast(
       onListen: _start,
       onCancel: _stop,

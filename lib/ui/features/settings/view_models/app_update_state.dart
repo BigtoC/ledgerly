@@ -10,21 +10,19 @@ enum UpdateFailure { network, checksum, storage, signatureConflict, generic }
 @freezed
 sealed class AppUpdateState with _$AppUpdateState {
   /// Nothing started (or a previous attempt failed and was reported).
-  const factory AppUpdateState.idle() = AppUpdateIdle;
+  const factory idle() = AppUpdateIdle;
 
   /// Downloading; [percent] is 0–100.
-  const factory AppUpdateState.downloading(int percent) = AppUpdateDownloading;
+  const factory downloading(int percent) = AppUpdateDownloading;
 
   /// Verified APK at [path]; tapping installs it. [needsPermission] is
   /// true when the "Install unknown apps" page was just opened.
-  const factory AppUpdateState.ready(
-    String path, {
-    @Default(false) bool needsPermission,
-  }) = AppUpdateReady;
+  const factory ready(String path, {@Default(false) bool needsPermission}) =
+      AppUpdateReady;
 
   /// Handed to Android's installer.
-  const factory AppUpdateState.installing(String path) = AppUpdateInstalling;
+  const factory installing(String path) = AppUpdateInstalling;
 
   /// The last attempt failed; the badge reports it once.
-  const factory AppUpdateState.failed(UpdateFailure reason) = AppUpdateFailed;
+  const factory failed(UpdateFailure reason) = AppUpdateFailed;
 }

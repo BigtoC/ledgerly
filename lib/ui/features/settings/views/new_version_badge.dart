@@ -15,7 +15,7 @@ import '../view_models/app_update_controller.dart';
 import '../view_models/app_update_state.dart';
 
 class NewVersionBadge extends ConsumerWidget {
-  const NewVersionBadge({
+  const new({
     super.key,
     required this.update,
     @visibleForTesting this.launch = defaultLaunch,

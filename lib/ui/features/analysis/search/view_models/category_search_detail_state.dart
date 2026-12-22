@@ -18,19 +18,19 @@ sealed class CategorySearchDetailState with _$CategorySearchDetailState {
   /// window; the matching transaction is filtered out of [days] and
   /// excluded from [overallSumMinorUnits] so the UI hides it
   /// optimistically until the timer commits or the user taps Undo.
-  const factory CategorySearchDetailState.data({
+  const factory data({
     required List<DatedTransactionGroup> days,
     required int overallSumMinorUnits,
     required Currency currency,
     Transaction? pendingDelete,
   }) = DetailData;
 
-  const factory CategorySearchDetailState.empty() = DetailEmpty;
+  const factory empty() = DetailEmpty;
 }
 
 @freezed
 abstract class DatedTransactionGroup with _$DatedTransactionGroup {
-  const factory DatedTransactionGroup({
+  const factory({
     required DateTime date,
     required List<Transaction> transactions,
     required int daySumMinorUnits,

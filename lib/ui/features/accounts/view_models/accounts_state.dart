@@ -39,7 +39,7 @@ enum AccountRowAffordance { archive, delete, archiveBlocked }
 /// it never re-subscribes to the balance stream itself.
 @freezed
 abstract class AccountWithBalance with _$AccountWithBalance {
-  const factory AccountWithBalance({
+  const factory({
     required Account account,
     required Map<String, int> balancesByCurrency,
     required AccountRowAffordance affordance,
@@ -50,15 +50,14 @@ abstract class AccountWithBalance with _$AccountWithBalance {
 sealed class AccountsState with _$AccountsState {
   /// Fully-resolved account list (active + archived) plus the currently
   /// configured default account id.
-  const factory AccountsState.data({
+  const factory data({
     required List<AccountWithBalance> active,
     required List<AccountWithBalance> archived,
     required int? defaultAccountId,
   }) = AccountsData;
 
   /// Upstream stream failure.
-  const factory AccountsState.error(Object error, StackTrace stack) =
-      AccountsError;
+  const factory error(Object error, StackTrace stack) = AccountsError;
 }
 
 // ---------- Command outcomes ----------
@@ -70,86 +69,84 @@ sealed class AccountsState with _$AccountsState {
 @freezed
 sealed class SetDefaultAccountOutcome with _$SetDefaultAccountOutcome {
   /// Default changed. The widget shows `manageAccountsSetDefaultSuccess`.
-  const factory SetDefaultAccountOutcome.ok() = SetDefaultAccountOk;
+  const factory ok() = SetDefaultAccountOk;
 
   /// The write failed. The widget shows `manageAccountsSetDefaultFailed`.
-  const factory SetDefaultAccountOutcome.failed() = SetDefaultAccountFailed;
+  const factory failed() = SetDefaultAccountFailed;
 }
 
 /// Result of [AccountsController.archive].
 @freezed
 sealed class ArchiveAccountOutcome with _$ArchiveAccountOutcome {
   /// Archived. The widget shows the Undo snackbar.
-  const factory ArchiveAccountOutcome.ok() = ArchiveAccountOk;
+  const factory ok() = ArchiveAccountOk;
 
   /// The account is the current default. The widget shows the
   /// change-default dialog.
-  const factory ArchiveAccountOutcome.isDefault() = ArchiveAccountIsDefault;
+  const factory isDefault() = ArchiveAccountIsDefault;
 
   /// The account is the only active one. The widget shows
   /// `accountsArchiveLastActiveBlocked`.
-  const factory ArchiveAccountOutcome.lastActive() = ArchiveAccountLastActive;
+  const factory lastActive() = ArchiveAccountLastActive;
 
   /// An active recurring rule uses the account. The widget shows
   /// `accountsArchiveRecurringRuleError`.
-  const factory ArchiveAccountOutcome.hasActiveRecurringRule() =
-      ArchiveAccountHasActiveRecurringRule;
+  const factory hasActiveRecurringRule() = ArchiveAccountHasActiveRecurringRule;
 
   /// Anything else went wrong. The widget shows `errorSnackbarGeneric`.
-  const factory ArchiveAccountOutcome.failed() = ArchiveAccountFailed;
+  const factory failed() = ArchiveAccountFailed;
 }
 
 /// Result of [AccountsController.unarchive].
 @freezed
 sealed class UnarchiveAccountOutcome with _$UnarchiveAccountOutcome {
   /// Restored, or the row was already gone. The widget shows nothing.
-  const factory UnarchiveAccountOutcome.ok() = UnarchiveAccountOk;
+  const factory ok() = UnarchiveAccountOk;
 
   /// The restore failed. The widget shows `errorSnackbarGeneric`.
-  const factory UnarchiveAccountOutcome.failed() = UnarchiveAccountFailed;
+  const factory failed() = UnarchiveAccountFailed;
 }
 
 /// Result of [AccountsController.delete].
 @freezed
 sealed class DeleteAccountOutcome with _$DeleteAccountOutcome {
   /// Deleted, or the row was already gone. The widget shows nothing.
-  const factory DeleteAccountOutcome.ok() = DeleteAccountOk;
+  const factory ok() = DeleteAccountOk;
 
   /// The account is the current default. The widget shows the
   /// change-default dialog.
-  const factory DeleteAccountOutcome.isDefault() = DeleteAccountIsDefault;
+  const factory isDefault() = DeleteAccountIsDefault;
 
   /// Transactions, recurring rules or shopping-list drafts still use the
   /// account. The widget shows `accountsDeleteInUseError`.
-  const factory DeleteAccountOutcome.inUse() = DeleteAccountInUse;
+  const factory inUse() = DeleteAccountInUse;
 
   /// Anything else went wrong. The widget shows `errorSnackbarGeneric`.
-  const factory DeleteAccountOutcome.failed() = DeleteAccountFailed;
+  const factory failed() = DeleteAccountFailed;
 }
 
 /// Result of [AccountFormActions.save].
 @freezed
 sealed class SaveAccountOutcome with _$SaveAccountOutcome {
   /// Saved. The form pops with [accountId].
-  const factory SaveAccountOutcome.ok(int accountId) = SaveAccountOk;
+  const factory ok(int accountId) = SaveAccountOk;
 
   /// The edit changes the currency of an account that is already used.
   /// The form shows `accountFormCurrencyLockedError` inline.
-  const factory SaveAccountOutcome.currencyLocked() = SaveAccountCurrencyLocked;
+  const factory currencyLocked() = SaveAccountCurrencyLocked;
 
   /// Anything else went wrong. The form shows `errorSnackbarGeneric`
   /// inline.
-  const factory SaveAccountOutcome.failed() = SaveAccountFailed;
+  const factory failed() = SaveAccountFailed;
 }
 
 /// Result of [AccountTypeCreationActions.create].
 @freezed
 sealed class CreateAccountTypeOutcome with _$CreateAccountTypeOutcome {
   /// Created. The sheet pops with [accountType].
-  const factory CreateAccountTypeOutcome.ok(AccountType accountType) =
-      CreateAccountTypeOk;
+  const factory ok(AccountType accountType) = CreateAccountTypeOk;
 
   /// The insert failed or the new row could not be read back. The sheet
   /// shows `errorSnackbarGeneric` inline.
-  const factory CreateAccountTypeOutcome.failed() = CreateAccountTypeFailed;
+  const factory failed() = CreateAccountTypeFailed;
 }

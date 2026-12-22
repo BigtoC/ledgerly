@@ -22,7 +22,7 @@ part 'charts_selection_controller.g.dart';
 /// Immutable snapshot of the user's chart selection.
 @freezed
 abstract class ChartsSelection with _$ChartsSelection {
-  const factory ChartsSelection({
+  const factory({
     required PeriodType period,
     required CategoryType type,
     required ChartDimension dimension,

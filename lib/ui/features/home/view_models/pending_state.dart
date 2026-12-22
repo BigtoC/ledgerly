@@ -15,12 +15,12 @@ part 'pending_state.freezed.dart';
 @freezed
 sealed class PendingState with _$PendingState {
   /// Pre-first emission from watchAll().
-  const factory PendingState.loading() = PendingLoading;
+  const factory loading() = PendingLoading;
 
   /// No un-approved pending rows. Section renders nothing.
-  const factory PendingState.empty() = PendingEmpty;
+  const factory empty() = PendingEmpty;
 
-  const factory PendingState.data({
+  const factory data({
     required List<PendingTransaction> items,
 
     /// Id of the row inside the 4-second skip-undo window. Held in memory
@@ -28,8 +28,7 @@ sealed class PendingState with _$PendingState {
     required int? skippingId,
   }) = PendingData;
 
-  const factory PendingState.error(Object error, StackTrace stack) =
-      PendingError;
+  const factory error(Object error, StackTrace stack) = PendingError;
 }
 
 /// The one rule for which pending rows Home shows. HomeScreen (choosing

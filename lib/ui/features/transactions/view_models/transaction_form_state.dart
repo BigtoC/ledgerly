@@ -36,7 +36,7 @@ part 'transaction_form_state.freezed.dart';
 /// this to decide which hydration path and which commands to expose; the
 /// screen reads it to derive the AppBar title and CTA set.
 sealed class TransactionFormMode {
-  const TransactionFormMode();
+  const new();
 }
 
 /// Standard Add-transaction flow. [initialDate] (optional) seeds the date
@@ -52,7 +52,7 @@ class const EditTransactionMode({required final int transactionId})
 /// Hydrates like [AddTransactionMode], but every save action saves a draft
 /// rather than a transaction.
 class AddShoppingListDraftMode extends TransactionFormMode {
-  const AddShoppingListDraftMode();
+  const new();
 }
 
 /// Edit a shopping-list draft. Hydrates from the draft row, exposes
@@ -67,28 +67,28 @@ class const EditShoppingListDraftMode({required final int shoppingListItemId})
 /// Result returned when the form is popped from `EditShoppingListDraftMode`
 /// or `AddShoppingListDraftMode`.
 sealed class ShoppingListEditResult {
-  const ShoppingListEditResult();
+  const new();
 }
 
 /// The draft was saved (updated) without being converted.
 class ShoppingListEditResultSavedDraft extends ShoppingListEditResult {
-  const ShoppingListEditResultSavedDraft();
+  const new();
 }
 
 /// The draft was converted to a real transaction.
 class ShoppingListEditResultSavedTransaction extends ShoppingListEditResult {
-  const ShoppingListEditResultSavedTransaction();
+  const new();
 }
 
 /// The draft row was not found when the form opened (already deleted).
 class ShoppingListEditResultMissingDraft extends ShoppingListEditResult {
-  const ShoppingListEditResultMissingDraft();
+  const new();
 }
 
 /// A new draft was added to the shopping list (AddTransactionMode pops with
 /// `null` instead; AddShoppingListDraftMode pops with this).
 class ShoppingListEditResultAddedToList extends ShoppingListEditResult {
-  const ShoppingListEditResultAddedToList();
+  const new();
 }
 
 // ---------------------------------------------------------------------------
@@ -99,35 +99,34 @@ class ShoppingListEditResultAddedToList extends ShoppingListEditResult {
 @freezed
 sealed class SaveTransactionOutcome with _$SaveTransactionOutcome {
   /// Persisted. The screen pops with [transaction]; Home pins its day.
-  const factory SaveTransactionOutcome.saved(Transaction transaction) =
-      SaveTransactionSaved;
+  const factory saved(Transaction transaction) = SaveTransactionSaved;
 
   /// Nothing was saved because the form is not ready (`!canSave`). The
   /// screen shows the inline validation hints.
-  const factory SaveTransactionOutcome.invalid() = SaveTransactionInvalid;
+  const factory invalid() = SaveTransactionInvalid;
 
   /// The repository write failed. The screen shows `txSaveFailedSnackbar`
   /// and stays open.
-  const factory SaveTransactionOutcome.failed() = SaveTransactionFailed;
+  const factory failed() = SaveTransactionFailed;
 }
 
 /// Result of [TransactionFormController.deleteExisting].
 @freezed
 sealed class DeleteTransactionOutcome with _$DeleteTransactionOutcome {
   /// Removed. The screen pops.
-  const factory DeleteTransactionOutcome.deleted() = DeleteTransactionDeleted;
+  const factory deleted() = DeleteTransactionDeleted;
 
   /// The row was already gone. The screen shows `txTransactionNotFound`
   /// and pops.
-  const factory DeleteTransactionOutcome.notFound() = DeleteTransactionNotFound;
+  const factory notFound() = DeleteTransactionNotFound;
 
   /// Not in Edit mode, or a save/delete is in flight. The screen does
   /// nothing.
-  const factory DeleteTransactionOutcome.ignored() = DeleteTransactionIgnored;
+  const factory ignored() = DeleteTransactionIgnored;
 
   /// The repository delete failed. The screen shows
   /// `txDeleteFailedSnackbar` and stays open.
-  const factory DeleteTransactionOutcome.failed() = DeleteTransactionFailed;
+  const factory failed() = DeleteTransactionFailed;
 }
 
 /// Result of [TransactionFormController.saveDraft] and
@@ -138,16 +137,15 @@ sealed class DeleteTransactionOutcome with _$DeleteTransactionOutcome {
 sealed class DraftSubmissionOutcome with _$DraftSubmissionOutcome {
   /// Done. The screen closes the form, popping with [result] in the
   /// shopping-list draft modes.
-  const factory DraftSubmissionOutcome.ok(ShoppingListEditResult result) =
-      DraftSubmissionOk;
+  const factory ok(ShoppingListEditResult result) = DraftSubmissionOk;
 
   /// The form is not ready or a submission is already in flight. The
   /// screen does nothing.
-  const factory DraftSubmissionOutcome.ignored() = DraftSubmissionIgnored;
+  const factory ignored() = DraftSubmissionIgnored;
 
   /// The repository call failed. The screen shows the call site's failure
   /// snackbar and stays open.
-  const factory DraftSubmissionOutcome.failed() = DraftSubmissionFailed;
+  const factory failed() = DraftSubmissionFailed;
 }
 
 /// Result of [TransactionFormController.resolveCategoryChipTap]: what
@@ -156,15 +154,14 @@ sealed class DraftSubmissionOutcome with _$DraftSubmissionOutcome {
 sealed class CategoryChipTapOutcome with _$CategoryChipTapOutcome {
   /// At least one expense or income category exists. The screen opens the
   /// category picker.
-  const factory CategoryChipTapOutcome.openPicker() = CategoryChipTapOpenPicker;
+  const factory openPicker() = CategoryChipTapOpenPicker;
 
   /// No active category of either type exists. The screen routes to
   /// `/settings/categories` so the user can create one.
-  const factory CategoryChipTapOutcome.manageCategories() =
-      CategoryChipTapManageCategories;
+  const factory manageCategories() = CategoryChipTapManageCategories;
 
   /// The category read failed. The screen shows `errorSnackbarGeneric`.
-  const factory CategoryChipTapOutcome.failed() = CategoryChipTapFailed;
+  const factory failed() = CategoryChipTapFailed;
 }
 
 // ---------------------------------------------------------------------------
@@ -200,18 +197,18 @@ enum TransactionFormEmptyReason {
 
 @freezed
 sealed class TransactionFormState with _$TransactionFormState {
-  const TransactionFormState._();
+  const new _();
 
-  const factory TransactionFormState.loading({
+  const factory loading({
     @Default(AddTransactionMode()) TransactionFormMode formMode,
   }) = TransactionFormLoading;
 
-  const factory TransactionFormState.empty({
+  const factory empty({
     required TransactionFormEmptyReason reason,
     @Default(AddTransactionMode()) TransactionFormMode formMode,
   }) = TransactionFormEmpty;
 
-  const factory TransactionFormState.data({
+  const factory data({
     /// Discriminates which entry point opened the form so widgets can derive
     /// titles, CTAs, and recovery behavior directly from state.
     required TransactionFormMode formMode,
@@ -273,7 +270,7 @@ sealed class TransactionFormState with _$TransactionFormState {
     TransactionFormSubmissionAction submissionAction,
   }) = TransactionFormData;
 
-  const factory TransactionFormState.error(
+  const factory error(
     Object error,
     StackTrace stack, {
     @Default(AddTransactionMode()) TransactionFormMode formMode,

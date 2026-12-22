@@ -16,7 +16,7 @@ enum RecurringFormErrorKey {
 
 @freezed
 abstract class RecurringRuleFormState with _$RecurringRuleFormState {
-  const factory RecurringRuleFormState({
+  const factory({
     /// User-visible label for the rule. Stored in `recurring_rules.memo`
     /// and copied verbatim into `recurring_rules.name` on save (the form
     /// no longer surfaces a separate Name field).
@@ -42,7 +42,7 @@ abstract class RecurringRuleFormState with _$RecurringRuleFormState {
     String? formError,
   }) = _RecurringRuleFormState;
 
-  const RecurringRuleFormState._();
+  const new _();
 
   bool get hasFrequencyFieldError {
     switch (frequency) {
@@ -70,28 +70,25 @@ abstract class RecurringRuleFormState with _$RecurringRuleFormState {
 sealed class SaveRecurringRuleOutcome with _$SaveRecurringRuleOutcome {
   /// Saved as rule [ruleId]. The widget shows the saved snackbar, or the
   /// saved-but-generation-failed one when [generationFailed], and pops.
-  const factory SaveRecurringRuleOutcome.saved(
-    int ruleId,
-    bool generationFailed,
-  ) = SaveRecurringRuleSaved;
+  const factory saved(int ruleId, bool generationFailed) =
+      SaveRecurringRuleSaved;
 
   /// Not saved, and the reason is already in the form state (field error
   /// keys or `formError`). The widget does nothing more.
-  const factory SaveRecurringRuleOutcome.rejected() = SaveRecurringRuleRejected;
+  const factory rejected() = SaveRecurringRuleRejected;
 
   /// Not saved for another reason. The widget shows the generic error
   /// snackbar and keeps the form open.
-  const factory SaveRecurringRuleOutcome.failed() = SaveRecurringRuleFailed;
+  const factory failed() = SaveRecurringRuleFailed;
 }
 
 /// Result of [RecurringRuleFormController.deleteRule].
 @freezed
 sealed class ArchiveRecurringRuleOutcome with _$ArchiveRecurringRuleOutcome {
   /// Archived. The widget shows the "Rule deleted" snackbar and pops.
-  const factory ArchiveRecurringRuleOutcome.ok() = ArchiveRecurringRuleOk;
+  const factory ok() = ArchiveRecurringRuleOk;
 
   /// Not archived. The widget shows the generic error snackbar and keeps
   /// the form open.
-  const factory ArchiveRecurringRuleOutcome.failed() =
-      ArchiveRecurringRuleFailed;
+  const factory failed() = ArchiveRecurringRuleFailed;
 }
