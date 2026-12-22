@@ -30,7 +30,7 @@ import 'analysis_state.dart';
 
 part 'analysis_controller.g.dart';
 
-const Duration _kDebounce = Duration(milliseconds: 300);
+const _kDebounce = Duration(milliseconds: 300);
 
 @Riverpod(
   keepAlive: true,

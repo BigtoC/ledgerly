@@ -16,7 +16,7 @@ const Color _secondary = Colors.blueAccent;
 
 /// Derived from `_seed` via `ColorScheme.fromSeed`; consumed by
 /// `lightTheme` in `app_theme.dart` and nowhere else at shell level.
-final ColorScheme lightColorScheme = ColorScheme.fromSeed(
+final lightColorScheme = ColorScheme.fromSeed(
   seedColor: _seed,
   primary: _primary,
   secondary: _secondary,
@@ -25,7 +25,7 @@ final ColorScheme lightColorScheme = ColorScheme.fromSeed(
 
 /// Derived from `_seed` via `ColorScheme.fromSeed`; consumed by
 /// `darkTheme` in `app_theme.dart` and nowhere else at shell level.
-final ColorScheme darkColorScheme = ColorScheme.fromSeed(
+final darkColorScheme = ColorScheme.fromSeed(
   seedColor: _seed,
   primary: _primary,
   secondary: _secondary,

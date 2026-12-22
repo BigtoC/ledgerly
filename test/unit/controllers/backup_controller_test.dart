@@ -436,7 +436,7 @@ void main() {
 
   test('the providers read the account and the backup preferences', () async {
     final at = DateTime.utc(2026, 11, 23, 14, 5);
-    final account = (email: 'a@example.com', backups: [_backup]);
+    final BackupAccount account = (email: 'a@example.com', backups: [_backup]);
     when(() => repo.account()).thenAnswer((_) async => account);
     when(() => prefs.watchBackupFrequency())
         .thenAnswer((_) => Stream.value(BackupFrequency.weekly));

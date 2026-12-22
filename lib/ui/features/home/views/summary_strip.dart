@@ -271,7 +271,7 @@ class const _AmountParts({
   required final String fraction,
   required final String trailing,
 }) {
-  static final RegExp _signRun = RegExp(r'^[≈+\-−\s]*');
+  static final _signRun = RegExp(r'^[≈+\-−\s]*');
 
   /// Locates [bare] (the unsigned number without symbol) inside [text].
   /// Returns null when it is not there, so the caller falls back to one

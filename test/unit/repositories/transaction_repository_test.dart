@@ -27,7 +27,7 @@ import '_harness/test_app_database.dart';
 // Shared fixtures
 // ---------------------------------------------------------------------------
 
-const Currency _usd = Currency(
+const _usd = Currency(
   code: 'USD',
   decimals: 2,
   symbol: r'$',

@@ -52,7 +52,7 @@ class AppUpdateRepository(
     Abi.androidX64: 'x86_64',
   };
 
-  static final RegExp _sha256Digest = RegExp(r'^sha256:([0-9a-fA-F]{64})$');
+  static final _sha256Digest = RegExp(r'^sha256:([0-9a-fA-F]{64})$');
 
   /// Whether this device can install a published APK. When false,
   /// [findUpdate] makes no request, so callers need not wait to call it.

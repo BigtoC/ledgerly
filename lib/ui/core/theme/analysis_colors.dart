@@ -31,7 +31,7 @@ class const AnalysisColors({
   required final Color incTint,
   required final List<BoxShadow> thumbShadow,
 }) extends ThemeExtension<AnalysisColors> {
-  static const AnalysisColors light = AnalysisColors(
+  static const light = AnalysisColors(
     bg: Color(0xFFF3F3F3),
     card: Color(0xFFFFFFFF),
     line: Color(0xFFE3E3E3),
@@ -66,7 +66,7 @@ class const AnalysisColors({
     ],
   );
 
-  static const AnalysisColors dark = AnalysisColors(
+  static const dark = AnalysisColors(
     bg: Color(0xFF131313),
     card: Color(0xFF1E1E1E),
     line: Color(0xFF2E2E2E),
@@ -188,10 +188,10 @@ class const AnalysisColors({
 /// field expanding.
 abstract final class AnalysisMotion {
   static const Curve standardCurve = Cubic(0.2, 0.6, 0.2, 1);
-  static const Duration standardDuration = Duration(milliseconds: 200);
+  static const standardDuration = Duration(milliseconds: 200);
   static const Curve emphasizedCurve = Cubic(0.16, 1, 0.3, 1);
-  static const Duration emphasizedDuration = Duration(milliseconds: 360);
-  static const Duration searchExpandDuration = Duration(milliseconds: 280);
+  static const emphasizedDuration = Duration(milliseconds: 360);
+  static const searchExpandDuration = Duration(milliseconds: 280);
 }
 
 /// A design text style: CSS `font-size` / `line-height` in logical pixels,

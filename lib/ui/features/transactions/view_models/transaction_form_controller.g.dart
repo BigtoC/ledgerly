@@ -82,7 +82,7 @@ final class TransactionFormControllerProvider
 }
 
 String _$transactionFormControllerHash() =>
-    r'039d22c17c4e1046899049fa10f5daced308d989';
+    r'ebb9d802d837435ec8abd4504b04e12a2dcd2b82';
 
 abstract class _$TransactionFormController
     extends $Notifier<TransactionFormState> {

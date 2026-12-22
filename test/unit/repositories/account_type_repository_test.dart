@@ -22,7 +22,7 @@ import 'package:ledgerly/domain/models/currency.dart';
 
 import '_harness/test_app_database.dart';
 
-const Currency _usd = Currency(
+const _usd = Currency(
   code: 'USD',
   decimals: 2,
   symbol: r'$',
@@ -30,7 +30,7 @@ const Currency _usd = Currency(
   sortOrder: 1,
 );
 
-const Currency _jpy = Currency(
+const _jpy = Currency(
   code: 'JPY',
   decimals: 0,
   symbol: '¥',

@@ -80,8 +80,8 @@ class const _RankedRow({
   required final bool faded,
   required final VoidCallback onTap,
 }) extends StatelessWidget {
-  static const Color _darkInk = Color(0xFF1B1B1B);
-  static const Color _lightInk = Color(0xFFFFFFFF);
+  static const _darkInk = Color(0xFF1B1B1B);
+  static const _lightInk = Color(0xFFFFFFFF);
 
   /// Width the label keeps before a long amount starts to scale down.
   static const double _minLabelWidth = 40;

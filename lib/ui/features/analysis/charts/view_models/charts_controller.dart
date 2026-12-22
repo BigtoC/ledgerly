@@ -203,7 +203,7 @@ class ChartsController extends _$ChartsController {
         }, onError: (Object e, StackTrace st) => onError('buckets', e, st));
 
     final dim = _selection.dimension;
-    final slices = switch (dim) {
+    final Stream<List<Object>> slices = switch (dim) {
       ChartDimension.category => repo.watchByCategoryInRange(
         start: range.start,
         end: range.end,

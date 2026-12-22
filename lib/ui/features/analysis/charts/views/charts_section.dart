@@ -47,7 +47,7 @@ class _ChartsSectionState extends ConsumerState<ChartsSection>
     with SingleTickerProviderStateMixin {
   // Matches Home's day-switch animation so the two surfaces feel the same
   // when the user swipes — same duration, same curve, same offset shape.
-  static const Duration _kPeriodSwitchDuration = Duration(milliseconds: 360);
+  static const _kPeriodSwitchDuration = Duration(milliseconds: 360);
   static const Curve _kPeriodSwitchCurve = Curves.easeInOut;
   // Velocity threshold for treating a horizontal fling as a period swipe.
   // Mirrors Home's 300 px/s gate.
@@ -55,7 +55,7 @@ class _ChartsSectionState extends ConsumerState<ChartsSection>
 
   late final AnimationController _switchController;
   late Animation<Offset> _incomingOffset;
-  final Queue<int> _directionQueue = Queue();
+  final _directionQueue = Queue<int>();
 
   /// Whether the period picker is open, for the period label's caret.
   bool _pickerOpen = false;
@@ -437,15 +437,15 @@ class const _ChartBody({
 }
 
 class _ChartBodyState extends ConsumerState<_ChartBody> {
-  static const Duration _kScrollDuration = Duration(milliseconds: 300);
+  static const _kScrollDuration = Duration(milliseconds: 300);
   static const Curve _kScrollCurve = Curves.easeInOut;
 
   /// Long enough for the drill-down rows to load and finish growing in.
-  static const Duration _kFollowWindow = Duration(seconds: 2);
+  static const _kFollowWindow = Duration(seconds: 2);
 
-  final GlobalKey _pieKey = GlobalKey();
-  final GlobalKey _legendKey = GlobalKey();
-  final GlobalKey _trendKey = GlobalKey();
+  final _pieKey = GlobalKey();
+  final _legendKey = GlobalKey();
+  final _trendKey = GlobalKey();
 
   /// True from the moment a slice is selected until the revealed card
   /// reaches the top of the page, the user scrolls, or [_kFollowWindow] runs

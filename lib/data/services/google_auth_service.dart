@@ -24,7 +24,7 @@ class GoogleAuthService(final GoogleSignIn _signIn) {
   // in-process restart that builds a new container and a new service.
   // Keyed by the GoogleSignIn object; production has one,
   // GoogleSignIn.instance.
-  static final Expando<Future<void>> _initialized = Expando();
+  static final _initialized = Expando<Future<void>>();
 
   Future<void> _ready() => _initialized[_signIn] ??= _signIn.initialize(
     serverClientId: _webClientId,

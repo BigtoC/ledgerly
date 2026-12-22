@@ -25,7 +25,7 @@ import 'package:ledgerly/domain/models/recurring_rule_draft.dart';
 import 'package:mocktail/mocktail.dart';
 
 /// A lower-case RFC 4122 version 4 UUID, as `transactions.uuid` holds.
-final RegExp uuidV4 = RegExp(
+final uuidV4 = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
 );
 
@@ -233,7 +233,7 @@ Future<void> insertShoppingListItemRaw(
   );
 }
 
-const Currency _usd = Currency(
+const _usd = Currency(
   code: 'USD',
   decimals: 2,
   symbol: r'$',

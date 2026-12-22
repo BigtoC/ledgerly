@@ -13,7 +13,7 @@ import '_harness/test_app_database.dart';
 
 // Sample seed rows that many cases rely on. Kept local (not shared) so
 // each test case is readable top-to-bottom.
-const Currency _usd = Currency(
+const _usd = Currency(
   code: 'USD',
   decimals: 2,
   symbol: r'$',
@@ -21,7 +21,7 @@ const Currency _usd = Currency(
   sortOrder: 1,
 );
 
-const Currency _eth = Currency(
+const _eth = Currency(
   code: 'ETH',
   decimals: 18,
   symbol: 'Ξ',

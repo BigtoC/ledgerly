@@ -171,7 +171,7 @@ class AppDatabase(super.executor) extends _$AppDatabase {
 
   /// A random lower-case v4 UUID per evaluated row, built in SQL for the
   /// v8 table rebuild: version nibble `4`, variant nibble one of `89ab`.
-  static const CustomExpression<String> _sqlUuidV4 = CustomExpression(
+  static const _sqlUuidV4 = CustomExpression<String>(
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || "
     "substr(hex(randomblob(2)), 2) || '-' || "
     "substr('89ab', 1 + (abs(random()) % 4), 1) || "

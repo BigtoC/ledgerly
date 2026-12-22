@@ -35,21 +35,20 @@ class CsvFileService {
        _systemTemporaryDirectory =
            systemTemporaryDirectory ?? (() => Directory.systemTemp);
 
-  static const file_selector.XTypeGroup _csvTypeGroup =
-      file_selector.XTypeGroup(
-        label: 'CSV',
-        extensions: ['csv'],
-        mimeTypes: [
-          'text/csv',
-          'text/comma-separated-values',
-          'text/plain',
-          'application/vnd.ms-excel',
-        ],
-        uniformTypeIdentifiers: [
-          'public.comma-separated-values-text',
-          'public.plain-text',
-        ],
-      );
+  static const _csvTypeGroup = file_selector.XTypeGroup(
+    label: 'CSV',
+    extensions: ['csv'],
+    mimeTypes: [
+      'text/csv',
+      'text/comma-separated-values',
+      'text/plain',
+      'application/vnd.ms-excel',
+    ],
+    uniformTypeIdentifiers: [
+      'public.comma-separated-values-text',
+      'public.plain-text',
+    ],
+  );
 
   final Future<file_selector.XFile?> Function() _openFile;
   final SaveFile _saveFile;

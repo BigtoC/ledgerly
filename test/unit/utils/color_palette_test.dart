@@ -9,6 +9,7 @@
 //     frozen and must never change hex. Adding new colours is allowed,
 //     but only at the END. See `color_palette.dart` header for the rule.
 
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledgerly/core/utils/color_palette.dart';
 
@@ -73,7 +74,7 @@ void main() {
     });
 
     test('out-of-range index clamps to Neutral Variant 50 (grey fallback)', () {
-      final fallback =
+      final Color fallback =
           kCategoryColorPalette[CategoryPaletteIndex.neutralVariant50];
       expect(colorForIndex(-1), fallback);
       expect(colorForIndex(9999), fallback);
@@ -85,7 +86,7 @@ void main() {
     // PRD.md 453-506 + Stream B plan §4.1. Editing this list is a CONTRACT
     // CHANGE — every user's seeded category/account-type colour is keyed
     // to a specific index. Only append new hexes; never reorder / remove.
-    const goldenHexes = <int>[
+    const List<int> goldenHexes = [
       0xFFF55E57, // 0  Red 60
       0xFF006C35, // 1  Green 40
       0xFF00BBDF, // 2  Cyan 70

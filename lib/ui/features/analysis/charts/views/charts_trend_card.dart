@@ -193,7 +193,7 @@ class const _FilterChip({
 }
 
 class _FilterChipState extends State<_FilterChip> {
-  final GlobalKey _pillKey = GlobalKey();
+  final _pillKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {

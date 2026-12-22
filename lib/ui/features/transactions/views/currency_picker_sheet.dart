@@ -41,7 +41,7 @@ class _TxCurrencyPickerSheet extends ConsumerStatefulWidget {
 
 class _TxCurrencyPickerSheetState
     extends ConsumerState<_TxCurrencyPickerSheet> {
-  final TextEditingController _searchController = TextEditingController();
+  final _searchController = TextEditingController();
   String _query = '';
 
   @override

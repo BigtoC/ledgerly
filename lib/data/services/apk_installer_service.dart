@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 class ApkInstallerService {
   const ApkInstallerService();
 
-  static const MethodChannel _channel = MethodChannel('ledgerly/apk_installer');
+  static const _channel = MethodChannel('ledgerly/apk_installer');
 
   /// Whether the user has allowed Ledgerly to install apps
   /// ("Install unknown apps"). Always true below Android 8.

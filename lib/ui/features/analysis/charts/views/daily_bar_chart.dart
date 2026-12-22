@@ -24,10 +24,7 @@ const double _kLabelMinGap = 2;
 /// this many months' width and the chart scrolls (plan D14).
 const int _kAllFullWidthMonths = 24;
 
-const EdgeInsets _kTooltipPadding = EdgeInsets.symmetric(
-  horizontal: 10,
-  vertical: 6,
-);
+const _kTooltipPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 6);
 
 /// fl_chart's default; named so the tooltip can be measured the same way.
 const double _kTooltipMaxContentWidth = 120;
@@ -55,7 +52,7 @@ class const DailyBarChart({
 }
 
 class _DailyBarChartState extends State<DailyBarChart> {
-  final ScrollController _scroll = ScrollController();
+  final _scroll = ScrollController();
 
   /// Shift of the touched bar's tooltip that keeps it inside a scrolling
   /// chart's viewport; 0 when it fits centred, and always for a chart that

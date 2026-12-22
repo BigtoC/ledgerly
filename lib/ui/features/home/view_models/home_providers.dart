@@ -22,8 +22,8 @@ import '../../../../domain/models/currency.dart';
 /// Includes tokens so any historical row whose `currency` was migrated
 /// to a token still resolves; MVP creates only fiat transactions.
 @Dependencies([currencyRepository])
-final StreamProvider<Map<String, Currency>> homeCurrenciesByCodeProvider =
-    StreamProvider.autoDispose((ref) {
+final homeCurrenciesByCodeProvider =
+    StreamProvider.autoDispose<Map<String, Currency>>((ref) {
       final repo = ref.watch(currencyRepositoryProvider);
       return repo
           .watchAll(includeTokens: true)
@@ -32,8 +32,8 @@ final StreamProvider<Map<String, Currency>> homeCurrenciesByCodeProvider =
 
 /// `id → Category` lookup (active + archived) for transaction rows.
 @Dependencies([categoryRepository])
-final StreamProvider<Map<int, Category>> homeCategoriesByIdProvider =
-    StreamProvider.autoDispose((ref) {
+final homeCategoriesByIdProvider =
+    StreamProvider.autoDispose<Map<int, Category>>((ref) {
       final repo = ref.watch(categoryRepositoryProvider);
       return repo
           .watchAll(includeArchived: true)
@@ -42,10 +42,11 @@ final StreamProvider<Map<int, Category>> homeCategoriesByIdProvider =
 
 /// `id → Account` lookup (active + archived) for transaction rows.
 @Dependencies([accountRepository])
-final StreamProvider<Map<int, Account>> homeAccountsByIdProvider =
-    StreamProvider.autoDispose((ref) {
-      final repo = ref.watch(accountRepositoryProvider);
-      return repo
-          .watchAll(includeArchived: true)
-          .map((rows) => {for (final a in rows) a.id: a});
-    }, dependencies: [accountRepositoryProvider]);
+final homeAccountsByIdProvider = StreamProvider.autoDispose<Map<int, Account>>((
+  ref,
+) {
+  final repo = ref.watch(accountRepositoryProvider);
+  return repo
+      .watchAll(includeArchived: true)
+      .map((rows) => {for (final a in rows) a.id: a});
+}, dependencies: [accountRepositoryProvider]);
