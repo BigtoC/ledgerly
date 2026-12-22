@@ -55,7 +55,7 @@ class const DailyBarChart({
 }
 
 class _DailyBarChartState extends State<DailyBarChart> {
-  final _scroll = ScrollController();
+  final ScrollController _scroll = ScrollController();
 
   /// Shift of the touched bar's tooltip that keeps it inside a scrolling
   /// chart's viewport; 0 when it fits centred, and always for a chart that

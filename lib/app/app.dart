@@ -33,7 +33,7 @@ class const App({
 
 class _AppState extends ConsumerState<App> {
   late final AppLifecycleListener _lifecycle;
-  final _messenger = GlobalKey<ScaffoldMessengerState>();
+  final GlobalKey<ScaffoldMessengerState> _messenger = GlobalKey();
 
   @override
   void initState() {

@@ -54,7 +54,7 @@ class SliceDrilldownController extends _$SliceDrilldownController {
   StreamSubscription<List<Transaction>>? _subscription;
   Timer? _undoTimer;
   int? _pendingDeleteId;
-  final Set<int> _committedDeleteIds = <int>{};
+  final Set<int> _committedDeleteIds = {};
   Future<bool>? _commitInFlight;
   int? _commitInFlightId;
   List<Transaction> _lastRows = const [];

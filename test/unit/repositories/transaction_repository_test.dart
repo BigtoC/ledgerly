@@ -56,7 +56,7 @@ Future<int> _insertAccountRaw(
 }
 
 class _SelectCountingInterceptor extends QueryInterceptor {
-  final statements = <String>[];
+  final List<String> statements = [];
 
   @override
   Future<List<Map<String, Object?>>> runSelect(

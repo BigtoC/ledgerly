@@ -59,12 +59,12 @@ class const HomeScreen({super.key}) extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen>
     with SingleTickerProviderStateMixin {
-  static const _kDaySwitchDuration = Duration(milliseconds: 280);
-  static const _kDaySwitchCurve = Curves.easeInOut;
+  static const Duration _kDaySwitchDuration = Duration(milliseconds: 280);
+  static const Curve _kDaySwitchCurve = Curves.easeInOut;
 
   late final AnimationController _daySwitchController;
   late Animation<Offset> _incomingOffset;
-  final Queue<int> _directionQueue = Queue<int>();
+  final Queue<int> _directionQueue = Queue();
 
   /// True while [_runQueuedTransitions] drains the queue. A jump's own
   /// slide is not a drain, so a step queued during it still starts one.

@@ -19,7 +19,7 @@ import 'package:ledgerly/data/services/csv_file_service.dart';
 import 'package:ledgerly/domain/use_cases/csv_export_use_case.dart';
 
 class _FakeCsvFileService({final bool saved = true}) implements CsvFileService {
-  final saves = <({String fileName, Uint8List bytes})>[];
+  final List<({String fileName, Uint8List bytes})> saves = [];
 
   @override
   Future<PickedFile?> pick() => throw UnimplementedError();

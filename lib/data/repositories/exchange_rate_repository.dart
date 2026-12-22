@@ -60,7 +60,7 @@ final class ExchangeRateRepository(
   Future<void>? _inFlight;
   String? _inFlightCurrency;
 
-  final _startupRefresh = Completer<void>();
+  final Completer<void> _startupRefresh = Completer();
 
   /// Completes when the first default-currency-triggered refresh settles
   /// (success, swallowed failure, or no foreign pairs). Post-startup work

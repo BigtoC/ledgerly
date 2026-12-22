@@ -578,13 +578,13 @@ class _Config(
   /// `rule | file | import` keys, see [_Violation.key].
   final Set<String> baseline,
 ) {
-  static const _ruleKeys = {
+  static const Set<String> _ruleKeys = {
     'search_file_path_reg_exp',
     'not_allow_import_reg_exps',
     'ignore_import_reg_exps',
     'not_allow_export_reg_exps',
   };
-  static const _baselineKeys = {'rule', 'file', 'import'};
+  static const Set<String> _baselineKeys = {'rule', 'file', 'import'};
 
   static _Config load(String yaml) {
     final doc = loadYaml(yaml) as YamlMap;

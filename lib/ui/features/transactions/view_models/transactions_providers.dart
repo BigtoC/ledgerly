@@ -11,6 +11,7 @@
 // directly rather than declaring a transactions-local copy.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show StreamProviderFamily;
 import 'package:riverpod_annotation/experimental/scope.dart';
 
 import '../../../../app/providers/repository_providers.dart';
@@ -18,12 +19,11 @@ import '../../../../domain/models/account.dart';
 
 /// Non-archived accounts for the in-form account selector sheet.
 @Dependencies([accountRepository])
-final txActiveAccountsProvider = StreamProvider.autoDispose<List<Account>>((
-  ref,
-) {
-  final repo = ref.watch(accountRepositoryProvider);
-  return repo.watchAll();
-}, dependencies: [accountRepositoryProvider]);
+final StreamProvider<List<Account>> txActiveAccountsProvider =
+    StreamProvider.autoDispose((ref) {
+      final repo = ref.watch(accountRepositoryProvider);
+      return repo.watchAll();
+    }, dependencies: [accountRepositoryProvider]);
 
 /// One-shot account lookup by id. The account picker uses it after
 /// "Create account" to return the account the user just saved, so the
@@ -34,8 +34,8 @@ final txActiveAccountsProvider = StreamProvider.autoDispose<List<Account>>((
 /// be disposed while its `.future` is still loading. The function holds
 /// the app-wide repository and keeps working after this provider goes.
 @Dependencies([accountRepository])
-final txAccountLookupProvider =
-    Provider.autoDispose<Future<Account?> Function(int id)>(
+final Provider<Future<Account?> Function(int id)> txAccountLookupProvider =
+    Provider.autoDispose(
       (ref) => ref.watch(accountRepositoryProvider).getById,
       dependencies: [accountRepositoryProvider],
     );
@@ -43,7 +43,7 @@ final txAccountLookupProvider =
 /// Upper bound on memo suggestions shown under the Memo field. The query
 /// cost is dominated by aggregating the category's rows, not by the
 /// LIMIT, so 6/8/10 benchmark the same.
-const memoSuggestionLimit = 10;
+const int memoSuggestionLimit = 10;
 
 /// A memo suggestion and the account that the memo's most recently
 /// saved transaction used. [account] is null when that account is
@@ -74,17 +74,17 @@ Stream<List<MemoSuggestion>> _memoSuggestions(
 /// Recently used distinct memos for a category, newest first. Drives the
 /// suggestion chips under the transaction form's Memo field. Fetches one
 /// past [memoSuggestionLimit] so the chips know to offer "More".
-final txMemoSuggestionsProvider = StreamProvider.autoDispose
-    .family<List<MemoSuggestion>, int>(
-      (ref, categoryId) =>
-          _memoSuggestions(ref, categoryId, limit: memoSuggestionLimit + 1),
-      dependencies: [transactionRepositoryProvider, txActiveAccountsProvider],
-    );
+final StreamProviderFamily<List<MemoSuggestion>, int>
+txMemoSuggestionsProvider = StreamProvider.autoDispose.family(
+  (ref, categoryId) =>
+      _memoSuggestions(ref, categoryId, limit: memoSuggestionLimit + 1),
+  dependencies: [transactionRepositoryProvider, txActiveAccountsProvider],
+);
 
 /// Every distinct memo used in a category, newest first. Backs the
 /// "More" sheet opened from the memo suggestion chips.
-final txAllMemosProvider = StreamProvider.autoDispose
-    .family<List<MemoSuggestion>, int>(
+final StreamProviderFamily<List<MemoSuggestion>, int> txAllMemosProvider =
+    StreamProvider.autoDispose.family(
       (ref, categoryId) => _memoSuggestions(ref, categoryId),
       dependencies: [transactionRepositoryProvider, txActiveAccountsProvider],
     );

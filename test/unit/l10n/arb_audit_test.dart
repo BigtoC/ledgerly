@@ -27,7 +27,7 @@ const String _l10nDir = 'l10n';
 /// Non-metadata keys defined by plan §5.2–§5.5 plus `appTitle`.
 /// Order mirrors the plan tables so a diff against this list maps 1:1 to
 /// the §5 inventory rows.
-const Set<String> _expectedEnKeys = <String>{
+const Set<String> _expectedEnKeys = {
   // M0-seeded.
   'appTitle',
 

@@ -175,8 +175,8 @@ class _AccountFilterSheetState extends ConsumerState<_AccountFilterSheet> {
     );
   }
 
-  static const _darkInk = Color(0xFF1B1B1B);
-  static const _lightInk = Color(0xFFFFFFFF);
+  static const Color _darkInk = Color(0xFF1B1B1B);
+  static const Color _lightInk = Color(0xFFFFFFFF);
 
   Widget _accountRow(
     ChartsAccountFilterOption option,

@@ -72,7 +72,7 @@ final class SliceDrilldownControllerProvider
 }
 
 String _$sliceDrilldownControllerHash() =>
-    r'3e8d6c2a1dc0be93e5267c55297d4a8e0df76526';
+    r'5a36a57f9c98b15306effb525b7cf0615ed9e2d7';
 
 abstract class _$SliceDrilldownController
     extends $StreamNotifier<SliceDrilldownData> {

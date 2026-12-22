@@ -63,7 +63,7 @@ class _FakeBackupController(
   void startBackup() => state = const BackupState.working(BackupJob.backup);
 }
 
-final _en = lookupAppLocalizations(const Locale('en'));
+final AppLocalizations _en = lookupAppLocalizations(const Locale('en'));
 
 const _email = 'me@example.com';
 

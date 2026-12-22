@@ -55,7 +55,9 @@ export '../unit/repositories/_harness/test_app_database.dart'
 /// The [DatabaseFileService] for `bootstrapFor` calls on an in-memory
 /// database. Its documents folder does not exist, so it finds no staged
 /// restore and no `.old`: bootstrap never swaps or rolls back.
-const noRestoreFiles = DatabaseFileService(documentsDirectory: _noDocuments);
+const DatabaseFileService noRestoreFiles = DatabaseFileService(
+  documentsDirectory: _noDocuments,
+);
 
 Future<Directory> _noDocuments() async => Directory('/nonexistent-ledgerly');
 

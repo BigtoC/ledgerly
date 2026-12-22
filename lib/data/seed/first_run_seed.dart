@@ -43,7 +43,7 @@ import '../services/locale_service.dart';
 // position (index 0 → `sortOrder 0`); currencies set it explicitly.
 
 /// 11 seeded currencies (Stream C plan §2.3 Step 1, §12 Q6).
-const List<Currency> _kSeededCurrencies = <Currency>[
+const List<Currency> _kSeededCurrencies = [
   Currency(
     code: 'USD',
     decimals: 2,

@@ -35,20 +35,21 @@ class CsvFileService {
        _systemTemporaryDirectory =
            systemTemporaryDirectory ?? (() => Directory.systemTemp);
 
-  static const _csvTypeGroup = file_selector.XTypeGroup(
-    label: 'CSV',
-    extensions: ['csv'],
-    mimeTypes: [
-      'text/csv',
-      'text/comma-separated-values',
-      'text/plain',
-      'application/vnd.ms-excel',
-    ],
-    uniformTypeIdentifiers: [
-      'public.comma-separated-values-text',
-      'public.plain-text',
-    ],
-  );
+  static const file_selector.XTypeGroup _csvTypeGroup =
+      file_selector.XTypeGroup(
+        label: 'CSV',
+        extensions: ['csv'],
+        mimeTypes: [
+          'text/csv',
+          'text/comma-separated-values',
+          'text/plain',
+          'application/vnd.ms-excel',
+        ],
+        uniformTypeIdentifiers: [
+          'public.comma-separated-values-text',
+          'public.plain-text',
+        ],
+      );
 
   final Future<file_selector.XFile?> Function() _openFile;
   final SaveFile _saveFile;
@@ -60,7 +61,7 @@ class CsvFileService {
 
   /// The public Downloads folder as a Storage Access Framework document,
   /// where the Android save dialog opens. iOS ignores it.
-  static const _androidDownloads =
+  static const String _androidDownloads =
       'content://com.android.externalstorage.documents/document/primary%3ADownload';
 
   static Future<bool> _saveCsvFile({

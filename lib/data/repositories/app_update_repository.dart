@@ -46,13 +46,13 @@ class AppUpdateRepository(
 }) {
   /// ABI suffix used in the release APK names
   /// (`ledgerly-vX.Y.Z-<suffix>.apk`).
-  static const _apkAbi = {
+  static const Map<Abi, String> _apkAbi = {
     Abi.androidArm64: 'arm64-v8a',
     Abi.androidArm: 'armeabi-v7a',
     Abi.androidX64: 'x86_64',
   };
 
-  static final _sha256Digest = RegExp(r'^sha256:([0-9a-fA-F]{64})$');
+  static final RegExp _sha256Digest = RegExp(r'^sha256:([0-9a-fA-F]{64})$');
 
   /// Whether this device can install a published APK. When false,
   /// [findUpdate] makes no request, so callers need not wait to call it.

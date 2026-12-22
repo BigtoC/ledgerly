@@ -31,9 +31,9 @@ typedef FetchedRate = ({
 ///
 /// See `docs/superpowers/specs/2026-05-14-multi-currency-conversion-design.md`.
 class ExchangeRateService(final Dio _dio) {
-  static const _baseUrl = String.fromEnvironment('FOREX_API_URL');
+  static const String _baseUrl = String.fromEnvironment('FOREX_API_URL');
 
-  static final _iso4217 = RegExp(r'^[A-Za-z]{3}$');
+  static final RegExp _iso4217 = RegExp(r'^[A-Za-z]{3}$');
 
   /// Fetches rates for the given currency pairs.
   ///

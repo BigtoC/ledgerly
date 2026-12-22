@@ -138,7 +138,7 @@ class _CreateAccountTypeForm extends ConsumerStatefulWidget {
 
 class _CreateAccountTypeFormState
     extends ConsumerState<_CreateAccountTypeForm> {
-  final _nameCtrl = TextEditingController();
+  final TextEditingController _nameCtrl = TextEditingController();
   Currency? _defaultCurrency;
   bool _saving = false;
   String? _errorMessage;

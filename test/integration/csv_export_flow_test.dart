@@ -26,7 +26,7 @@ import 'package:ledgerly/ui/features/settings/csv_export/views/csv_export_screen
 import '../support/test_app.dart';
 
 class _SavingCsvFileService implements CsvFileService {
-  final saves = <({String fileName, Uint8List bytes})>[];
+  final List<({String fileName, Uint8List bytes})> saves = [];
 
   @override
   Future<PickedFile?> pick() => throw UnimplementedError();

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart'
+    show FutureProviderFamily, StreamProviderFamily;
 import 'package:riverpod_annotation/experimental/scope.dart';
 
 import '../../../../app/providers/default_currency_provider.dart';
@@ -13,8 +15,8 @@ import '../../../../domain/models/account_type.dart';
 import '../../../../domain/models/currency.dart';
 import 'accounts_state.dart';
 
-final accountTypeByIdProvider = StreamProvider.autoDispose
-    .family<AccountType?, int>((ref, id) {
+final StreamProviderFamily<AccountType?, int> accountTypeByIdProvider =
+    StreamProvider.autoDispose.family((ref, id) {
       final repo = ref.watch(accountTypeRepositoryProvider);
       return repo.watchAll(includeArchived: true).map((rows) {
         for (final row in rows) {
@@ -25,26 +27,26 @@ final accountTypeByIdProvider = StreamProvider.autoDispose
     }, dependencies: [accountTypeRepositoryProvider]);
 
 @Dependencies([accountTypeRepository])
-final accountTypesProvider = StreamProvider.autoDispose<List<AccountType>>((
-  ref,
-) {
-  final repo = ref.watch(accountTypeRepositoryProvider);
-  return repo.watchAll();
-}, dependencies: [accountTypeRepositoryProvider]);
+final StreamProvider<List<AccountType>> accountTypesProvider =
+    StreamProvider.autoDispose((ref) {
+      final repo = ref.watch(accountTypeRepositoryProvider);
+      return repo.watchAll();
+    }, dependencies: [accountTypeRepositoryProvider]);
 
 @Dependencies([currencyRepository])
-final selectableCurrenciesProvider = StreamProvider.autoDispose<List<Currency>>(
-  // watchAll excludes tokens by default.
-  (ref) => ref.watch(currencyRepositoryProvider).watchAll(),
-  dependencies: [currencyRepositoryProvider],
-);
+final StreamProvider<List<Currency>> selectableCurrenciesProvider =
+    StreamProvider.autoDispose(
+      // watchAll excludes tokens by default.
+      (ref) => ref.watch(currencyRepositoryProvider).watchAll(),
+      dependencies: [currencyRepositoryProvider],
+    );
 
 /// Read-only map from currency code (uppercase) to [Currency] model.
 /// Used by [AccountTile] to resolve decimals/symbol for grouped balance
 /// formatting without passing a full currency list down the widget tree.
 @Dependencies([currencyRepository])
-final currenciesByCodeProvider =
-    StreamProvider.autoDispose<Map<String, Currency>>((ref) {
+final StreamProvider<Map<String, Currency>> currenciesByCodeProvider =
+    StreamProvider.autoDispose((ref) {
       final repo = ref.watch(currencyRepositoryProvider);
       return repo.watchAll().map(
         (rows) => {for (final c in rows) c.code.toUpperCase(): c},
@@ -60,43 +62,43 @@ class const AccountFormSeedData({
   const AccountFormSeedData.missing() : this(isMissing: true);
 }
 
-final accountFormSeedDataProvider = FutureProvider.autoDispose
-    .family<AccountFormSeedData, int?>(
-      (ref, accountId) async {
-        final accountRepo = ref.read(accountRepositoryProvider);
-        final typeRepo = ref.read(accountTypeRepositoryProvider);
-        final prefs = ref.read(userPreferencesRepositoryProvider);
-        final currencies = ref.read(currencyRepositoryProvider);
+final FutureProviderFamily<AccountFormSeedData, int?>
+accountFormSeedDataProvider = FutureProvider.autoDispose.family(
+  (ref, accountId) async {
+    final accountRepo = ref.read(accountRepositoryProvider);
+    final typeRepo = ref.read(accountTypeRepositoryProvider);
+    final prefs = ref.read(userPreferencesRepositoryProvider);
+    final currencies = ref.read(currencyRepositoryProvider);
 
-        if (accountId != null) {
-          final account = await accountRepo.getById(accountId);
-          if (account == null) {
-            return const AccountFormSeedData.missing();
-          }
-          final type = await typeRepo.getById(account.accountTypeId);
-          return AccountFormSeedData(account: account, accountType: type);
-        }
+    if (accountId != null) {
+      final account = await accountRepo.getById(accountId);
+      if (account == null) {
+        return const AccountFormSeedData.missing();
+      }
+      final type = await typeRepo.getById(account.accountTypeId);
+      return AccountFormSeedData(account: account, accountType: type);
+    }
 
-        final code = await prefs.getDefaultCurrency();
-        final defaultCurrency = await currencies.getByCode(code);
-        return AccountFormSeedData(defaultCurrency: defaultCurrency);
-      },
-      dependencies: [
-        accountRepositoryProvider,
-        accountTypeRepositoryProvider,
-        userPreferencesRepositoryProvider,
-        currencyRepositoryProvider,
-      ],
-    );
+    final code = await prefs.getDefaultCurrency();
+    final defaultCurrency = await currencies.getByCode(code);
+    return AccountFormSeedData(defaultCurrency: defaultCurrency);
+  },
+  dependencies: [
+    accountRepositoryProvider,
+    accountTypeRepositoryProvider,
+    userPreferencesRepositoryProvider,
+    currencyRepositoryProvider,
+  ],
+);
 
 @Dependencies([initialDefaultCurrency, defaultCurrency, exchangeRateRepository])
 class AccountFormActions(
   final AccountRepository _accountRepository,
   final Ref _ref,
 ) {
-  final _pendingCodes = <String>{};
+  final Set<String> _pendingCodes = {};
   Timer? _debounce;
-  static const _debounceWindow = Duration(seconds: 30);
+  static const Duration _debounceWindow = Duration(seconds: 30);
 
   /// Saves [draft] and never throws; the form switches on the outcome.
   Future<SaveAccountOutcome> save(Account draft) async {
@@ -134,7 +136,7 @@ class AccountFormActions(
   defaultCurrency,
   exchangeRateRepository,
 ])
-final accountFormActionsProvider = Provider<AccountFormActions>(
+final Provider<AccountFormActions> accountFormActionsProvider = Provider(
   (ref) {
     final actions = AccountFormActions(
       ref.read(accountRepositoryProvider),
@@ -182,9 +184,9 @@ class AccountTypeCreationActions(final AccountTypeRepository _repository) {
 }
 
 @Dependencies([accountTypeRepository])
-final accountTypeCreationActionsProvider = Provider<AccountTypeCreationActions>(
-  (ref) {
-    return AccountTypeCreationActions(ref.read(accountTypeRepositoryProvider));
-  },
-  dependencies: [accountTypeRepositoryProvider],
-);
+final Provider<AccountTypeCreationActions> accountTypeCreationActionsProvider =
+    Provider((ref) {
+      return AccountTypeCreationActions(
+        ref.read(accountTypeRepositoryProvider),
+      );
+    }, dependencies: [accountTypeRepositoryProvider]);
