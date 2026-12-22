@@ -24,7 +24,7 @@ PR #135 removed 2,831 lines (1,614 hand-written `lib/` lines) without changing b
 
   If one almost fits, extend it rather than copy it, but only when the extended helper plus your call is shorter than a local copy (count after `dart format`). Don't add a flag that only one caller sets just to merge an existing copy.
 - **What Dart, Flutter or Drift already does.** Before you write code, and after any SDK or dependency upgrade, check whether a feature of the Dart language, of Flutter or of a package in `pubspec.yaml` already does the job in less code. Read the release notes or changelog of the pinned version. Primary constructors (Dart 3.13, #154) were in the SDK for a whole release before anyone used them. Use:
-  - primary constructors and declaring parameters when a constructor only stores its arguments (`this.x`, `super.x`): `class const Foo({required final int count, super.key}) extends StatelessWidget`. Keep each field's doc comment on its parameter, and give a class whose fields all moved into the header a `;` body. Keep the classic constructor when the header would be an empty `()` (no fields, as with `const Foo();` or `const Foo._()`), when it needs an initializer list or a `this : super(...)` body, or when it saves no line after `dart format`. Don't enable the experimental `use_primary_constructors` lint, because it asks for those empty `()` headers.
+  - primary constructors and declaring parameters when a constructor only stores its arguments (`this.x`, `super.x`): `class const Foo({required final int count, super.key}) extends StatelessWidget`. Keep each field's doc comment on its parameter, and give a class whose fields all moved into the header a `;` body. Keep a constructor in the class body, written with `new` or `factory` instead of the class name, when the header would be an empty `()` (no fields, as with `const new();` or `const new _();`), when it needs an initializer list or a `this : super(...)` body, or when it saves no line after `dart format`. Don't enable the experimental `use_primary_constructors` lint, because it asks for those empty `()` headers.
   - `table.count(where:)`, not hand-rolled COUNT queries
   - `math.pow`, not loops
   - `DateTime(y, m + 1)` to roll month 13 into January, with no December special case. It rolls an overflowing day too, so clamp the day first, as `_clampDay` in `recurring_rules_repository.dart` does.
@@ -66,11 +66,15 @@ PR #135 removed 2,831 lines (1,614 hand-written `lib/` lines) without changing b
   - route `extra` keys
   - ARB keys in every locale file
 
-**Type annotations** (Dart in the app, TypeScript in `site/`):
+**Type annotations** follow [Effective Dart](https://dart.dev/effective-dart/design#types), which wins if a rule here conflicts with it:
 
-- **Always write the type** of public APIs, function parameters and return values, and class fields.
-- **Let a local variable infer its type** when the initializer makes it obvious: `final user = User()`, not `final User user = User()`. Annotate a local only when the inferred type is `dynamic`/`any`, too wide or hard to see.
-- **Never leave an implicit `dynamic` or `any`.** `strict-casts`, `strict-inference` and `strict-raw-types` in `analysis_options.yaml`, and `strict` from `astro/tsconfigs/strict` in `site/tsconfig.json`, catch most cases, so don't loosen them. They miss a local that takes its value from a `dynamic`/`any` expression, such as `final name = json['name']`. Write `final name = json['name'] as String`.
+- **Write the type** of the parameters and return value of every top-level function and class member (setters take no return type), and of every variable without an initializer.
+- **Annotate a field or top-level variable, public or private, unless its initializer makes the type obvious**, as a literal, a constructor call, a typed constant or explicit type arguments do: `final _controller = TextEditingController()`, but `final Category _salary = _cat(90)`. When in doubt, annotate.
+- **Don't annotate** an initialized local (`final user = User()`), a closure parameter that Dart infers, or a `this.`/`super.` parameter. Annotate a local or closure parameter only when the inferred type isn't the one you want: `const double padding = 24`.
+- **Don't write inferred type arguments:** `final Completer<void> _done = Completer()` or `final _done = Completer<void>()`, not both.
+- **Never let inference fail to `dynamic`.** The `strict-*` modes in `analysis_options.yaml` report that, so don't loosen them. They don't report a `dynamic` that comes from an API, such as `final rate = json['rate']`. That needs no annotation, but check it with `is` or cast it before using its members. For a value of any type, write `Object?`, not `dynamic`.
+
+In `site/`, `strict` from `astro/tsconfigs/strict` does the same job for `any`. Write the parameter and return types of exported functions there.
 
 ## 3. Surgical changes
 
