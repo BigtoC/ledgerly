@@ -26,7 +26,7 @@ class _SeedHarness._(
   final AccountRepository accounts,
   final UserPreferencesRepository preferences,
 ) {
-  factory _SeedHarness.fresh() {
+  factory fresh() {
     final db = newTestAppDatabase();
     final currencies = DriftCurrencyRepository(db);
     final categories = DriftCategoryRepository(db);
@@ -430,7 +430,7 @@ void main() {
 
 /// Domain-local sentinel for the injected-failure test.
 class _InjectedSeedFailure implements Exception {
-  const _InjectedSeedFailure();
+  const new();
 
   @override
   String toString() => '_InjectedSeedFailure';

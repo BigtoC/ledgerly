@@ -664,7 +664,7 @@ String _normalise(String path, String uri) {
 }
 
 class _Directive {
-  _Directive(this.line, this.uri, {required this.isExport});
+  new(this.line, this.uri, {required this.isExport});
 
   final int line;
   final String uri;

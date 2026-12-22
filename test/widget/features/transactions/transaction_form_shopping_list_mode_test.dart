@@ -121,7 +121,7 @@ ShoppingListItem _draft({
 );
 
 class _HomeStub extends StatelessWidget {
-  const _HomeStub();
+  const new();
 
   @override
   Widget build(BuildContext context) => const Scaffold(body: Text('home-stub'));
