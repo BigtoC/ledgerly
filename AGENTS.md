@@ -69,9 +69,10 @@ PR #135 removed 2,831 lines (1,614 hand-written `lib/` lines) without changing b
 **Type annotations** follow [Effective Dart](https://dart.dev/effective-dart/design#types), which wins if a rule here conflicts with it:
 
 - **Write the type** of the parameters and return value of every top-level function and class member (setters take no return type), and of every variable without an initializer.
-- **Annotate a field or top-level variable, public or private, unless its initializer makes the type obvious**, as a literal, a constructor call, a typed constant or explicit type arguments do: `final _controller = TextEditingController()`, but `final Category _salary = _cat(90)`. When in doubt, annotate.
+- **Always write the type of class fields and public top-level variables**, even when the initializer makes it obvious, because it makes review easier. Effective Dart allows this: `final TextEditingController _controller = TextEditingController()`.
+- **Annotate a private top-level variable unless its initializer makes the type obvious**, as a literal, a constructor call, a typed constant or explicit type arguments do: `final _date = DateTime(2026)`, but `final Category _salary = _cat(90)`. When in doubt, annotate.
 - **Don't annotate** an initialized local (`final user = User()`), a closure parameter that Dart infers, or a `this.`/`super.` parameter. Annotate a local or closure parameter only when the inferred type isn't the one you want: `const double padding = 24`.
-- **Don't write inferred type arguments:** `final Completer<void> _done = Completer()` or `final _done = Completer<void>()`, not both.
+- **Don't write inferred type arguments:** `final Completer<void> _done = Completer()` for a field, `final done = Completer<void>()` for a local, never both.
 - **Never let inference fail to `dynamic`.** The `strict-*` modes in `analysis_options.yaml` report that, so don't loosen them. They don't report a `dynamic` that comes from an API, such as `final rate = json['rate']`. That needs no annotation, but check it with `is` or cast it before using its members. For a value of any type, write `Object?`, not `dynamic`.
 
 In `site/`, `strict` from `astro/tsconfigs/strict` does the same job for `any`. Write the parameter and return types of exported functions there.
