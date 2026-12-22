@@ -23,10 +23,8 @@ typedef LatestRelease = ({String tagName, List<ReleaseAsset> assets});
 /// `AvailableAppUpdate.checkAfter`, which logs only the exception type; a
 /// failed download is wrapped by the repository.
 class AppReleaseService {
-  AppReleaseService(
-    this._dio, {
-    Future<Directory> Function()? temporaryDirectory,
-  }) : _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
+  new(this._dio, {Future<Directory> Function()? temporaryDirectory})
+    : _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
 
   final Dio _dio;
   final Future<Directory> Function() _temporaryDirectory;

@@ -36,12 +36,12 @@ typedef CategorySearchDetailEffectListener = void Function(
 );
 
 sealed class CategorySearchDetailEffect {
-  const CategorySearchDetailEffect();
+  const new();
 }
 
 final class CategorySearchDetailDeleteFailedEffect
     extends CategorySearchDetailEffect {
-  const CategorySearchDetailDeleteFailedEffect();
+  const new();
 }
 
 @Riverpod(dependencies: [transactionRepository, AnalysisController])

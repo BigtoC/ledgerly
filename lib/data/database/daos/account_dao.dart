@@ -12,7 +12,7 @@ part 'account_dao.g.dart';
 /// returns Drift rows only.
 @DriftAccessor(tables: [Accounts])
 class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
-  AccountDao(super.db);
+  new(super.db);
 
   /// Watch every account, optionally excluding archived rows.
   Stream<List<AccountRow>> watchAll({bool includeArchived = false}) {

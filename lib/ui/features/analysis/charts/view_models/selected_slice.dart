@@ -11,16 +11,15 @@ part 'selected_slice.freezed.dart';
 @freezed
 sealed class SelectedSlice with _$SelectedSlice {
   /// Drill-down into a category, aggregating all of its currencies.
-  const factory SelectedSlice.category(int categoryId) = SelectedCategorySlice;
+  const factory category(int categoryId) = SelectedCategorySlice;
 
   /// Drill-down into an account. In this MVP the selection identity is the
   /// account id only; account-level currency splitting can be added later
   /// if the chart ever emits per-(account, currency) slices.
-  const factory SelectedSlice.account(int accountId) = SelectedAccountSlice;
+  const factory account(int accountId) = SelectedAccountSlice;
 
   /// Drill-down into a currency.
-  const factory SelectedSlice.currency(String currencyCode) =
-      SelectedCurrencySlice;
+  const factory currency(String currencyCode) = SelectedCurrencySlice;
 }
 
 /// Translates a typed selection into plain `(categoryId, accountId,

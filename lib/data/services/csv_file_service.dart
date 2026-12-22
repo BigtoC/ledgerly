@@ -24,7 +24,7 @@ typedef PickedFile = ({String name, Uint8List bytes});
 /// `tmp/`. Those copies hold financial data, so [pick] deletes them. File
 /// names are never logged.
 class CsvFileService {
-  CsvFileService({
+  new({
     Future<file_selector.XFile?> Function()? openFile,
     SaveFile? saveFile,
     Future<Directory> Function()? temporaryDirectory,

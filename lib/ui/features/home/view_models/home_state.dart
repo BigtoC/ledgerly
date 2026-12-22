@@ -15,14 +15,14 @@ part 'home_state.freezed.dart';
 @freezed
 sealed class HomeState with _$HomeState {
   /// Pre-first emission from the underlying streams.
-  const factory HomeState.loading() = HomeLoading;
+  const factory loading() = HomeLoading;
 
   /// First-run / no-history terminal state. Renders empty CTA.
-  const factory HomeState.empty({required DateTime selectedDay}) = HomeEmpty;
+  const factory empty({required DateTime selectedDay}) = HomeEmpty;
 
   /// Populated state. Covers both days with rows and gap-day empties
   /// (when `transactionsForDay.isEmpty`).
-  const factory HomeState.data({
+  const factory data({
     required DateTime selectedDay,
     required DateTime today,
     required List<Transaction> transactionsForDay,
@@ -33,5 +33,5 @@ sealed class HomeState with _$HomeState {
   }) = HomeData;
 
   /// Upstream stream failure.
-  const factory HomeState.error(Object error, StackTrace stack) = HomeError;
+  const factory error(Object error, StackTrace stack) = HomeError;
 }

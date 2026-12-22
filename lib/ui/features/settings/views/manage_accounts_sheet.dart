@@ -59,7 +59,7 @@ Future<void> showManageAccountsSheet(BuildContext context) {
   defaultCurrency,
 ])
 class _ManageAccountsContent extends ConsumerWidget {
-  const _ManageAccountsContent();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

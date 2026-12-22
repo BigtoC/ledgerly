@@ -14,7 +14,7 @@ part 'splash_state.freezed.dart';
 @freezed
 sealed class SplashState with _$SplashState {
   /// Pre-first-emission from the underlying preference streams.
-  const factory SplashState.loading() = SplashLoading;
+  const factory loading() = SplashLoading;
 
   /// Fully-resolved day counter ready to render.
   ///
@@ -23,7 +23,7 @@ sealed class SplashState with _$SplashState {
   /// runs (`isDate: true`) with the rainbow gradient and the rest as
   /// plain white text. Substitution and the auto-prepend rule for
   /// missing `{date}` happen in the controller, never in `build()`.
-  const factory SplashState.data({
+  const factory data({
     required DateTime startDate,
     required int dayCount,
     required List<SplashTextSegment> displayTextSegments,
@@ -36,9 +36,9 @@ sealed class SplashState with _$SplashState {
 sealed class SetSplashStartDateOutcome with _$SetSplashStartDateOutcome {
   /// Written. The start-date stream re-emits and the screen swaps the prompt
   /// for the day counter; the widget does nothing more.
-  const factory SetSplashStartDateOutcome.ok() = SetSplashStartDateOk;
+  const factory ok() = SetSplashStartDateOk;
 
   /// The write failed. The prompt stays; the widget shows
   /// `errorSnackbarGeneric`.
-  const factory SetSplashStartDateOutcome.failed() = SetSplashStartDateFailed;
+  const factory failed() = SetSplashStartDateFailed;
 }

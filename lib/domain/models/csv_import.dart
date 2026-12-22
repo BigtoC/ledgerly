@@ -68,7 +68,7 @@ enum CsvRowErrorReason {
 /// values, so the preview and logs stay free of memos and amounts.
 @freezed
 abstract class CsvRowError with _$CsvRowError {
-  const factory CsvRowError({
+  const factory({
     /// 1-based physical line in the file; the header is line 1.
     required int lineNumber,
     required CsvRowErrorReason reason,
@@ -83,7 +83,7 @@ abstract class CsvRowError with _$CsvRowError {
 /// lookup and rounding (both need the database).
 @freezed
 abstract class ParsedCsvRow with _$ParsedCsvRow {
-  const factory ParsedCsvRow({
+  const factory({
     /// 1-based physical line where the row starts.
     required int line,
 
@@ -122,7 +122,7 @@ abstract class ParsedCsvRow with _$ParsedCsvRow {
 /// error per skipped row.
 @freezed
 abstract class CsvParseResult with _$CsvParseResult {
-  const factory CsvParseResult({
+  const factory({
     required List<ParsedCsvRow> rows,
     required List<CsvRowError> errors,
   }) = _CsvParseResult;
@@ -136,9 +136,9 @@ typedef CsvCategoryKey = ({String value, CategoryType? type});
 /// A valid row ready to import: currency resolved and amount rounded.
 @freezed
 abstract class CsvImportRow with _$CsvImportRow {
-  const CsvImportRow._();
+  const new _();
 
-  const factory CsvImportRow({
+  const factory({
     /// 1-based physical line where the row starts.
     required int line,
 
@@ -175,7 +175,7 @@ abstract class CsvImportRow with _$CsvImportRow {
 /// Output of loading a file.
 @freezed
 abstract class CsvLoadResult with _$CsvLoadResult {
-  const factory CsvLoadResult({
+  const factory({
     required String fileName,
 
     /// Every valid row in file order, duplicates included. Becomes
@@ -195,18 +195,17 @@ abstract class CsvLoadResult with _$CsvLoadResult {
 @freezed
 sealed class AccountResolution with _$AccountResolution {
   /// An account that already exists (active or archived).
-  const factory AccountResolution.existing(int accountId) =
-      ExistingAccountResolution;
+  const factory existing(int accountId) = ExistingAccountResolution;
 
   /// A new account [name] of the existing type [accountTypeId].
-  const factory AccountResolution.createAccount({
+  const factory createAccount({
     required String name,
     required int accountTypeId,
     required String currencyCode,
   }) = CreateAccountResolution;
 
   /// A new account type named [name] plus an account [name] of that type.
-  const factory AccountResolution.createTypeAndAccount({
+  const factory createTypeAndAccount({
     required String name,
     required String currencyCode,
   }) = CreateTypeAndAccountResolution;
@@ -216,19 +215,16 @@ sealed class AccountResolution with _$AccountResolution {
 @freezed
 sealed class CategoryResolution with _$CategoryResolution {
   /// A category that already exists (active or archived).
-  const factory CategoryResolution.existing(int categoryId) =
-      ExistingCategoryResolution;
+  const factory existing(int categoryId) = ExistingCategoryResolution;
 
   /// A new custom category.
-  const factory CategoryResolution.create({
-    required String name,
-    required CategoryType type,
-  }) = CreateCategoryResolution;
+  const factory create({required String name, required CategoryType type}) =
+      CreateCategoryResolution;
 
   /// Fortune City's income marker (收入): each row goes to
   /// [salaryCategoryId] when its note is a Salary label (see
   /// [CsvImportPlan.salaryNotes]), otherwise to [otherCategoryId].
-  const factory CategoryResolution.incomeByNote({
+  const factory incomeByNote({
     required int salaryCategoryId,
     required int otherCategoryId,
   }) = IncomeByNoteCategoryResolution;
@@ -239,7 +235,7 @@ sealed class CategoryResolution with _$CategoryResolution {
 /// every row the commit's duplicate recount leaves.
 @freezed
 abstract class CsvImportPlan with _$CsvImportPlan {
-  const factory CsvImportPlan({
+  const factory({
     /// [CsvLoadResult.validRows], duplicates included: the commit recounts
     /// them against the database.
     required List<CsvImportRow> rows,
@@ -256,7 +252,7 @@ abstract class CsvImportPlan with _$CsvImportPlan {
 /// recount, so they can differ from the preview's.
 @freezed
 abstract class CsvImportResult with _$CsvImportResult {
-  const factory CsvImportResult({
+  const factory({
     required int importedCount,
     required int duplicateCount,
     required int createdAccountCount,

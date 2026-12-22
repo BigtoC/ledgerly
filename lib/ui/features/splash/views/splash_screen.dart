@@ -168,7 +168,7 @@ class const _SplashDisplayText({
 }
 
 class _SplashErrorSurface extends StatelessWidget {
-  const _SplashErrorSurface();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +180,7 @@ class _SplashErrorSurface extends StatelessWidget {
 
 @Dependencies([splashClock, SplashController])
 class _LaunchTimeStartDatePrompt extends ConsumerWidget {
-  const _LaunchTimeStartDatePrompt();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

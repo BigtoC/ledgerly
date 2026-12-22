@@ -31,7 +31,7 @@ class const CategoryRepositoryException(super.message)
 /// change `Category.type` on a row that already has a referencing
 /// transaction. G5 — PRD.md 293-294, 315, 735-737.
 class CategoryTypeLockedException extends RepositoryException {
-  const CategoryTypeLockedException(this.id)
+  const new(this.id)
     : super(
         'Category type is locked after first transaction; '
         'create a new category instead (id: $id).',
@@ -45,15 +45,14 @@ class CategoryTypeLockedException extends RepositoryException {
 /// hard-delete a category that has at least one referencing
 /// transaction. Caller should archive instead. G6 — PRD.md 315-316.
 class CategoryInUseException extends RepositoryException {
-  const CategoryInUseException(this.id)
-    : super('Category $id is in use and cannot be deleted.');
+  const new(this.id) : super('Category $id is in use and cannot be deleted.');
 
   /// The category id whose deletion is blocked.
   final int id;
 }
 
 class CategoryHasRecurringRuleException extends RepositoryException {
-  const CategoryHasRecurringRuleException(this.id)
+  const new(this.id)
     : super(
         'Category $id is referenced by an active recurring rule and cannot be archived.',
       );

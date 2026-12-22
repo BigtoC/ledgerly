@@ -12,11 +12,9 @@ part 'splash_redirect_provider.g.dart';
 /// `redirect:`. Updated from long-lived stream subscriptions; notifies
 /// listeners only when a field value actually changes (duplicate-value no-op).
 class SplashGateSnapshot extends ChangeNotifier {
-  SplashGateSnapshot.withInitial({
-    required bool enabled,
-    required DateTime? startDate,
-  }) : splashEnabled = enabled,
-       splashStartDate = startDate;
+  new withInitial({required bool enabled, required DateTime? startDate})
+    : splashEnabled = enabled,
+      splashStartDate = startDate;
 
   bool splashEnabled;
   DateTime? splashStartDate;

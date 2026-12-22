@@ -103,7 +103,7 @@ class _FakeAccountsController(
   defaultCurrency,
 ])
 class _LiveBody extends ConsumerWidget {
-  const _LiveBody();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

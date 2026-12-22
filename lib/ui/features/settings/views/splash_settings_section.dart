@@ -94,7 +94,7 @@ class const SplashSettingsSection({
 }
 
 class _SplashPreviewTile extends StatelessWidget {
-  const _SplashPreviewTile();
+  const new();
 
   @override
   Widget build(BuildContext context) {

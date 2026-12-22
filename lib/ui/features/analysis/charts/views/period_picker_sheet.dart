@@ -38,7 +38,7 @@ Future<void> showPeriodPicker(BuildContext context) {
 /// [ChartsSelectionController.setAnchor] and closes the route.
 @Dependencies([chartsDateBounds, ChartsSelectionController])
 class PeriodPickerSheet extends ConsumerStatefulWidget {
-  const PeriodPickerSheet({super.key, required this.showHandle});
+  const new({super.key, required this.showHandle});
 
   /// The drag handle belongs to the bottom-sheet form only.
   final bool showHandle;

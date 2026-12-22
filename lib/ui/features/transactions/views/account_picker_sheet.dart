@@ -27,7 +27,7 @@ Future<Account?> showAccountPickerSheet(BuildContext context) {
 }
 
 class _AccountPickerSheet extends ConsumerWidget {
-  const _AccountPickerSheet();
+  const new();
 
   Future<void> _onCreateAccount(BuildContext context, WidgetRef ref) async {
     final savedId = await context.push<int>('/settings/manage-accounts/new');

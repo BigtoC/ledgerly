@@ -21,7 +21,7 @@ part 'pending_controller.g.dart';
 typedef PendingEffectListener = void Function(PendingEffect effect);
 
 sealed class PendingEffect {
-  const PendingEffect();
+  const new();
 }
 
 /// Fired after a successful approve. PendingSnackBars shows a SnackBar
@@ -31,11 +31,11 @@ final class const PendingApproveSucceededEffect({
 }) extends PendingEffect;
 
 final class PendingApproveFailedEffect extends PendingEffect {
-  const PendingApproveFailedEffect();
+  const new();
 }
 
 final class PendingSkipFailedEffect extends PendingEffect {
-  const PendingSkipFailedEffect();
+  const new();
 }
 
 @Riverpod(keepAlive: true, dependencies: [pendingTransactionRepository])
@@ -137,7 +137,7 @@ class PendingController extends _$PendingController {
 // ---------- Internal stream composition ----------
 
 class _Composer {
-  _Composer({required this._repo, required this._skippingIdGetter}) {
+  new({required this._repo, required this._skippingIdGetter}) {
     _out = StreamController<PendingState>.broadcast(
       onListen: _start,
       onCancel: _stop,

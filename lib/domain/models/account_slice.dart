@@ -6,7 +6,7 @@ part 'account_slice.freezed.dart';
 /// `TransactionRepository.watchByAccountInRange`.
 @freezed
 abstract class AccountSlice with _$AccountSlice {
-  const factory AccountSlice({
+  const factory({
     required int accountId,
     required String currencyCode,
     required int totalMinorUnits,

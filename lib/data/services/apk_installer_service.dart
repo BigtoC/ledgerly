@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 ///
 /// Android only: callers check `AppUpdateRepository.isSupported` first.
 class ApkInstallerService {
-  const ApkInstallerService();
+  const new();
 
   static const _channel = MethodChannel('ledgerly/apk_installer');
 

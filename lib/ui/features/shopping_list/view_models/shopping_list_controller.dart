@@ -31,11 +31,11 @@ part 'shopping_list_controller.g.dart';
 typedef ShoppingListEffectListener = void Function(ShoppingListEffect effect);
 
 sealed class ShoppingListEffect {
-  const ShoppingListEffect();
+  const new();
 }
 
 final class ShoppingListDeleteFailedEffect extends ShoppingListEffect {
-  const ShoppingListDeleteFailedEffect();
+  const new();
 }
 
 @Riverpod(dependencies: [shoppingListRepository])
@@ -124,7 +124,7 @@ class ShoppingListController extends _$ShoppingListController {
 /// Owns the upstream subscription and maps it into a single
 /// [ShoppingListState] broadcast stream.
 class _Composer {
-  _Composer({required this._repo, required this._pendingDeleteGetter}) {
+  new({required this._repo, required this._pendingDeleteGetter}) {
     _out = StreamController<ShoppingListState>.broadcast(
       onListen: _start,
       onCancel: _stop,

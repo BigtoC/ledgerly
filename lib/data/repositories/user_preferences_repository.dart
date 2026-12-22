@@ -51,7 +51,7 @@ const String kDefaultSplashButtonLabel = 'Enter';
 /// Extends the shared [RepositoryException] base so callers can handle
 /// corrupted preference state alongside other typed repository failures.
 class PreferenceDecodeException extends RepositoryException {
-  PreferenceDecodeException(this.key, this.rawValue, this.cause)
+  new(this.key, this.rawValue, this.cause)
     : super('user_preferences[$key] corrupted: $cause');
 
   /// The key whose stored value failed to decode.
@@ -162,7 +162,7 @@ abstract class UserPreferencesRepository {
 /// Concrete Drift-backed implementation of [UserPreferencesRepository].
 final class DriftUserPreferencesRepository
     implements UserPreferencesRepository {
-  DriftUserPreferencesRepository(AppDatabase db) : _dao = db.userPreferencesDao;
+  new(AppDatabase db) : _dao = db.userPreferencesDao;
 
   final UserPreferencesDao _dao;
 

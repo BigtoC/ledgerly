@@ -16,7 +16,7 @@ import 'package:ledgerly/ui/features/transactions/views/memo_suggestions.dart';
 /// Hosts a MemoField + MemoSuggestions pair the way the form screen does:
 /// both read and write one memo value.
 class _Host extends StatefulWidget {
-  const _Host();
+  const new();
 
   @override
   State<_Host> createState() => _HostState();

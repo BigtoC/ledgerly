@@ -234,7 +234,7 @@ class const _Section({
 }
 
 class _ErrorSurface extends StatelessWidget {
-  const _ErrorSurface();
+  const new();
 
   @override
   Widget build(BuildContext context) {

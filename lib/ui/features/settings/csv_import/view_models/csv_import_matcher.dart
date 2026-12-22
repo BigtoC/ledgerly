@@ -49,9 +49,9 @@ enum CsvAccountTier {
 /// The match for one distinct CSV Account value.
 @freezed
 abstract class CsvAccountMatch with _$CsvAccountMatch {
-  const CsvAccountMatch._();
+  const new _();
 
-  const factory CsvAccountMatch({
+  const factory({
     required String csvValue,
     required int rowCount,
     required CsvAccountTier tier,
@@ -99,7 +99,7 @@ abstract class CsvAccountMatch with _$CsvAccountMatch {
 /// The match for one distinct CSV Category value.
 @freezed
 abstract class CsvCategoryMatch with _$CsvCategoryMatch {
-  const factory CsvCategoryMatch({
+  const factory({
     required String csvValue,
 
     /// The type a Ledgerly file gives these rows; null for Fortune City.
@@ -116,7 +116,7 @@ abstract class CsvCategoryMatch with _$CsvCategoryMatch {
 /// Matcher output, in first-appearance order of the CSV values.
 @freezed
 abstract class CsvImportMatch with _$CsvImportMatch {
-  const factory CsvImportMatch({
+  const factory({
     required List<CsvAccountMatch> accounts,
     required List<CsvCategoryMatch> categories,
 

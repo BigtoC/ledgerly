@@ -14,7 +14,7 @@ part 'account_type.freezed.dart';
 /// (enforced in `AccountTypeRepository` at M3).
 @freezed
 abstract class AccountType with _$AccountType {
-  const factory AccountType({
+  const factory({
     required int id,
 
     /// Stable identity for seeded rows.

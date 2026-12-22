@@ -24,7 +24,7 @@ sealed class SettingsState with _$SettingsState {
   /// `splashDisplayText == null` / `splashButtonLabel == null` means
   /// "fall back to the default" — the widget layer resolves to
   /// `kDefaultSplashDisplayText` / `splashEnter` at render time.
-  const factory SettingsState.data({
+  const factory data({
     required ThemeMode themeMode,
     required Locale? locale,
     required String defaultCurrency,
@@ -36,8 +36,7 @@ sealed class SettingsState with _$SettingsState {
 
   /// Upstream stream failure — e.g. `PreferenceDecodeException` from a
   /// corrupted `user_preferences` cell.
-  const factory SettingsState.error(Object error, StackTrace stack) =
-      SettingsError;
+  const factory error(Object error, StackTrace stack) = SettingsError;
 }
 
 /// Result of every [SettingsController] preference write: `setThemeMode`,
@@ -47,10 +46,10 @@ sealed class SettingsState with _$SettingsState {
 sealed class SettingsWriteOutcome with _$SettingsWriteOutcome {
   /// Written. The repository stream re-emits and the control shows the new
   /// value. A splash text field also records the value as synced.
-  const factory SettingsWriteOutcome.ok() = SettingsWriteOk;
+  const factory ok() = SettingsWriteOk;
 
   /// The write failed. The widget shows `errorSnackbarGeneric`. Toggles and
   /// pickers keep showing the stored value; a splash text field keeps the
   /// typed text, so its next submit retries the write.
-  const factory SettingsWriteOutcome.failed() = SettingsWriteFailed;
+  const factory failed() = SettingsWriteFailed;
 }

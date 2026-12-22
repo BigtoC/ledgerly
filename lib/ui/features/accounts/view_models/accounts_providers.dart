@@ -57,7 +57,7 @@ class const AccountFormSeedData({
   final Currency? defaultCurrency,
   final bool isMissing = false,
 }) {
-  const AccountFormSeedData.missing() : this(isMissing: true);
+  const new missing() : this(isMissing: true);
 }
 
 final accountFormSeedDataProvider = FutureProvider.autoDispose

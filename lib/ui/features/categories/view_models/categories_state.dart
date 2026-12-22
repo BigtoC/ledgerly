@@ -31,7 +31,7 @@ enum CategoryRowAffordance { archive, delete }
 sealed class CategoriesState with _$CategoriesState {
   /// Fully-resolved category lists, grouped by type with per-row
   /// affordance hints pre-computed.
-  const factory CategoriesState.data({
+  const factory data({
     required List<CategoryRowView> expense,
     required List<CategoryRowView> income,
   }) = CategoriesData;
@@ -42,7 +42,7 @@ sealed class CategoriesState with _$CategoriesState {
 /// repository on render (plan §4).
 @freezed
 abstract class CategoryRowView with _$CategoryRowView {
-  const factory CategoryRowView({
+  const factory({
     required Category category,
     required CategoryRowAffordance affordance,
   }) = _CategoryRowView;
@@ -55,57 +55,57 @@ abstract class CategoryRowView with _$CategoryRowView {
 @freezed
 sealed class SaveCategoryOutcome with _$SaveCategoryOutcome {
   /// Saved. The form sheet closes.
-  const factory SaveCategoryOutcome.ok() = SaveCategoryOk;
+  const factory ok() = SaveCategoryOk;
 
   /// Any failure. The sheet stays open with `errorSnackbarGeneric` inline.
-  const factory SaveCategoryOutcome.failed() = SaveCategoryFailed;
+  const factory failed() = SaveCategoryFailed;
 }
 
 /// Result of [CategoriesController.archiveCategory].
 @freezed
 sealed class ArchiveCategoryOutcome with _$ArchiveCategoryOutcome {
   /// Archived. The widget shows the Undo snackbar.
-  const factory ArchiveCategoryOutcome.ok() = ArchiveCategoryOk;
+  const factory ok() = ArchiveCategoryOk;
 
   /// An active recurring rule uses the category. The widget shows
   /// `categoriesArchiveRecurringRuleError`.
-  const factory ArchiveCategoryOutcome.hasActiveRecurringRule() =
+  const factory hasActiveRecurringRule() =
       ArchiveCategoryHasActiveRecurringRule;
 
   /// Any other failure. The widget shows `errorSnackbarGeneric`.
-  const factory ArchiveCategoryOutcome.failed() = ArchiveCategoryFailed;
+  const factory failed() = ArchiveCategoryFailed;
 }
 
 /// Result of [CategoriesController.undoArchive].
 @freezed
 sealed class UndoArchiveCategoryOutcome with _$UndoArchiveCategoryOutcome {
   /// Restored, or the row no longer exists. The widget shows nothing.
-  const factory UndoArchiveCategoryOutcome.ok() = UndoArchiveCategoryOk;
+  const factory ok() = UndoArchiveCategoryOk;
 
   /// Any failure. The widget shows `errorSnackbarGeneric`.
-  const factory UndoArchiveCategoryOutcome.failed() = UndoArchiveCategoryFailed;
+  const factory failed() = UndoArchiveCategoryFailed;
 }
 
 /// Result of [CategoriesController.deleteCategory].
 @freezed
 sealed class DeleteCategoryOutcome with _$DeleteCategoryOutcome {
   /// Deleted, or the row was already gone. The widget shows nothing.
-  const factory DeleteCategoryOutcome.ok() = DeleteCategoryOk;
+  const factory ok() = DeleteCategoryOk;
 
   /// Transactions, recurring rules or shopping-list drafts still use the
   /// category. The widget shows `categoriesDeleteInUseError`.
-  const factory DeleteCategoryOutcome.inUse() = DeleteCategoryInUse;
+  const factory inUse() = DeleteCategoryInUse;
 
   /// Any other failure. The widget shows `errorSnackbarGeneric`.
-  const factory DeleteCategoryOutcome.failed() = DeleteCategoryFailed;
+  const factory failed() = DeleteCategoryFailed;
 }
 
 /// Result of [CategoriesController.reorder].
 @freezed
 sealed class ReorderCategoriesOutcome with _$ReorderCategoriesOutcome {
   /// Every row has its new `sortOrder`. The widget shows nothing.
-  const factory ReorderCategoriesOutcome.ok() = ReorderCategoriesOk;
+  const factory ok() = ReorderCategoriesOk;
 
   /// Nothing was written. The widget shows `errorSnackbarGeneric`.
-  const factory ReorderCategoriesOutcome.failed() = ReorderCategoriesFailed;
+  const factory failed() = ReorderCategoriesFailed;
 }

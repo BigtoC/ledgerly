@@ -18,7 +18,7 @@ typedef DailyTotals = Map<String, ({int expense, int income})>;
 /// that truth.
 @freezed
 abstract class Transaction with _$Transaction {
-  const factory Transaction({
+  const factory({
     required int id,
 
     /// Random v4 UUID, the same on every device, so CSV import can

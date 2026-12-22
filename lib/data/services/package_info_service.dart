@@ -5,7 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// Returns a record rather than a model: services may not import
 /// `domain/models/` (`services_forbid_upstream_and_siblings`).
 class PackageInfoService {
-  const PackageInfoService();
+  const new();
 
   Future<({String version, String buildNumber})> read() async {
     final info = await PackageInfo.fromPlatform();

@@ -105,7 +105,7 @@ class const LanguageSelector({
 /// Value object used by the picker sheet — `null` is ambiguous with
 /// "user dismissed", so we wrap the `Locale?` in an explicit marker.
 class _LanguageChoice {
-  const _LanguageChoice(this.value);
-  const _LanguageChoice.system() : value = null;
+  const new(this.value);
+  const new system() : value = null;
   final Locale? value;
 }

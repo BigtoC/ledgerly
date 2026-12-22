@@ -73,8 +73,7 @@ abstract class RecurringRulesRepository {
 }
 
 final class DriftRecurringRulesRepository implements RecurringRulesRepository {
-  DriftRecurringRulesRepository(this._db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  new(this._db, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final drift.AppDatabase _db;
   final DateTime Function() _clock;

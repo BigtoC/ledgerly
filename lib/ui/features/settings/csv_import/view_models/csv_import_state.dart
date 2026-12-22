@@ -15,13 +15,13 @@ part 'csv_import_state.freezed.dart';
 @freezed
 sealed class CsvImportState with _$CsvImportState {
   /// Before a file is picked.
-  const factory CsvImportState.idle() = CsvImportIdle;
+  const factory idle() = CsvImportIdle;
 
   /// Picking, parsing and matching a file.
-  const factory CsvImportState.loading() = CsvImportLoading;
+  const factory loading() = CsvImportLoading;
 
   /// The file is loaded; the user reviews it and resolves accounts.
-  const factory CsvImportState.preview({
+  const factory preview({
     required String fileName,
 
     /// Rows that will be inserted: valid and not already present.
@@ -49,17 +49,17 @@ sealed class CsvImportState with _$CsvImportState {
   }) = CsvImportPreview;
 
   /// Writing the import; back navigation is blocked.
-  const factory CsvImportState.committing() = CsvImportCommitting;
+  const factory committing() = CsvImportCommitting;
 
   /// The import was written. [invalidRowCount] comes from the load.
-  const factory CsvImportState.done({
+  const factory done({
     required CsvImportResult result,
     required int invalidRowCount,
   }) = CsvImportDone;
 
   /// Nothing was imported. [missingColumns] is set for
   /// [CsvFileErrorKind.missingColumns].
-  const factory CsvImportState.failure(
+  const factory failure(
     CsvFileErrorKind kind, {
     @Default(<String>[]) List<String> missingColumns,
   }) = CsvImportFailure;
@@ -70,9 +70,9 @@ sealed class CsvImportState with _$CsvImportState {
 /// label them.
 @freezed
 abstract class CsvCategoryEntry with _$CsvCategoryEntry {
-  const CsvCategoryEntry._();
+  const new _();
 
-  const factory CsvCategoryEntry({
+  const factory({
     required String csvValue,
 
     /// See [CsvCategoryMatch.csvType].

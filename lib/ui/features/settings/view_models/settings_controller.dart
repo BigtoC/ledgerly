@@ -104,7 +104,7 @@ class SettingsController extends _$SettingsController {
 /// Kept in a plain class (not a closure) so `ref.onDispose` can cancel
 /// subscriptions deterministically — the same pattern Accounts uses.
 class _SettingsComposer {
-  _SettingsComposer(this._repo) {
+  new(this._repo) {
     _out = StreamController<SettingsState>.broadcast(
       onListen: _start,
       onCancel: _stop,

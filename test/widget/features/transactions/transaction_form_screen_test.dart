@@ -1650,7 +1650,7 @@ void main() {
 }
 
 class _HomeStub extends StatelessWidget {
-  const _HomeStub();
+  const new();
 
   @override
   Widget build(BuildContext context) =>

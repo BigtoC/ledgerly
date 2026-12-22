@@ -253,7 +253,7 @@ class const _SettingsBody({required final SettingsData data})
 }
 
 class _ErrorSurface extends StatelessWidget {
-  const _ErrorSurface();
+  const new();
 
   @override
   Widget build(BuildContext context) {

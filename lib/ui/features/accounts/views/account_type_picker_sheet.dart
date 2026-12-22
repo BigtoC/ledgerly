@@ -36,7 +36,7 @@ Future<AccountType?> showAccountTypePickerSheet(BuildContext context) {
 }
 
 class _AccountTypePickerSheet extends ConsumerWidget {
-  const _AccountTypePickerSheet();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,7 +129,7 @@ Future<AccountType?> _showCreateAccountTypeSheet(BuildContext context) {
 }
 
 class _CreateAccountTypeForm extends ConsumerStatefulWidget {
-  const _CreateAccountTypeForm();
+  const new();
 
   @override
   ConsumerState<_CreateAccountTypeForm> createState() =>

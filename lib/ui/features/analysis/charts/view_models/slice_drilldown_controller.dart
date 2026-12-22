@@ -32,11 +32,11 @@ typedef SliceDrilldownEffectListener = void Function(
 );
 
 sealed class SliceDrilldownEffect {
-  const SliceDrilldownEffect();
+  const new();
 }
 
 final class SliceDrilldownDeleteFailedEffect extends SliceDrilldownEffect {
-  const SliceDrilldownDeleteFailedEffect();
+  const new();
 }
 
 @Riverpod(

@@ -17,10 +17,10 @@ part 'analysis_state.freezed.dart';
 @freezed
 sealed class AnalysisState with _$AnalysisState {
   /// No query typed yet — renders the search-prompt placeholder.
-  const factory AnalysisState.idle() = AnalysisIdle;
+  const factory idle() = AnalysisIdle;
 
   /// Query is debouncing or the underlying stream is re-subscribing.
-  const factory AnalysisState.loading({
+  const factory loading({
     required String query,
     List<CategorySearchResult>? previous,
   }) = AnalysisLoading;
@@ -33,19 +33,19 @@ sealed class AnalysisState with _$AnalysisState {
   /// synchronous detail-screen pre-fill so we avoid a frame of
   /// loading on navigation when Drift would re-fetch the same
   /// rows the parent already has in memory.
-  const factory AnalysisState.results({
+  const factory results({
     required List<CategorySearchResult> categories,
     required List<Transaction> transactions,
     required String query,
   }) = AnalysisResults;
 
   /// Query typed but no matching transactions.
-  const factory AnalysisState.empty() = AnalysisEmpty;
+  const factory empty() = AnalysisEmpty;
 }
 
 @freezed
 abstract class CategorySearchResult with _$CategorySearchResult {
-  const factory CategorySearchResult({
+  const factory({
     /// Full category value object — widget resolves display via
     /// `categoryDisplayName(category, l10n)` (matches `TransactionTile`).
     required Category category,

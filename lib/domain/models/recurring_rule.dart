@@ -16,7 +16,7 @@ part 'recurring_rule.freezed.dart';
 ///   - 'yearly': both `monthOfYear` (1-12) and `dayOfMonth` required.
 @freezed
 abstract class RecurringRule with _$RecurringRule {
-  const factory RecurringRule({
+  const factory({
     required int id,
     required String name,
     required int amountMinorUnits,

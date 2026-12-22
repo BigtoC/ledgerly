@@ -17,17 +17,17 @@ enum InstallOutcome { success, cancelled, signatureConflict, storage, failed }
 
 /// The update APK could not be downloaded (network or HTTP failure).
 class UpdateDownloadException extends RepositoryException {
-  const UpdateDownloadException() : super('Update download failed');
+  const new() : super('Update download failed');
 }
 
 /// The downloaded APK's SHA-256 does not match the release digest.
 class UpdateChecksumException extends RepositoryException {
-  const UpdateChecksumException() : super('Update checksum mismatch');
+  const new() : super('Update checksum mismatch');
 }
 
 /// The update APK could not be written to local storage.
 class UpdateStorageException extends RepositoryException {
-  const UpdateStorageException() : super('Update could not be stored');
+  const new() : super('Update could not be stored');
 }
 
 /// Finds a newer GitHub release APK built for this device's ABI, then
