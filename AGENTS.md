@@ -66,6 +66,12 @@ PR #135 removed 2,831 lines (1,614 hand-written `lib/` lines) without changing b
   - route `extra` keys
   - ARB keys in every locale file
 
+**Type annotations** (Dart in the app, TypeScript in `site/`):
+
+- **Always write the type** of public APIs, function parameters and return values, and class fields.
+- **Let a local variable infer its type** when the initializer makes it obvious: `final user = User()`, not `final User user = User()`. Annotate a local only when the inferred type is `dynamic`/`any`, too wide or hard to see.
+- **Never leave an implicit `dynamic` or `any`.** `strict-casts`, `strict-inference` and `strict-raw-types` in `analysis_options.yaml`, and `strict` from `astro/tsconfigs/strict` in `site/tsconfig.json`, catch most cases, so don't loosen them. They miss a local that takes its value from a `dynamic`/`any` expression, such as `final name = json['name']`. Write `final name = json['name'] as String`.
+
 ## 3. Surgical changes
 
 - Every changed line traces to the request. Don't reformat, re-comment or refactor adjacent code that works, and match the existing style.
