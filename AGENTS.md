@@ -120,6 +120,8 @@ The detailed rules live in [`docs/architecture/`](docs/architecture/README.md):
 
 **Regenerate after any edit to a file with a generated part** (`@freezed`, `@riverpod`, Drift), not only after an annotation changes. `riverpod_generator` hashes the provider's source (comments excluded), so any code edit leaves the committed `.g.dart` stale. Run `dart run build_runner build --delete-conflicting-outputs` and commit the result in the same commit.
 
+**Delete the old Android toolchain after an upgrade.** When a new Gradle, AGP or Kotlin version (or a related build dependency) is installed, delete the version it replaced from `~/.gradle`: the distribution in `wrapper/dists/`, its version folder in `caches/` and `daemon/`, and the old artifacts in `caches/modules-2/`. Do it once the new version builds and no Gradle daemon is running on the old one. First check that no other project on the machine pins the old version, and ask if one does.
+
 l10n: the ARBs are in `l10n/` and the config is in `l10n.yaml`. `flutter pub get` generates them into `lib/l10n/`. Never delete the `app_zh.arb` shim, because codegen needs it ([`dependencies.md`](docs/architecture/dependencies.md#chinese-arbs-require-a-base-app_zharb)).
 
 ### CI workflows
