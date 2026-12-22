@@ -66,13 +66,14 @@ PR #135 removed 2,831 lines (1,614 hand-written `lib/` lines) without changing b
   - route `extra` keys
   - ARB keys in every locale file
 
-**Type annotations** follow [Effective Dart](https://dart.dev/effective-dart/design#types), which wins if a rule here conflicts with it:
+**Type annotations** follow [Effective Dart](https://dart.dev/effective-dart/design#types), which wins if a rule here conflicts with it. The one deliberate exception is the rule on locals, loop variables and closure parameters:
 
 - **Write the type** of the parameters and return value of every top-level function and class member (setters take no return type), and of every variable without an initializer.
-- **Always write the type of class fields and public top-level variables**, even when the initializer makes it obvious, because it makes review easier. Effective Dart allows this: `final TextEditingController _controller = TextEditingController()`.
+- **Write the type of class fields and public top-level variables**, even for a literal (`static const double _gap = 12.0`), because it makes review easier. Leave it out when the initializer already names it: a constructor call (`final _searchController = TextEditingController()`, `const noRestoreFiles = DatabaseFileService(…)`) or a provider with explicit type arguments (`StreamProvider.autoDispose<List<Account>>(…)`). Keep a type that is wider on purpose: `static const Curve standardCurve = Cubic(…)`.
 - **Annotate a private top-level variable unless its initializer makes the type obvious**, as a literal, a constructor call, a typed constant or explicit type arguments do: `final _date = DateTime(2026)`, but `final Category _salary = _cat(90)`. When in doubt, annotate.
-- **Don't annotate** an initialized local (`final user = User()`), a closure parameter that Dart infers, or a `this.`/`super.` parameter. Annotate a local or closure parameter only when the inferred type isn't the one you want: `const double padding = 24`.
-- **Don't write inferred type arguments:** `final Completer<void> _done = Completer()` for a field, `final done = Completer<void>()` for a local, never both.
+- **Write the type of a local, loop variable or closure parameter when that reads more clearly**, which is when the right-hand side doesn't show it: `for (final MapEntry<String, IconData> entry in added.entries)`, `final IconData icon = iconForKey(key)`. Leave it out when the right-hand side shows it (`final user = User()`, `var count = 0`), or when a closure parameter is clear from its context (`(ref) => …`). Don't strip a type that helps from existing code. When the inferred type isn't the one you want, the type is required: `const double padding = 24`.
+- **Never write the same type arguments on both sides.** When the left side has the type, leave them off the right side: `const Map<String, IconData> added = {…}`, not `= <String, IconData>{…}`, and `final Set<String> _codes = {}`. Without a type on the left, the right side needs them: `final _done = Completer<void>()`.
+- **Don't write the type of a `this.` or `super.` parameter.**
 - **Never let inference fail to `dynamic`.** The `strict-*` modes in `analysis_options.yaml` report that, so don't loosen them. They don't report a `dynamic` that comes from an API, such as `final rate = json['rate']`. That needs no annotation, but check it with `is` or cast it before using its members. For a value of any type, write `Object?`, not `dynamic`.
 
 In `site/`, `strict` from `astro/tsconfigs/strict` does the same job for `any`. Write the parameter and return types of exported functions there.
