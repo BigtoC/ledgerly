@@ -12,7 +12,7 @@ typedef SplashTextSegment = ({String text, bool isDate});
 /// day-grouped list and the splash day counter. No Flutter imports,
 /// no state. See PRD.md 510-552 (splash) and 864-887 (i18n).
 class DateHelpers {
-  const DateHelpers._();
+  const new _();
 
   /// Returns midnight (00:00:00.000) **in the same time zone as [dt]**.
   /// Used to bucket transactions by day in the Home list and as the

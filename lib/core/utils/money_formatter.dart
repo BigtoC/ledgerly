@@ -12,7 +12,7 @@ import '../../domain/models/currency.dart';
 /// only as the intermediate for `NumberFormat.currency`. See PRD.md ->
 /// Money Storage Policy and CLAUDE.md -> Data-Model Invariants.
 class MoneyFormatter {
-  const MoneyFormatter._();
+  const new _();
 
   // Building a NumberFormat parses the locale pattern each time, and list
   // rows call these per build. Keys are (locale, symbol, decimals) and

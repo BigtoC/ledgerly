@@ -14,7 +14,7 @@
 ///
 /// See `docs/superpowers/specs/2026-05-14-multi-currency-conversion-design.md`.
 class CurrencyConverter {
-  const CurrencyConverter._();
+  const new _();
 
   static final _e9 = BigInt.from(1000000000);
 
