@@ -10,7 +10,7 @@ part 'recurring_rule_draft.freezed.dart';
 /// those are repository-managed.
 @freezed
 abstract class RecurringRuleDraft with _$RecurringRuleDraft {
-  const factory RecurringRuleDraft({
+  const factory({
     required String name,
     required int amountMinorUnits,
     required Currency currency,

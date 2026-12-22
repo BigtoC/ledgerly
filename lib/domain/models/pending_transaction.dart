@@ -11,7 +11,7 @@ part 'pending_transaction.freezed.dart';
 /// fields land with the Phase 2 Ankr integration.
 @freezed
 abstract class PendingTransaction with _$PendingTransaction {
-  const factory PendingTransaction({
+  const factory({
     required int id,
     required String source,
     required int amountMinorUnits,

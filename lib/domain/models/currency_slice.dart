@@ -6,8 +6,6 @@ part 'currency_slice.freezed.dart';
 /// `TransactionRepository.watchByCurrencyInRange`.
 @freezed
 abstract class CurrencySlice with _$CurrencySlice {
-  const factory CurrencySlice({
-    required String currencyCode,
-    required int totalMinorUnits,
-  }) = _CurrencySlice;
+  const factory({required String currencyCode, required int totalMinorUnits}) =
+      _CurrencySlice;
 }

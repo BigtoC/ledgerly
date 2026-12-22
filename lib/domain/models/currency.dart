@@ -6,7 +6,7 @@ part 'currency.freezed.dart';
 /// `decimals` is the SSOT for minor-unit scaling (PRD.md Money Storage Policy).
 @freezed
 abstract class Currency with _$Currency {
-  const factory Currency({
+  const factory({
     /// PK. ISO 4217 for fiat, symbol for tokens.
     required String code,
 

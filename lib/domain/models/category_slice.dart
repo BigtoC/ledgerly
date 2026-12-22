@@ -9,7 +9,7 @@ part 'category_slice.freezed.dart';
 /// level via `analysisCategoriesByIdProvider`).
 @freezed
 abstract class CategorySlice with _$CategorySlice {
-  const factory CategorySlice({
+  const factory({
     required int categoryId,
     required String currencyCode,
     required int totalMinorUnits,

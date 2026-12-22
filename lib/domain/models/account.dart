@@ -8,7 +8,7 @@ part 'account.freezed.dart';
 /// Current balance is DERIVED (PRD.md 331) — never a field on this model.
 @freezed
 abstract class Account with _$Account {
-  const factory Account({
+  const factory({
     required int id,
 
     /// User-visible account name.

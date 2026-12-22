@@ -12,7 +12,7 @@ part 'shopping_list_item.freezed.dart';
 /// amount-bearing drafts. The invariant is enforced by `ShoppingListRepository`.
 @freezed
 abstract class ShoppingListItem with _$ShoppingListItem {
-  const factory ShoppingListItem({
+  const factory({
     required int id,
     required int categoryId,
     required int accountId,

@@ -157,21 +157,19 @@ class const RecurringGenerationOutcome({
   final bool failed = false,
   final bool skipped = false,
 }) {
-  factory RecurringGenerationOutcome.failed(int ruleId) =>
-      RecurringGenerationOutcome(
-        ruleId: ruleId,
-        generated: 0,
-        capped: false,
-        failed: true,
-      );
+  factory failed(int ruleId) => RecurringGenerationOutcome(
+    ruleId: ruleId,
+    generated: 0,
+    capped: false,
+    failed: true,
+  );
 
-  factory RecurringGenerationOutcome.skipped(int ruleId) =>
-      RecurringGenerationOutcome(
-        ruleId: ruleId,
-        generated: 0,
-        capped: false,
-        skipped: true,
-      );
+  factory skipped(int ruleId) => RecurringGenerationOutcome(
+    ruleId: ruleId,
+    generated: 0,
+    capped: false,
+    skipped: true,
+  );
 }
 
 /// Aggregate result of a generation pass (bootstrap or runtime).

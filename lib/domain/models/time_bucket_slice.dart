@@ -13,7 +13,7 @@ enum TimeBucketGranularity { day, month }
 /// preserved here, not collapsed.
 @freezed
 abstract class TimeBucketSlice with _$TimeBucketSlice {
-  const factory TimeBucketSlice({
+  const factory({
     required DateTime bucketStart,
     required String currencyCode,
     required int totalMinorUnits,

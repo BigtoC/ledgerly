@@ -19,7 +19,7 @@ enum CategoryType {
 /// boundary, not here (PRD.md 308-309, CLAUDE.md -> Data-Model Invariants).
 @freezed
 abstract class Category with _$Category {
-  const factory Category({
+  const factory({
     required int id,
 
     /// Icon-registry string key. Never `IconData`.

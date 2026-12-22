@@ -5,7 +5,7 @@ part 'app_update.freezed.dart';
 /// A newer GitHub release APK built for this device's ABI.
 @freezed
 abstract class AppUpdate with _$AppUpdate {
-  const factory AppUpdate({
+  const factory({
     /// Release tag, e.g. `v0.7.3`.
     required String version,
 
