@@ -7,7 +7,13 @@
 // links into the repository to the commit each page documents. A page whose
 // text is unchanged apart from those commits is left as it is, so a run that
 // only moves the commit publishes nothing.
+//
+// A link to a missing page is also repaired in ./openwiki when exactly one page
+// has that file name, because OpenWiki itself fixes it only when it next
+// rewrites the page. After an unfinished run (.run.json exists) the link is only
+// reported, because the missing page may still be written.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -78,6 +84,23 @@ for (const rel of rels) {
   pages.set(rel, { name, title });
 }
 
+// OpenWiki rejects a page whose hash differs from the one in its manifest and
+// claims file, so both follow the repaired page.
+const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+const repairSource = (rel, from, to) => {
+  const old = read(rel);
+  const fixed = old
+    .split("\n")
+    .filter((line) => !line.startsWith(`<!-- openwiki: broken internal link [${from}`))
+    .join("\n")
+    .replaceAll(`](${from}`, `](${to}`)
+    .replaceAll(`]: ${from}`, `]: ${to}`);
+  writeFileSync(path.join(SRC, rel), fixed);
+  for (const file of [".page-manifest.json", `.claims/${rel.replace(/md$/, "json")}`]) {
+    if (existsSync(path.join(SRC, file))) writeFileSync(path.join(SRC, file), read(file).replace(sha256(old), sha256(fixed)));
+  }
+};
+
 const convertTarget = (target, pageRel, sha) => {
   if (/^[a-z]+:/.test(target) || target.startsWith("#")) return target;
   const [p, ...rest] = target.split("#");
@@ -87,9 +110,17 @@ const convertTarget = (target, pageRel, sha) => {
     let key = resolved.endsWith(".md") ? resolved : path.posix.join(resolved, "index.md");
     if (!pages.has(key)) {
       const same = [...pages.keys()].filter((r) => path.posix.basename(r) === path.posix.basename(key) && !r.endsWith("index.md"));
-      warn(`${pageRel} links to missing page ${target}${same.length === 1 ? `; linked to ${same[0]} instead` : ""}`);
-      if (same.length !== 1) return target;
+      if (same.length !== 1) {
+        warn(`${pageRel} links to missing page ${target}`);
+        return target;
+      }
       key = same[0];
+      if (existsSync(path.join(SRC, ".run.json"))) {
+        warn(`${pageRel} links to missing page ${target}; linked to ${key} instead`);
+      } else {
+        repairSource(pageRel, p, path.posix.relative(path.posix.dirname(pageRel), key));
+        console.log(`::notice title=OpenWiki link::${pageRel} linked to missing page ${target}; repaired to ${key}`);
+      }
     }
     return pages.get(key).name + anchor;
   }
