@@ -1552,7 +1552,7 @@ Versions below are the tested resolvable set under Flutter **3.50.4** (Dart 3.14
 | `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                              |
 | `drift`                  | `^2.36.0`   | Database ORM                                                               |
 | `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                                 |
-| `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory; Google Drive backup  |
+| `path_provider`          | `^2.1.7`    | DB file path location; update APK download directory; Google Drive backup  |
 | `go_router`              | `^18.2.1`   | Navigation/routing (`StatefulShellRoute`)                                  |
 | `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                           |
 | `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                             |
