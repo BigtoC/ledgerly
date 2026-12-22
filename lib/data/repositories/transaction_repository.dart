@@ -239,8 +239,7 @@ const _kImportSignaturePage = 2000;
 
 /// Concrete Drift-backed implementation of [TransactionRepository].
 final class DriftTransactionRepository implements TransactionRepository {
-  DriftTransactionRepository(this._db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  new(this._db, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final drift.AppDatabase _db;
   final DateTime Function() _clock;

@@ -43,7 +43,7 @@ class const AccountRepositoryException(super.message)
 /// [AccountRepository.save] refused to change the currency of an account
 /// that a transaction or an active recurring rule already references.
 class AccountCurrencyLockedException extends AccountRepositoryException {
-  const AccountCurrencyLockedException(int id)
+  const new(int id)
     : super('Account $id currency cannot change after transactions exist');
 }
 

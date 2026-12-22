@@ -8,7 +8,7 @@ import 'dart:io' show Platform;
 /// Swapped for a fake in tests via Riverpod override (M4 smoke-test
 /// template, §5.5 of implementation-plan.md).
 class LocaleService {
-  const LocaleService();
+  const new();
 
   /// BCP 47-ish locale string as reported by the platform
   /// (e.g. `en_US`, `zh_TW`, `ja_JP`). Returns `'en_US'` if `Platform`

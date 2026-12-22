@@ -37,8 +37,7 @@ abstract class const RepositoryException(
 /// (unreachable under `foreign_keys = ON` + write-side pre-check).
 /// Aligns with Stream A §12 Q4 / Stream B §12 Q3.
 class CurrencyNotFoundException extends RepositoryException {
-  const CurrencyNotFoundException(this.code)
-    : super('Currency not registered: $code');
+  const new(this.code) : super('Currency not registered: $code');
 
   /// The currency code that was not registered in the `currencies` table.
   final String code;
@@ -51,7 +50,7 @@ class CurrencyNotFoundException extends RepositoryException {
 /// revisions, which would silently invalidate every stored amount in
 /// that currency. See Stream B §3.8.
 class CurrencyDecimalsMismatchException extends RepositoryException {
-  const CurrencyDecimalsMismatchException({
+  const new({
     required this.code,
     required this.existingDecimals,
     required this.attemptedDecimals,
@@ -72,8 +71,7 @@ class CurrencyDecimalsMismatchException extends RepositoryException {
 
 /// `account_types` row for the given id does not exist.
 class AccountTypeNotFoundException extends RepositoryException {
-  const AccountTypeNotFoundException(this.id)
-    : super('Account type not found: $id');
+  const new(this.id) : super('Account type not found: $id');
 
   /// The account type id that was not found.
   final int id;
@@ -82,7 +80,7 @@ class AccountTypeNotFoundException extends RepositoryException {
 /// Hard-delete of an `account_types` row blocked by a referencing
 /// `accounts` row. Caller should archive instead.
 class AccountTypeInUseException extends RepositoryException {
-  const AccountTypeInUseException(this.id)
+  const new(this.id)
     : super('Account type $id is in use and cannot be deleted.');
 
   /// The account type id whose deletion is blocked.
@@ -92,8 +90,7 @@ class AccountTypeInUseException extends RepositoryException {
 /// Hard-delete of an `accounts` row blocked by a referencing
 /// `transactions` row. Caller should archive instead.
 class AccountInUseException extends RepositoryException {
-  const AccountInUseException(this.id)
-    : super('Account $id is in use and cannot be deleted.');
+  const new(this.id) : super('Account $id is in use and cannot be deleted.');
 
   /// The account id whose deletion is blocked.
   final int id;
@@ -101,7 +98,7 @@ class AccountInUseException extends RepositoryException {
 
 /// Archive of an `accounts` row blocked by an active recurring rule.
 class AccountHasRecurringRuleException extends RepositoryException {
-  const AccountHasRecurringRuleException(this.id)
+  const new(this.id)
     : super(
         'Account $id is referenced by an active recurring rule and cannot be archived.',
       );

@@ -105,11 +105,8 @@ abstract class ShoppingListRepository {
 final class DriftShoppingListRepository implements ShoppingListRepository {
   /// [transactionRepository] is a narrow, documented exception — see file
   /// header for rationale.
-  DriftShoppingListRepository(
-    this._db,
-    this._transactionRepository, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  new(this._db, this._transactionRepository, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final drift.AppDatabase _db;
   final TransactionRepository _transactionRepository;
