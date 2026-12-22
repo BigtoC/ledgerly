@@ -1542,7 +1542,7 @@ Tests are organized by **architectural layer**, not by feature. This mirrors the
 
 ## Dependencies
 
-Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14.3). Keep `pubspec.yaml` in sync with this table — any version bump needs to round-trip `flutter pub get` and `dart run build_runner build` before landing here.
+Versions below are the tested resolvable set under Flutter **3.50.4** (Dart 3.14.4). Keep `pubspec.yaml` in sync with this table — any version bump needs to round-trip `flutter pub get` and `dart run build_runner build` before landing here.
 
 ### Core (MVP)
 
@@ -1552,7 +1552,7 @@ Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14
 | `riverpod_annotation`    | `^4.0.8`    | Provider code-gen annotations                                              |
 | `drift`                  | `^2.36.0`   | Database ORM                                                               |
 | `drift_flutter`          | `^0.3.1`    | Flutter SQLite integration                                                 |
-| `path_provider`          | `^2.1.6`    | DB file path location; update APK download directory; Google Drive backup  |
+| `path_provider`          | `^2.1.7`    | DB file path location; update APK download directory; Google Drive backup  |
 | `go_router`              | `^18.2.1`   | Navigation/routing (`StatefulShellRoute`)                                  |
 | `freezed_annotation`     | `^3.1.0`    | Immutable data model annotations                                           |
 | `json_annotation`        | `^4.12.0`   | JSON serialization annotations                                             |
@@ -1618,13 +1618,13 @@ Versions below are the tested resolvable set under Flutter **3.50.3** (Dart 3.14
 
 | Tool                          | Version  | Set in                                                  |
 |-------------------------------|----------|---------------------------------------------------------|
-| Gradle                        | `9.7.1`  | `android/gradle/wrapper/gradle-wrapper.properties`      |
-| Android Gradle Plugin (AGP)   | `9.3.3`  | `android/settings.gradle.kts`                           |
-| Kotlin Gradle Plugin (KGP)    | `2.4.21` | `android/settings.gradle.kts` (`apply false`)           |
+| Gradle                        | `9.8.1`  | `android/gradle/wrapper/gradle-wrapper.properties`      |
+| Android Gradle Plugin (AGP)   | `9.4.1`  | `android/settings.gradle.kts`                           |
+| Kotlin Gradle Plugin (KGP)    | `2.5.0`  | `android/settings.gradle.kts` (`apply false`)           |
 | JDK                           | 17+      | CI uses Temurin 21 (`check.yml`, `android-release.yml`) |
 | Java / Kotlin bytecode target | 17       | `android/app/build.gradle.kts`                          |
 
-**Android toolchain pin note.** The Kotlin table (kotlinlang.org, "Configure a Gradle project") lists KGP 2.4.20–2.4.21 for Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1. Gradle 9.7.1 and AGP 9.3.3 are patch releases above those maxima (one Gradle patch, two AGP patches), and that is a deliberate choice. JetBrains does not list them as fully supported, and its page warns that newer versions may bring deprecation warnings or features that do not work. The patches stay on the same minor lines and fix release-build bugs: AGP 9.3.3 makes R8 output deterministic and fixes dex files that intermittently fail verification and crash the app on launch, and Gradle 9.7.1 fixes 9.7.0 regressions. Compared with 9.3.1 / 9.7.0, they add no new build warnings, and the release APKs keep the same manifests, `.so` and dex sizes, and R8 mapping. The AGP release notes require at least Gradle 9.5.0 for AGP 9.3. Flutter 3.50.3 fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin. `flutter analyze --suggestions` flags this set by mistake: its table accepts AGP 9.3.x only with Gradle 9.5.0 and nothing newer, so it prints `Update Gradle to at least "9.5.0"` for Gradle 9.7.1 and still exits 0. AGP 9.4 and Gradle 9.8 also build, but they are above the Kotlin table's limits, so wait for a KGP release that lists them. `android.builtInKotlin=true` means AGP compiles Kotlin with the KGP on the build classpath, which is why the `apply false` line in `settings.gradle.kts` sets the compiler version. The Flutter 3.50 Gradle plugin and every locked plugin configure under the new DSL (`android_file_picker`, pulled in by `file_picker`, does from 2.1.6), so `android.newDsl=true`. Keep the line rather than deleting it, because Flutter's `DisableNewDslMigration` adds `android.newDsl=false` back to a `gradle.properties` that lacks it. See [`docs/architecture/dependencies.md`](docs/architecture/dependencies.md#android-build-toolchain).
+**Android toolchain pin note.** The Kotlin table (kotlinlang.org, "Configure a Gradle project") lists KGP 2.5.0 for Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1, so Gradle 9.8.1 and AGP 9.4.1 are the newest releases it covers. AGP 9.5 and Gradle 9.8.2 and 9.9 are above its limits, so wait for a KGP release that lists them. The AGP release notes require at least Gradle 9.6.0 for AGP 9.4. Flutter 3.50.4 fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin. `android.builtInKotlin=true` means AGP compiles Kotlin with the KGP on the build classpath, which is why the `apply false` line in `settings.gradle.kts` sets the compiler version. The Flutter 3.50 Gradle plugin and every locked plugin configure under the new DSL (`android_file_picker`, pulled in by `file_picker`, does from 2.1.6), so `android.newDsl=true`. Keep the line rather than deleting it, because Flutter's `DisableNewDslMigration` adds `android.newDsl=false` back to a `gradle.properties` that lacks it. See [`docs/architecture/dependencies.md`](docs/architecture/dependencies.md#android-build-toolchain).
 
 ### iOS Build Toolchain
 

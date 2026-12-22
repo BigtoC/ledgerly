@@ -268,10 +268,10 @@ app stays fast, understandable, and centered on manual logging.
 
 ## Prerequisites
 
-- Flutter 3.50.3+ (stable channel, Dart 3.14.3). `flutter --version` must run
+- Flutter 3.50.4+ (stable channel, Dart 3.14.4). `flutter --version` must run
   cleanly.
 - For Android builds: JDK 17 or newer (CI uses Temurin 21) + Android SDK.
-  The Gradle wrapper fetches Gradle 9.7.1; AGP 9.3.3 and Kotlin 2.4.21 are
+  The Gradle wrapper fetches Gradle 9.8.1; AGP 9.4.1 and Kotlin 2.5.0 are
   pinned in `android/settings.gradle.kts`. See
   [`docs/architecture/dependencies.md`](docs/architecture/dependencies.md#android-build-toolchain).
 - For iOS builds: Xcode 16 or newer (GoogleSignIn-iOS needs it). CocoaPods is

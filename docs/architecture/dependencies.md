@@ -44,34 +44,33 @@ Flutter 3.50 deprecates `package:flutter/material.dart` and `package:flutter/cup
 
 | Tool   | Version  | File                                               |
 |--------|----------|----------------------------------------------------|
-| Gradle | `9.7.1`  | `android/gradle/wrapper/gradle-wrapper.properties` |
-| AGP    | `9.3.3`  | `android/settings.gradle.kts`                      |
-| KGP    | `2.4.21` | `android/settings.gradle.kts` (`apply false`)      |
+| Gradle | `9.8.1`  | `android/gradle/wrapper/gradle-wrapper.properties` |
+| AGP    | `9.4.1`  | `android/settings.gradle.kts`                      |
+| KGP    | `2.5.0`  | `android/settings.gradle.kts` (`apply false`)      |
 | JDK    | 17+      | CI: Temurin 21                                     |
 
 ### Why these versions
 
-A bump has to pass all three checks. The one exception is patch releases on the Kotlin table's newest minor lines (see [Patch releases above the Kotlin table](#patch-releases-above-the-kotlin-table)).
+A bump has to pass all three checks.
 
-1. **Kotlin's KGP table** ([kotlinlang.org → Configure a Gradle project](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin)). KGP 2.4.20–2.4.21 covers Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1. KGP 2.4.0–2.4.10 stops at Gradle 9.5.0 and AGP 9.1.0.
-2. **AGP's minimum Gradle** ([AGP release notes](https://developer.android.com/build/releases/about-agp)). AGP 9.3 needs Gradle 9.5.0, AGP 9.4 needs 9.6.0.
-3. **Flutter 3.50.3.** The Gradle plugin's `DependencyVersionChecker` fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin, so the Kotlin table is the real KGP limit. `flutter analyze --suggestions` can no longer be required to show `[✓] Java/Gradle/KGP/Android Gradle Plugin`. Its tables (`packages/flutter_tools/lib/src/android/gradle_utils.dart`) stop at AGP 9.4, KGP 2.4.20 and Gradle 9.5.0, and accept AGP 9.3.x only with Gradle 9.5.0 and nothing newer. For this set it shows `[✗]` with `Update Gradle to at least "9.5.0"`, a false positive, and still exits 0. It treats AGP 9.4 and later as unknown and accepts them with any Gradle from 9.5.0.
+1. **Kotlin's KGP table** ([kotlinlang.org → Configure a Gradle project](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin)). KGP 2.5.0 covers Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1, so this set sits on both maxima. KGP 2.4.20–2.4.21 stops at Gradle 9.7.0 and AGP 9.3.1.
+2. **AGP's minimum Gradle** ([AGP release notes](https://developer.android.com/build/releases/about-agp)). AGP 9.4 needs Gradle 9.6.0.
+3. **Flutter 3.50.4.** The Gradle plugin's `DependencyVersionChecker` fails the build below Gradle 9.3.1 or AGP 9.1.1 and on AGP 10 or later, and warns below Gradle 9.5.0 and AGP 9.3.1. It skips its KGP check (error below 2.4.10, warning below 2.4.20) under Built-in Kotlin, so the Kotlin table is the real KGP limit. The tables behind `flutter analyze --suggestions` (`packages/flutter_tools/lib/src/android/gradle_utils.dart`) treat AGP 9.4 and later as unknown and accept them with any Gradle from 9.5.0.
 
-AGP 9.4.x with Gradle 9.8.x builds and passes Flutter's check, but it is outside the Kotlin table. Move to it when a KGP release lists it.
+AGP 9.5 and Gradle 9.8.2 and 9.9 are above the Kotlin table. Move to them when a KGP release lists them.
 
-#### Patch releases above the Kotlin table
+Move Kotlin and AGP together. AGP 9.3.3's R8 cannot read the metadata Kotlin 2.5 writes; AGP 9.4.1's can.
 
-AGP 9.3.3 and Gradle 9.7.1 are patch releases above the Kotlin table's maxima (9.3.1 and 9.7.0): two AGP patches and one Gradle patch. JetBrains does not list them as fully supported for KGP 2.4.21. The page says newer Gradle and AGP versions can be used, but "you might encounter deprecation warnings or some new features might not work." This is a deliberate choice: the patches stay on the same minor lines and fix bugs that affect release builds.
+Don't step back to AGP 9.4.0 or Gradle 9.8.0:
 
-- **AGP 9.3.2:** lint no longer crashes on JDK 17 (`NoSuchMethodError: java.util.List.removeLast()`, [522845800](https://issuetracker.google.com/issues/522845800)).
-- **AGP 9.3.3:** R8 builds are deterministic again, so identical input gives identical dex and mapping ([554586985](https://issuetracker.google.com/issues/554586985)). It fixes dex files that intermittently fail verification and crash the app on launch ([485558707](https://issuetracker.google.com/issues/485558707)). It also fixes an R8 outliner `VerifyError` ([551348855](https://issuetracker.google.com/issues/551348855)), a D8 debug-mode crash, duplicate R8 mappings, high R8 per-rule memory use, a ~38% slower `mergeProjectDexDebug`, and `optimization { enable = true }` not setting `isMinifyEnabled`.
-- **Gradle 9.7.1:** fixes regressions from 9.7.0, among them `BaseExecSpec` streams, test-failure diff output, bundled antlr leaking onto the kapt classpath, and `ant.taskdef` classpath isolation.
+- **AGP 9.4.1** bundles R8 9.4.24, which has the fix for dex files that intermittently fail verification and crash the app on launch ([485558707](https://issuetracker.google.com/issues/485558707)). AGP 9.4.0 bundles R8 9.4.14, which does not.
+- **Gradle 9.8.1** fixes three high-severity advisories that affect 9.0.0–9.8.0, among them falling through to the next repository when a TLS handshake fails ([GHSA-j5m7-59rp-24f5](https://github.com/gradle/gradle/security/advisories/GHSA-j5m7-59rp-24f5)).
 
-Compared with 9.3.1 / 9.7.0 under JDK 21, the patches add no new warnings to `assembleDebug --warning-mode all`. In the signed split-per-ABI release APKs, `aapt2` badging and manifest trees are identical, every `.so` and `classes.dex` keeps its size, R8's `pg-map-id` and `mapping.txt` are the same, and `seeds.txt` has the same entries in a different order. The dex is semantically identical (`dexdump -a -d` matches); its bytes differ in the R8 version marker (9.3.16 → 9.3.28), the header checksum and the order of annotation items. `libdartjni.so` differs only in its build ID. `zipalign -c -P 16` and `apksigner verify` pass. If a KGP release lists 9.3.3 / 9.7.1 or later, this exception ends. Do not use it to justify moving to a new minor line.
+R8 in AGP 9.4.1 can still produce two different `classes.dex` files from the same input ([565508292](https://issuetracker.google.com/issues/565508292)), so a dex byte difference between two builds does not prove that the code changed.
 
 ### Built-in Kotlin and the KGP line
 
-`android.builtInKotlin=true` lets AGP 9 compile Kotlin itself, so `app/build.gradle.kts` does not apply `kotlin-android`. AGP 9 rejects that plugin when Built-in Kotlin is on. Built-in Kotlin uses whichever kotlin-gradle-plugin is on the build classpath. AGP brings 2.2.10 and the Flutter Gradle Plugin 2.4.10, so the `id("org.jetbrains.kotlin.android") version "…" apply false` line in `settings.gradle.kts` is what sets the compiler version. `cd android && ./gradlew -q :app:dependencies --configuration kotlinCompilerClasspath` lists the compiler artifacts at that version. Flutter's `./gradlew kgpVersion -q` prints `KGP Version: null`, because it reads the `kotlin-android` plugin, which Built-in Kotlin does not apply. Compiler options go in the top-level `kotlin { compilerOptions { … } }` block, because `android.kotlinOptions` does not exist under Built-in Kotlin. The Flutter 3.50.0 template and migrator write `android.builtInKotlin=false`. This project sets `true` on purpose.
+`android.builtInKotlin=true` lets AGP 9 compile Kotlin itself, so `app/build.gradle.kts` does not apply `kotlin-android`. AGP 9 rejects that plugin when Built-in Kotlin is on. Built-in Kotlin uses whichever kotlin-gradle-plugin is on the build classpath. AGP brings 2.2.10 and the Flutter Gradle Plugin 2.4.10, so the `id("org.jetbrains.kotlin.android") version "…" apply false` line in `settings.gradle.kts` is what sets the compiler version. It also makes every plugin share one copy of the Kotlin plugin. Since KGP 2.5.0, loading it more than once fails the build instead of printing a warning, so keep the line there. `cd android && ./gradlew -q :app:dependencies --configuration kotlinCompilerClasspath` lists the compiler artifacts at that version. Flutter's `./gradlew kgpVersion -q` prints `KGP Version: null`, because it reads the `kotlin-android` plugin, which Built-in Kotlin does not apply. Compiler options go in the top-level `kotlin { compilerOptions { … } }` block, because `android.kotlinOptions` does not exist under Built-in Kotlin. The Flutter 3.50.0 template and migrator write `android.builtInKotlin=false`. This project sets `true` on purpose.
 
 ### `android.newDsl=true`
 
@@ -85,6 +84,7 @@ Flutter's plugin enables `isMinifyEnabled` and `isShrinkResources` for release b
 
 - `android.r8.optimizedResourceShrinking=true` removes unused androidx resources. The split APKs' resource locale list drops to the default only. Flutter's UI strings come from `lib/l10n/`, not Android resources, so they are unaffected.
 - `android.r8.strictFullModeForKeepRules=true` stops `-keep class X` from also keeping X's no-arg constructor. Plugin classes are still created directly from `GeneratedPluginRegistrant`, and the `jni`/`jni_flutter` rules use `{ *; }`, so nothing the app reaches at runtime is lost.
+- Since R8 9.4.21 (AGP 9.4.1), a resource that only a `-keep` rule on an `R` class keeps, and that nothing references, is removed. No keep rule in this app's build names an `R` class.
 
 After a toolchain bump, compare `build/app/outputs/mapping/release/seeds.txt` and `configuration.txt` with the previous build.
 
@@ -93,7 +93,7 @@ After a toolchain bump, compare `build/app/outputs/mapping/release/seeds.txt` an
 | Item                  | Value                       | Set in                                                        |
 |-----------------------|-----------------------------|---------------------------------------------------------------|
 | Deployment target     | iOS `15.0`                  | `IPHONEOS_DEPLOYMENT_TARGET` in `ios/Runner.xcodeproj/project.pbxproj` |
-| Xcode                 | 16+                         | GoogleSignIn-iOS 10.x's `Package.swift` is `swift-tools-version: 6.0` (Flutter 3.50.3's `xcodeRequiredVersion` is 15) |
+| Xcode                 | 16+                         | GoogleSignIn-iOS 10.x's `Package.swift` is `swift-tools-version: 6.0` (Flutter 3.50.4's `xcodeRequiredVersion` is 15) |
 | Plugin dependencies   | Swift Package Manager       | `FlutterGeneratedPluginSwiftPackage`, generated under `ios/Flutter/ephemeral/` |
 | CocoaPods             | Not used                    | No `ios/Podfile`                                              |
 

@@ -4,8 +4,8 @@ publish_to: "none"
 version: 0.11.1
 
 environment:
-  sdk: ^3.14.3
-  flutter: ">=3.50.3"
+  sdk: ^3.14.4
+  flutter: ">=3.50.4"
 
 # Dependency list mirrors PRD.md -> Dependencies (Core + shipped Phase 2
 # and Phase 3).
@@ -24,7 +24,7 @@ dependencies:
   # Local database
   drift: ^2.36.0
   drift_flutter: ^0.3.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   uuid: ^4.7.0
 
   # Navigation
