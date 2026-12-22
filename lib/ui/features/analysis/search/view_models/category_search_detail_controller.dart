@@ -51,7 +51,7 @@ class CategorySearchDetailController extends _$CategorySearchDetailController {
   Timer? _undoTimer;
   Transaction? _pendingDelete;
   KeepAliveLink? _undoLink;
-  final Set<int> _committedDeleteIds = <int>{};
+  final Set<int> _committedDeleteIds = {};
   List<Transaction>? _lastTransactions;
   CategorySearchDetailEffectListener? _effectListener;
 

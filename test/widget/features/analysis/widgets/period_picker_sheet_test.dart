@@ -1212,7 +1212,7 @@ void main() {
 
 /// Expected semantics labels, spelled the way the spec gives them.
 abstract final class _Labels {
-  static const _months = [
+  static const List<String> _months = [
     'January',
     'February',
     'March',

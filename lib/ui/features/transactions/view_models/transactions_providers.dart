@@ -43,7 +43,7 @@ final txAccountLookupProvider =
 /// Upper bound on memo suggestions shown under the Memo field. The query
 /// cost is dominated by aggregating the category's rows, not by the
 /// LIMIT, so 6/8/10 benchmark the same.
-const memoSuggestionLimit = 10;
+const int memoSuggestionLimit = 10;
 
 /// A memo suggestion and the account that the memo's most recently
 /// saved transaction used. [account] is null when that account is

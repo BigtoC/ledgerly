@@ -33,7 +33,7 @@ import 'color_palette.dart';
 /// Every seeded `categories.icon` and `account_types.icon` value in the
 /// Stream B seed contract (docs/plans/m2-core-utilities/stream-b-icons-colors.md
 /// §4.3, §4.4) must resolve through this map.
-const Map<String, IconData> kIconRegistry = <String, IconData>{
+const Map<String, IconData> kIconRegistry = {
   // Expense category roots (PRD.md 459-477).
   'restaurant': Icons.restaurant,
   'local_cafe': Icons.local_cafe,
@@ -127,8 +127,8 @@ enum IconGroup {
 /// Picker layout: each [IconGroup] → the registry keys shown under it, in
 /// order. Every key in [kIconRegistry] belongs to exactly one group, so a
 /// key added above must also be placed here.
-const Map<IconGroup, List<String>> kIconGroups = <IconGroup, List<String>>{
-  IconGroup.food: <String>[
+const Map<IconGroup, List<String>> kIconGroups = {
+  IconGroup.food: [
     'restaurant',
     'local_grocery_store',
     'soup_kitchen',
@@ -137,13 +137,13 @@ const Map<IconGroup, List<String>> kIconGroups = <IconGroup, List<String>>{
     'bakery_dining',
     'set_meal',
   ],
-  IconGroup.drinks: <String>[
+  IconGroup.drinks: [
     'local_cafe',
     'wine_bar',
     'emoji_food_beverage',
     'local_drink',
   ],
-  IconGroup.transport: <String>[
+  IconGroup.transport: [
     'directions_bus',
     'flight',
     'directions_car',
@@ -153,7 +153,7 @@ const Map<IconGroup, List<String>> kIconGroups = <IconGroup, List<String>>{
     'local_parking',
     'build',
   ],
-  IconGroup.shopping: <String>[
+  IconGroup.shopping: [
     'shopping_bag',
     'content_cut',
     'face_retouching_natural',
@@ -164,7 +164,7 @@ const Map<IconGroup, List<String>> kIconGroups = <IconGroup, List<String>>{
     'design_services',
     'self_care',
   ],
-  IconGroup.entertainment: <String>[
+  IconGroup.entertainment: [
     'sports_esports',
     'confirmation_number',
     'casino',
@@ -175,22 +175,22 @@ const Map<IconGroup, List<String>> kIconGroups = <IconGroup, List<String>>{
     'fitness_center',
     'movie',
   ],
-  IconGroup.home: <String>['home', 'bolt', 'favorite', 'yard'],
-  IconGroup.electronics: <String>[
+  IconGroup.home: ['home', 'bolt', 'favorite', 'yard'],
+  IconGroup.electronics: [
     'smartphone',
     'photo_camera',
     'laptop',
     'desktop_windows',
     'devices',
   ],
-  IconGroup.medical: <String>[
+  IconGroup.medical: [
     'local_hospital',
     'medication',
     'monitor_heart',
     'healing',
     'medical_services',
   ],
-  IconGroup.income: <String>[
+  IconGroup.income: [
     'payments',
     'work',
     'trending_up',
@@ -200,7 +200,7 @@ const Map<IconGroup, List<String>> kIconGroups = <IconGroup, List<String>>{
     'volunteer_activism',
     'wallet',
   ],
-  IconGroup.other: <String>[
+  IconGroup.other: [
     'local_offer',
     'pets',
     'star',
@@ -212,7 +212,7 @@ const Map<IconGroup, List<String>> kIconGroups = <IconGroup, List<String>>{
 
 /// Palette index each [IconGroup] is drawn in, matching the seeded
 /// category of the same name (`lib/data/seed/first_run_seed.dart`).
-const Map<IconGroup, int> kIconGroupColors = <IconGroup, int>{
+const Map<IconGroup, int> kIconGroupColors = {
   IconGroup.food: CategoryPaletteIndex.red60,
   IconGroup.drinks: CategoryPaletteIndex.green40,
   IconGroup.transport: CategoryPaletteIndex.cyan70,

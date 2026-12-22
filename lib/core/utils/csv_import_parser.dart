@@ -10,12 +10,12 @@ import '../../domain/models/csv_import.dart';
 /// Header names in a Fortune City (記帳城市) CSV export. Matched after
 /// trimming, exactly and case-sensitively; column order does not matter
 /// and extra columns are ignored. `Account ID` is never read.
-const kFortuneCityAccountColumn = 'Account';
-const kFortuneCityCategoryColumn = 'Category';
-const kFortuneCityAmountColumn = 'Amount';
-const kFortuneCityCurrencyColumn = 'Currency';
-const kFortuneCityRecordedAtColumn = 'Recorded At';
-const kFortuneCityNoteColumn = 'note';
+const String kFortuneCityAccountColumn = 'Account';
+const String kFortuneCityCategoryColumn = 'Category';
+const String kFortuneCityAmountColumn = 'Amount';
+const String kFortuneCityCurrencyColumn = 'Currency';
+const String kFortuneCityRecordedAtColumn = 'Recorded At';
+const String kFortuneCityNoteColumn = 'note';
 
 const _fortuneCity = (
   account: kFortuneCityAccountColumn,

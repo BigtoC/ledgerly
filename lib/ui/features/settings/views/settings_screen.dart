@@ -114,7 +114,7 @@ class const _SettingsBody({required final SettingsData data})
         l10n.backupTileOverdue(now.difference(last).inDays),
       _ => null,
     };
-    const EdgeInsets cardPadding = EdgeInsets.symmetric(
+    const cardPadding = EdgeInsets.symmetric(
       horizontal: homePageCardHorizontalPadding - 16,
     );
     return CustomScrollView(

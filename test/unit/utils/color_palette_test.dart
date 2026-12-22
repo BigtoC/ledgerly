@@ -86,7 +86,7 @@ void main() {
     // PRD.md 453-506 + Stream B plan §4.1. Editing this list is a CONTRACT
     // CHANGE — every user's seeded category/account-type colour is keyed
     // to a specific index. Only append new hexes; never reorder / remove.
-    const List<int> goldenHexes = <int>[
+    const List<int> goldenHexes = [
       0xFFF55E57, // 0  Red 60
       0xFF006C35, // 1  Green 40
       0xFF00BBDF, // 2  Cyan 70
@@ -108,7 +108,7 @@ void main() {
             'Palette shrunk — an existing index was removed. This breaks '
             'every user DB referencing that index.',
       );
-      for (int i = 0; i < goldenHexes.length; i++) {
+      for (var i = 0; i < goldenHexes.length; i++) {
         expect(
           kCategoryColorPalette[i].toARGB32(),
           goldenHexes[i],

@@ -19,8 +19,9 @@ typedef DriveFile = ({String id, int size, Map<String, String> appProperties});
 /// upload comes back without the fields it needs; [list] skips entries it
 /// cannot parse. Logs nothing.
 class GoogleDriveService(final Dio _dio) {
-  static const _files = 'https://www.googleapis.com/drive/v3/files';
-  static const _upload = 'https://www.googleapis.com/upload/drive/v3/files';
+  static const String _files = 'https://www.googleapis.com/drive/v3/files';
+  static const String _upload =
+      'https://www.googleapis.com/upload/drive/v3/files';
 
   static Options _auth(
     String token, [

@@ -45,10 +45,10 @@ class const AnalysisScreen({super.key}) extends ConsumerStatefulWidget {
 }
 
 class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocus = FocusNode();
-  final FocusNode _searchButtonFocus = FocusNode();
-  final FocusNode _closeButtonFocus = FocusNode();
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+  final _searchButtonFocus = FocusNode();
+  final _closeButtonFocus = FocusNode();
 
   @override
   void dispose() {

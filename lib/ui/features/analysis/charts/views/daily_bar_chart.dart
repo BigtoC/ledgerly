@@ -24,10 +24,7 @@ const double _kLabelMinGap = 2;
 /// this many months' width and the chart scrolls (plan D14).
 const int _kAllFullWidthMonths = 24;
 
-const EdgeInsets _kTooltipPadding = EdgeInsets.symmetric(
-  horizontal: 10,
-  vertical: 6,
-);
+const _kTooltipPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 6);
 
 /// fl_chart's default; named so the tooltip can be measured the same way.
 const double _kTooltipMaxContentWidth = 120;

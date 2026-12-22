@@ -199,7 +199,7 @@ class const _KeyTaps({required final bool enabled, required final Widget child})
 class _KeyTapsState extends State<_KeyTaps> {
   /// The ripples still playing, which the key's Material does not remove
   /// when the key goes.
-  final _ripples = <InteractiveInkFeature>{};
+  final Set<InteractiveInkFeature> _ripples = {};
 
   void _enter() => Actions.invoke(context, const ActivateIntent());
 

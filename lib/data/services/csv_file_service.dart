@@ -60,7 +60,7 @@ class CsvFileService {
 
   /// The public Downloads folder as a Storage Access Framework document,
   /// where the Android save dialog opens. iOS ignores it.
-  static const _androidDownloads =
+  static const String _androidDownloads =
       'content://com.android.externalstorage.documents/document/primary%3ADownload';
 
   static Future<bool> _saveCsvFile({

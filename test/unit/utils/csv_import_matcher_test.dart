@@ -98,19 +98,19 @@ Account _account(
 );
 
 /// Seeded income categories the income marker needs, plus the given ones.
-final _salary = _cat(
+final Category _salary = _cat(
   90,
   l10nKey: 'category.income.salary',
   type: CategoryType.income,
 );
-final _otherIncome = _cat(
+final Category _otherIncome = _cat(
   91,
   l10nKey: 'category.income.other',
   type: CategoryType.income,
 );
 
-final _cashType = _type(1, l10nKey: 'accountType.cash');
-final _investmentType = _type(2, l10nKey: 'accountType.investment');
+final AccountType _cashType = _type(1, l10nKey: 'accountType.cash');
+final AccountType _investmentType = _type(2, l10nKey: 'accountType.investment');
 
 CsvImportMatch _match(
   List<CsvImportRow> rows, {

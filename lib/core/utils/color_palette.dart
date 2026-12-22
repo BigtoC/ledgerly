@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart' show Color;
 /// -----------------------------------------------------------------------
 
 /// Ordered, append-only MD3 baseline palette. Treat as `const`.
-const List<Color> kCategoryColorPalette = <Color>[
+const List<Color> kCategoryColorPalette = [
   Color(0xFFF55E57), // 0  Red 60
   Color(0xFF006C35), // 1  Green 40
   Color(0xFF00BBDF), // 2  Cyan 70

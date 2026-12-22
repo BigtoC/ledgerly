@@ -40,7 +40,7 @@ final class HomeControllerProvider
   HomeController create() => HomeController();
 }
 
-String _$homeControllerHash() => r'b9f315b0a41a10e21f7315aa061a922e3e60edab';
+String _$homeControllerHash() => r'a4637312566358045e4601b285ff61caeb1bcfbb';
 
 abstract class _$HomeController extends $StreamNotifier<HomeState> {
   Stream<HomeState> build();

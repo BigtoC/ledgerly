@@ -129,7 +129,7 @@ class const _SplashContent({
 class const _SplashDisplayText({
   required final List<SplashTextSegment> segments,
 }) extends StatelessWidget {
-  static const TextStyle _baseStyle = TextStyle(
+  static const _baseStyle = TextStyle(
     color: Colors.white,
     fontSize: 18,
     fontWeight: FontWeight.w400,

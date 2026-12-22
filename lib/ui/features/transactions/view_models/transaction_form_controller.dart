@@ -70,7 +70,7 @@ class TransactionFormController extends _$TransactionFormController {
   /// private mutation engine on the notifier, but every user-visible snapshot
   /// is mirrored into `TransactionFormState.data.keypad` so widgets never read
   /// public properties from the notifier itself.
-  KeypadState _keypad = const KeypadState.initial();
+  var _keypad = const KeypadState.initial();
 
   /// The current form mode, mirrored into `state.formMode` on every emit.
   TransactionFormMode _formMode = const AddTransactionMode();
@@ -238,7 +238,7 @@ class TransactionFormController extends _$TransactionFormController {
       // Resolve currency: use draft currency when present, otherwise
       // seed from the selected account.
       Currency displayCurrency = account.currency;
-      bool currencyTouched = false;
+      var currencyTouched = false;
       if (draft.draftCurrencyCode != null) {
         final currencyRepo = ref.read(currencyRepositoryProvider);
         final resolved = await currencyRepo.getByCode(draft.draftCurrencyCode!);

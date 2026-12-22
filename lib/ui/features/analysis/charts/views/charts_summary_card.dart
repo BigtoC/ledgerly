@@ -19,7 +19,7 @@ import '../view_models/charts_state.dart';
 /// toggle; amounts show "—" until then.
 @Dependencies([chartsNetTotal, ChartsSelectionController])
 class const ChartsSummaryCard({super.key}) extends ConsumerWidget {
-  static const _dash = '—';
+  static const String _dash = '—';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -153,7 +153,7 @@ class const _NetRow({
   required final String amount,
   required final Color amountColor,
 }) extends StatelessWidget {
-  static const _gap = 12.0;
+  static const double _gap = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +331,7 @@ class const _TypeTile({
 /// empty track.
 class const _RatioBar({required final int expense, required final int income})
     extends StatelessWidget {
-  static const _gap = 3.0;
+  static const double _gap = 3.0;
 
   @override
   Widget build(BuildContext context) {

@@ -12,7 +12,7 @@ class const SplashRainbowGradientText({
   required final TextStyle style,
   super.key,
 }) extends StatelessWidget {
-  static const List<Color> _rainbow = <Color>[
+  static const List<Color> _rainbow = [
     Color(0xFFE53935), // red
     Color(0xFFFB8C00), // orange
     Color(0xFFFDD835), // yellow

@@ -69,8 +69,8 @@ class const AccountTile({
       final toCurrency =
           currenciesByCode[defaultCurrency] ??
           Currency(code: defaultCurrency, decimals: 2, symbol: defaultCurrency);
-      int total = 0;
-      bool allRatesPresent = true;
+      var total = 0;
+      var allRatesPresent = true;
       for (final entry in view.balancesByCurrency.entries) {
         final code = entry.key;
         final amount = entry.value;

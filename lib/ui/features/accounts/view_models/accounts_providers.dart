@@ -94,7 +94,7 @@ class AccountFormActions(
   final AccountRepository _accountRepository,
   final Ref _ref,
 ) {
-  final _pendingCodes = <String>{};
+  final Set<String> _pendingCodes = {};
   Timer? _debounce;
   static const _debounceWindow = Duration(seconds: 30);
 

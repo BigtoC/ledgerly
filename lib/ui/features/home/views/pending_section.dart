@@ -350,7 +350,7 @@ class _ApproveCircleButtonState extends State<_ApproveCircleButton>
 
   /// Explicit green confirmation color — independent of `ColorScheme.tertiary`
   /// so the approve feedback reads as "success" regardless of theme.
-  static const Color _kApproveGreen = Color(0xFF2E7D32); // Material green 800
+  static const _kApproveGreen = Color(0xFF2E7D32); // Material green 800
 
   @override
   void didChangeDependencies() {

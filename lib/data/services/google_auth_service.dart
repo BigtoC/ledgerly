@@ -7,14 +7,16 @@ import 'package:google_sign_in/google_sign_in.dart';
 /// call, so a launch that never backs up never touches the plugin. The
 /// service makes no HTTP request and logs nothing.
 class GoogleAuthService(final GoogleSignIn _signIn) {
-  static const _scopes = ['https://www.googleapis.com/auth/drive.appdata'];
+  static const List<String> _scopes = [
+    'https://www.googleapis.com/auth/drive.appdata',
+  ];
 
   /// The Web OAuth client of the `ledgerly-app-backup` Cloud project
   /// (spec P1, D-23). Android's Credential Manager needs it as
   /// `serverClientId`. OAuth client IDs for installed apps are not secrets;
   /// the client's secret is never used, because no server auth code is
   /// requested.
-  static const _webClientId =
+  static const String _webClientId =
       '842052677498-9bmshpe5m0ltlgdki05qk1pp2pqege6q'
       '.apps.googleusercontent.com';
 

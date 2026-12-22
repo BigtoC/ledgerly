@@ -60,9 +60,9 @@ class const SummaryStrip({
         Currency(code: code, decimals: 2, symbol: code);
     final toCurrency = currencyFor(defaultCurrency);
 
-    int convertedExpense = 0;
-    int convertedIncome = 0;
-    int convertedMonthNet = 0;
+    var convertedExpense = 0;
+    var convertedIncome = 0;
+    var convertedMonthNet = 0;
     final missingRatesFor = <String>{};
 
     int? convert(int amount, String fromCode) {

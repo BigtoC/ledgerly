@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ffi' show Abi;
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
@@ -22,8 +23,8 @@ const _x64Url = 'https://example.com/ledgerly-v0.7.2-x86_64.apk';
 final _hex = 'ab' * 32;
 final _digest = 'sha256:$_hex';
 
-final _bytes = utf8.encode('fake apk bytes');
-final _goodHex = sha256.convert(_bytes).toString();
+final Uint8List _bytes = utf8.encode('fake apk bytes');
+final String _goodHex = sha256.convert(_bytes).toString();
 
 AppUpdate _upd({String? hex}) => AppUpdate(
   version: 'v0.7.2',

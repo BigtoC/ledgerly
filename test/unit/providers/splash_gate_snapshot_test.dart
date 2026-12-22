@@ -26,7 +26,7 @@ void main() {
         enabled: false,
         startDate: date,
       );
-      int count = 0;
+      var count = 0;
       snap.addListener(() => count++);
 
       expect(snap.splashEnabled, false);
@@ -39,7 +39,7 @@ void main() {
         enabled: true,
         startDate: null,
       );
-      int count = 0;
+      var count = 0;
       snap.addListener(() => count++);
 
       snap.updateEnabled(false);
@@ -52,7 +52,7 @@ void main() {
         enabled: true,
         startDate: null,
       );
-      int count = 0;
+      var count = 0;
       snap.addListener(() => count++);
 
       snap.updateEnabled(true); // same value
@@ -65,7 +65,7 @@ void main() {
         enabled: true,
         startDate: null,
       );
-      int count = 0;
+      var count = 0;
       snap.addListener(() => count++);
 
       snap.updateStartDate(date);
@@ -79,7 +79,7 @@ void main() {
         enabled: true,
         startDate: date,
       );
-      int count = 0;
+      var count = 0;
       snap.addListener(() => count++);
 
       snap.updateStartDate(date); // same value
@@ -92,7 +92,7 @@ void main() {
         enabled: true,
         startDate: date,
       );
-      int count = 0;
+      var count = 0;
       snap.addListener(() => count++);
 
       snap.updateStartDate(null);
@@ -133,7 +133,7 @@ void main() {
 
     test('notifier reflects enabled stream emissions', () async {
       final snap = container.read(splashGateSnapshotProvider);
-      int notifyCount = 0;
+      var notifyCount = 0;
       snap.addListener(() => notifyCount++);
 
       enabledCtrl.add(false);
@@ -151,7 +151,7 @@ void main() {
     test('notifier reflects startDate stream emissions', () async {
       final date = DateTime(2025, 3, 15);
       final snap = container.read(splashGateSnapshotProvider);
-      int notifyCount = 0;
+      var notifyCount = 0;
       snap.addListener(() => notifyCount++);
 
       dateCtrl.add(date);

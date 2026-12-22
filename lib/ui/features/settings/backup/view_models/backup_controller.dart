@@ -109,7 +109,7 @@ class BackupController extends _$BackupController {
     final repo = ref.read(backupRepositoryProvider);
     state = BackupState.working(job);
     T? result;
-    BackupState next = const BackupState.idle();
+    var next = const BackupState.idle();
     try {
       result = await body(repo);
     } on BackupException catch (e) {

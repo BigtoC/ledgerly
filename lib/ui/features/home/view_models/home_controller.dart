@@ -67,7 +67,7 @@ class HomeController extends _$HomeController {
   }
 
   /// The earliest selectable day. Matches the Home date-picker floor.
-  static final DateTime _minSelectableDay = DateTime(1900);
+  static final _minSelectableDay = DateTime(1900);
 
   /// Step back by one calendar day. No-op when already at [_minSelectableDay].
   Future<void> selectPrevDay() async {

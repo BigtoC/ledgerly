@@ -116,7 +116,7 @@ final _rows = [
   _row(7, category: '收入'),
   _row(8, recordedAt: DateTime(2022, 7, 16, 18, 28)),
 ];
-final _duplicate = _row(9, recordedAt: DateTime(2023, 1, 1, 9, 0));
+final CsvImportRow _duplicate = _row(9, recordedAt: DateTime(2023, 1, 1, 9, 0));
 
 final _load = CsvLoadResult(
   fileName: 'export.csv',

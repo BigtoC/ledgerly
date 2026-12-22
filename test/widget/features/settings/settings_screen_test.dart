@@ -103,7 +103,7 @@ class _FakePendingController(final PendingState _fixed)
 const _usd = Currency(code: 'USD', decimals: 2, symbol: r'$');
 const _jpy = Currency(code: 'JPY', decimals: 0, symbol: '¥');
 
-final _genericError = lookupAppLocalizations(const Locale('en'))
+final String _genericError = lookupAppLocalizations(const Locale('en'))
     .errorSnackbarGeneric;
 
 Account _a({required int id, required String name}) =>

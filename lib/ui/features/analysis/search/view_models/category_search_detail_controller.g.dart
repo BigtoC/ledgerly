@@ -67,7 +67,7 @@ final class CategorySearchDetailControllerProvider
 }
 
 String _$categorySearchDetailControllerHash() =>
-    r'd9231731cd8817780f24ccf1e5570e566d50ad63';
+    r'189d7c266389a3c348f82b84a7a0b75d16546c16';
 
 final class CategorySearchDetailControllerFamily extends $Family
     with

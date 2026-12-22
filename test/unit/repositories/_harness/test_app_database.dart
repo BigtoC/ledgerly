@@ -233,7 +233,7 @@ Future<void> insertShoppingListItemRaw(
   );
 }
 
-const Currency _usd = Currency(
+const _usd = Currency(
   code: 'USD',
   decimals: 2,
   symbol: r'$',

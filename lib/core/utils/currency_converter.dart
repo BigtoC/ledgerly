@@ -16,7 +16,7 @@
 class CurrencyConverter {
   const CurrencyConverter._();
 
-  static final BigInt _e9 = BigInt.from(1000000000);
+  static final _e9 = BigInt.from(1000000000);
 
   /// Converts [amountMinorUnits] from a currency with [fromDecimals]
   /// minor-unit digits to a currency with [toDecimals] minor-unit digits,

@@ -31,7 +31,7 @@ class AppReleaseService {
   final Dio _dio;
   final Future<Directory> Function() _temporaryDirectory;
 
-  static const _latestReleaseUrl =
+  static const String _latestReleaseUrl =
       'https://api.github.com/repos/BigtoC/ledgerly/releases/latest';
 
   /// The latest release's tag and assets, or null when the body does not

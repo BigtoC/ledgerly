@@ -33,7 +33,7 @@ void main() {
     // Keeping this list inline (not importing from a shared constant) is
     // intentional — the test is the contract boundary; diverging from the
     // map means the test must change too, which forces review.
-    const List<String> seededKeys = <String>[
+    const List<String> seededKeys = [
       // Expense categories (PRD 459-477).
       'restaurant',
       'local_cafe',
@@ -134,7 +134,7 @@ void main() {
     });
 
     test('new keys resolve to the Icons.* glyph they are named after', () {
-      const Map<String, IconData> added = <String, IconData>{
+      const Map<String, IconData> added = {
         'local_grocery_store': Icons.local_grocery_store,
         'soup_kitchen': Icons.soup_kitchen,
         'rice_bowl': Icons.rice_bowl,
