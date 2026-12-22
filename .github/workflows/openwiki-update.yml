@@ -86,11 +86,23 @@ jobs:
           LANGSMITH_PROJECT: ledgerly-openwiki
           OPENWIKI_LANGSMITH_ENDPOINT: ${{ vars.OPENWIKI_LANGSMITH_ENDPOINT }}
 
+      - name: Render wiki pages
+        id: render
+        # Runs before the source push because it repairs broken links in the
+        # source. Also runs when the update was skipped, so a manual run
+        # publishes a source branch that was pushed from a local
+        # `openwiki --update`.
+        if: ${{ !cancelled() }}
+        run: |
+          git -C openwiki fetch -q --depth=1 origin master
+          git -C openwiki worktree add -q --detach "$RUNNER_TEMP/wiki-pages" FETCH_HEAD
+          node .github/scripts/openwiki_to_github_wiki.mjs "$RUNNER_TEMP/wiki-pages"
+
       - name: Push OpenWiki source to the wiki
         id: push
-        if: ${{ !cancelled() && steps.due.outputs.run == 'true' }}
+        if: ${{ !cancelled() }}
         # A failed run still pushes the pages it completed, so the next run
-        # resumes from them.
+        # resumes from them. A skipped run pushes only link repairs.
         working-directory: openwiki
         run: |
           rm -f -- .run.json
@@ -101,15 +113,10 @@ jobs:
           git push -q origin HEAD:openwiki-source
 
       - name: Publish wiki pages
-        # Also runs when the update was skipped, so a manual run publishes a
-        # source branch that was pushed from a local `openwiki --update`. It
-        # doesn't run after a rejected source push, which would publish pages
+        # Doesn't run after a rejected source push, which would publish pages
         # that are on no openwiki-source commit.
-        if: ${{ !cancelled() && steps.push.outcome != 'failure' }}
+        if: ${{ !cancelled() && steps.render.outcome == 'success' && steps.push.outcome == 'success' }}
         run: |
-          git -C openwiki fetch -q --depth=1 origin master
-          git -C openwiki worktree add -q --detach "$RUNNER_TEMP/wiki-pages" FETCH_HEAD
-          node .github/scripts/openwiki_to_github_wiki.mjs "$RUNNER_TEMP/wiki-pages"
           cd "$RUNNER_TEMP/wiki-pages"
           git add -A
           if git diff --cached --quiet; then
