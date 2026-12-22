@@ -33,7 +33,7 @@ void main() {
     // Keeping this list inline (not importing from a shared constant) is
     // intentional — the test is the contract boundary; diverging from the
     // map means the test must change too, which forces review.
-    const seededKeys = <String>[
+    const List<String> seededKeys = <String>[
       // Expense categories (PRD 459-477).
       'restaurant',
       'local_cafe',
@@ -60,9 +60,9 @@ void main() {
       // covered above.
     ];
 
-    for (final key in seededKeys) {
+    for (final String key in seededKeys) {
       test('"$key" resolves to a non-fallback IconData', () {
-        final icon = iconForKey(key);
+        final IconData icon = iconForKey(key);
         // If the key is missing from `kIconRegistry`, `iconForKey` returns
         // `Icons.category` (the fallback). That is only acceptable when
         // the key itself is 'category'.
@@ -98,7 +98,9 @@ void main() {
     });
 
     test('every registry key sits in exactly one group', () {
-      final grouped = kIconGroups.values.expand((keys) => keys).toList();
+      final List<String> grouped = kIconGroups.values
+          .expand((List<String> keys) => keys)
+          .toList();
       expect(grouped.toSet().length, grouped.length, reason: 'duplicate key');
       expect(grouped.toSet(), kIconRegistry.keys.toSet());
     });
@@ -132,7 +134,7 @@ void main() {
     });
 
     test('new keys resolve to the Icons.* glyph they are named after', () {
-      const added = <String, IconData>{
+      const Map<String, IconData> added = <String, IconData>{
         'local_grocery_store': Icons.local_grocery_store,
         'soup_kitchen': Icons.soup_kitchen,
         'rice_bowl': Icons.rice_bowl,
@@ -180,7 +182,7 @@ void main() {
         'pets': Icons.pets,
         'star': Icons.star,
       };
-      for (final entry in added.entries) {
+      for (final MapEntry<String, IconData> entry in added.entries) {
         expect(iconForKey(entry.key), entry.value, reason: entry.key);
       }
     });
@@ -206,7 +208,7 @@ void main() {
 
   group('registry hygiene', () {
     test('registry keys are snake_case and values are IconData', () {
-      for (final entry in kIconRegistry.entries) {
+      for (final MapEntry<String, IconData> entry in kIconRegistry.entries) {
         expect(
           entry.key,
           matches(RegExp(r'^[a-z][a-z0-9_]*$')),
