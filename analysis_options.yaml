@@ -72,6 +72,7 @@ linter:
     prefer_final_locals: true
     prefer_single_quotes: true
     unawaited_futures: true
+    unnecessary_type_name_in_constructor: true
     use_super_parameters: true
 
 # Layer-boundary rules are NOT configured here. They live in
