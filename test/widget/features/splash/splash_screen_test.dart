@@ -30,7 +30,7 @@ import '../../../support/text_scale.dart';
 class _MockUserPreferencesRepository extends Mock
     implements UserPreferencesRepository {}
 
-final _genericError = lookupAppLocalizations(const Locale('en'))
+final String _genericError = lookupAppLocalizations(const Locale('en'))
     .errorSnackbarGeneric;
 
 @Dependencies([

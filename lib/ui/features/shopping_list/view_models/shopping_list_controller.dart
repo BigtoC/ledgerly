@@ -143,7 +143,7 @@ class _Composer {
 
   void _start() {
     _out.add(const ShoppingListState.loading());
-    _itemsSub = _repo.watchAll().listen((List<ShoppingListItem> rows) {
+    _itemsSub = _repo.watchAll().listen((rows) {
       _items = rows;
       _scheduleEmit();
     }, onError: _onError);

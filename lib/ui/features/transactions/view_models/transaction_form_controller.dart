@@ -237,8 +237,8 @@ class TransactionFormController extends _$TransactionFormController {
 
       // Resolve currency: use draft currency when present, otherwise
       // seed from the selected account.
-      Currency displayCurrency = account.currency;
-      bool currencyTouched = false;
+      var displayCurrency = account.currency;
+      var currencyTouched = false;
       if (draft.draftCurrencyCode != null) {
         final currencyRepo = ref.read(currencyRepositoryProvider);
         final resolved = await currencyRepo.getByCode(draft.draftCurrencyCode!);

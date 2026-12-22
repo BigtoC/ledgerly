@@ -256,7 +256,7 @@ final class DriftAccountRepository(
 
     return query.watch().asyncMap((rows) async {
       // Build map from SQL rows; normalise codes to uppercase.
-      final Map<String, int> map = {};
+      final map = <String, int>{};
       for (final row in rows) {
         final code = row.read<String>('code').toUpperCase();
         map[code] = row.read<int>('net');

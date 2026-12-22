@@ -793,7 +793,7 @@ void main() {
     testWidgets('BS22: rows show their date and details in order, and the '
         'last backup comes from this device\'s newest row', (tester) async {
       // A prune that did not finish leaves an older row from this device.
-      final DriveBackup older = (
+      final older = (
         id: 'mine-older',
         deviceId: 'device-1',
         createdAt: DateTime.utc(2026, 11, 20, 7),

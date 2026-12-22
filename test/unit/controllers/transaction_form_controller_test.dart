@@ -304,7 +304,7 @@ void main() {
       final controller = c.read(transactionFormControllerProvider.notifier);
 
       await controller.hydrateForAdd(initialDate: DateTime(2026, 3, 4));
-      TransactionFormState s = c.read(transactionFormControllerProvider);
+      var s = c.read(transactionFormControllerProvider);
       expect(s, isA<TransactionFormEmpty>());
       expect(
         (s as TransactionFormEmpty).reason,

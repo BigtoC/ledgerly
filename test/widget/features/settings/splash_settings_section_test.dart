@@ -30,7 +30,7 @@ import 'package:ledgerly/l10n/app_localizations.dart';
 class _MockUserPreferencesRepository extends Mock
     implements UserPreferencesRepository {}
 
-final _genericError = lookupAppLocalizations(const Locale('en'))
+final String _genericError = lookupAppLocalizations(const Locale('en'))
     .errorSnackbarGeneric;
 
 class _FakeSettingsController(final SettingsState _fixed)
